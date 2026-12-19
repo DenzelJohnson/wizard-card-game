@@ -5,3 +5,13 @@ dist/
 test-results/
 playwright-report/
 supabase/.temp/
+__pycache__/
+*.py[cod]
+.venv/
+.pytest_cache/
+.ruff_cache/
+.coverage
+runs/
+dist/
+*.egg-info/
+.mypy_cache/

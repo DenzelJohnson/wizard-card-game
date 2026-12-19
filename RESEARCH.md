@@ -1,0 +1,194 @@
+# Wizard AI · Simulator and benchmark opponents
+
+A headless, four-seat Python environment for self-play and evaluation. It runs
+with the standard library on Python 3.8 or newer. The existing
+[playable game](https://denzeljohnson.github.io/wizard-card-game/) will host
+the future Hard mode. The five benchmark opponents are fixed policies. There is no trained policy yet.
+
+See the [Phase 2 tournament results](reports/phase-2.md) and [full results](reports/phase-2.json).
+
+## Run it
+
+From the project directory, run the tests and simulate a batch with random legal decisions.
+
+```sh
+python3 -m unittest discover -v
+python3 -m wizard_ai --games 1000 --seed 0 --verify
+```
+
+For a small set of complete public game histories, write one JSON object per game.
+The file must be new. Omit `--history` for large runs to keep memory and disk use bounded.
+
+```sh
+mkdir -p runs
+python3 -m wizard_ai --games 3 --seed 42 --verify --history runs/example.jsonl
+```
+
+A batch starting at seed 42 uses seeds 42, 43, 44 and so on. To reproduce one
+match, use its seed with `--games 1` on the same Python version and code revision.
+The batch runner samples uniformly from distinct legal actions. Its random
+choices use a separate generator from the shuffles. These samples exercise the
+rules and carry no claim of playing strength.
+
+## Rules implemented
+
+- Four players, 13 hands of **7, 6, 5, 4, 3, 2, 1, 2, 3, 4, 5, 6, 7** cards each.
+  One complete game has 55 tricks, 220 card plays and 52 bids.
+- The simulator picks the first dealer uniformly unless specified. The dealer
+  rotates clockwise after each hand. Shuffle all 60 cards each hand and deal
+  one at a time clockwise from the dealer's left. The one-card hand is private
+  like every other hand.
+- Flip the next card on every hand, including the final seven-card hand. A
+  suited card sets trump. A Jester means no trump. A Wizard requires the
+  dealer to choose one of the four suits after seeing their cards, before bidding.
+- All four players secretly bid between zero and the hand size. Reveal all
+  four together before the first lead. Any bid total is legal.
+- The player left of the dealer leads. Play proceeds clockwise. Leading
+  Jesters defer the lead suit. A Wizard before any suited card allows any
+  play. Once a suit is established, players must follow if able, even after
+  a later Wizard. Wizards and Jesters are always legal. A player void in
+  the led suit may discard any card.
+- First Wizard wins, otherwise highest trump, otherwise highest of the
+  led suit. The first of four Jesters wins. The winner leads next.
+- An exact bid earns 20 plus 10 per trick won. A miss loses 10 per trick
+  above or below the bid. All seats tied for the highest total share first.
+  The engine returns scores and winners without assigning a training reward.
+
+## Policy interface
+
+```python
+from wizard_ai import Simulation
+
+def choose(view):
+    return view.legal_actions[0]  # Minimal deterministic test policy.
+
+match = Simulation(seed=42)
+result = match.run([choose] * 4)
+print(result.scores, result.winners)
+```
+
+For a training loop, supply one action per pending seat. Each call advances
+one trump decision, one simultaneous bid round or one card play.
+
+```python
+match = Simulation(seed=42, first_dealer=0)
+while match.observations:
+    match.step({v.seat: choose(v) for v in match.observations})
+assert len(match.result.hands) == 13
+```
+
+| Phase | Who acts | Action |
+| --- | --- | --- |
+| `Phase.TRUMP` | Dealer only on a Wizard flip | A `Suit` member |
+| `Phase.BID` | All four seats together | An integer from zero through the hand size |
+| `Phase.PLAY` | Next player | A card ID from `legal_actions` |
+
+The controller holds the simulation and routes each immutable `Observation`
+only to its own policy. Keep policy memory separate by seat. A player sees
+its sorted hand, legal choices, dealer, upcard, trump, scores, trick counts,
+current table and public history. Bids remain `None` through the bid decision.
+The simulator rejects invalid actions before changing state. After the last
+play, `observations` is empty and `result` contains all completed hands.
+
+Seats 0–3 run clockwise. Bids, points, tricks won and scores use seat order.
+Trick cards use play order, starting with the recorded leader. Suited cards
+use ID `13 * suit.value + rank - 2`. Clubs, diamonds, hearts and spades have
+values 0, 1, 2 and 3. Ranks run from 2 through ace (14). The four Jesters
+share ID 52 and the four Wizards share ID 53. Duplicate specials remain in
+the hand but generate a single legal action per kind. Playing one removes
+one copy.
+
+## Verification
+
+`--verify` independently re-deals each seeded game, checks possession and
+following suit, resolves each trick, and recalculates scores and winners.
+The first mismatch reports its seed and hand number. This verifier assumes
+the default seeded dealer and shuffle. For scripted tests, pass
+`Simulation(first_dealer=0, decks=...)` with 13 complete, ordered 60-card decks.
+
+The fast tests exercise the full progression, special cards, ties, hidden
+information, rejection of invalid actions and deterministic replay. For an
+exhaustive check of trick winners against a separate calculation, run
+
+```sh
+WIZARD_ALL_RANKS=1 python3 -m unittest tests.test_rules
+```
+
+This enumerates 7,623,528 possible ordered four-card sequences across four
+trump suits and no trump, for 38,117,640 winner comparisons. It treats copies
+of the same special as interchangeable.
+
+## Phase 2 tournaments
+
+Run all five opponents or supply four names to test a particular table.
+
+```sh
+python3 -m wizard_ai.tournament --blocks 10
+python3 -m wizard_ai.tournament --players basic intermediate advanced statistical --blocks 10
+```
+
+The runner replays and verifies every game. One block uses one seed for the
+dealer and the 13 shuffles. It plays all four-player combinations, rotating
+each lineup through all four seats. The initial circular order varies by seed.
+With five opponents, a block has 20 games. Each player appears in 16 and sits
+in each seat four times. All policies start fresh for each match.
+
+### Opponents
+
+| Policy | Decisions |
+| --- | --- |
+| Random | Samples uniformly among distinct legal actions, including trump and bid decisions. |
+| Basic | Counts Wizards, aces and high trumps. Plays high until the bid is met, then low. |
+| Intermediate | Weights each card and the opening lead. Takes a trick as cheaply as possible when acting last and sheds risky cards when safe. |
+| Advanced | Adjusts for trump length and one-card odds. Tracks unseen higher cards, suits opponents have shown they lack and opponents still trying to win tricks. |
+| Statistical | Simulates possible hidden hands to compare bids and late plays by expected hand points. Uses Advanced for early play, one-card bids and trump. |
+
+All four nonrandom policies favor a long, high suit when choosing trump.
+The Statistical player tests the Advanced bid and adjacent legal bids. With
+two or three cards left, it compares every legal play. Each candidate faces
+the same sampled hands and a continuation using Intermediate tactics. Hidden
+hands exclude visible cards and respect known voids. Opponent bids during
+secret bidding are estimates. After the reveal, simulations use actual bids.
+
+The default target is 16 accepted samples per decision. A cap of 12 attempts
+per target sample bounds the cost of rare void patterns. A 20-point bonus
+to the Advanced choice across the whole sample reduces noise and gives a
+fallback if no draw is accepted. The player does not fit an opponent model
+or plan across hands. These choices apply only to the benchmark.
+
+### Reading the results
+
+- **Win share** divides first-place credit equally among tied winners.
+  The report also gives outright and shared first counts. Average finish
+  uses the midpoint of tied positions. All scores cover complete games.
+- **Bid accuracy** is the exact-bid fraction. The seven entries in
+  `accuracy_by_size` run from one to seven cards, combining both directions.
+- **Pairs** count how often A finishes ahead of, tied with or behind B in
+  games where both sit at the table. The separate `gap` measures A's overall
+  win share minus B's across the full balanced schedule.
+- **Intervals** use the mean plus or minus 1.96 standard errors across
+  independent deal seeds, pairing by seed for gaps. They are approximate,
+  clipped to the possible range and omitted for a single seed. Small samples
+  and rare wins need particular caution.
+- **Tables** break out the standings for each four-player combination.
+
+### Plugging in another policy
+
+Use a distinct name and a factory that takes a private random generator
+and returns a policy for one seat. The runner only passes a single seat's
+observation to each policy. Keep any learned memory local to that instance.
+
+```python
+from wizard_ai.opponents import benchmarks
+from wizard_ai.tournament import play_block, summarize
+
+roster = benchmarks(samples=16)
+roster["example"] = lambda rng: lambda view: view.legal_actions[0]
+report = summarize(play_block(seed, roster) for seed in range(2))
+print(report["standings"][0])
+```
+
+The command-line runner supports the five built-ins. Use `--workers` for
+parallel blocks, `--samples` to vary the Statistical player's budget and
+`--out` to save a new JSON file. Keep the code, Python version, seed range,
+roster and sample budget fixed for exact comparisons.
