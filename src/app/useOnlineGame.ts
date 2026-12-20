@@ -1,3 +1,4 @@
+import { needsTrickHistory } from '../game/opponents';
 import { handSize } from '../game/format';
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 
@@ -437,7 +438,7 @@ export function useOnlineGame(options: OnlineGameOptions = {}): OnlineGameContro
     }
     if (current.phase === 'trick-result') {
       // Only Amazo uses public card play from previous rounds.
-      const retainTricks = Object.values(roomComputers(currentRoom)).includes('amazo-2');
+      const retainTricks = needsTrickHistory(roomComputers(currentRoom));
       const timer = setTimeout(() => applyHostAction({ type: 'ACKNOWLEDGE_TRICK', retainTricks }), trickMs);
       return () => clearTimeout(timer);
     }

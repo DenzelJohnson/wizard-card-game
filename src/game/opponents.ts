@@ -29,8 +29,10 @@ export function activeModel(state: GameState): Model | undefined {
   return state.hardModel ?? state.mediumModel;
 }
 
-export function needsTrickHistory(selection: OpponentSelection | undefined): boolean {
-  return typeof selection === 'object'
-    ? Object.values(selection).includes('amazo-2')
-    : selection === 'amazo-2';
+export function needsTrickHistory(selection: unknown): boolean {
+  const usesHistory = (model: unknown) =>
+    model === 'amazo-2' || model === 'cell-2' || model === 'cell-3';
+  return selection && typeof selection === 'object'
+    ? Object.values(selection).some(usesHistory)
+    : usesHistory(selection);
 }

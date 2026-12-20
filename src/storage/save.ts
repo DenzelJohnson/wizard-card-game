@@ -154,7 +154,7 @@ function isStructurallyValidGameStateV1(
     // Keep accepting archived single-model games.
     if (!models.some(id => id === value.hardModel)) return false;
     keys.push('hardModel');
-    retainTricks = value.hardModel === 'amazo-2';
+    retainTricks = needsTrickHistory(value.hardModel);
   } else if (difficulty === 'medium' && 'mediumModel' in value) {
     if (!isMediumModel(value.mediumModel)) return false;
     keys.push('mediumModel');

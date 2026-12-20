@@ -53,6 +53,11 @@ it('gives Amazo completed public plays while keeping the next round’s bids sec
       cards: Array(4).fill(expect.any(Number)),
     })),
   });
+  for (const model of ['cell-2', 'cell-3'] as const) {
+    const observer = privateView(state, model);
+    expect(observer.bids).toEqual([]);
+    expect(observer.results).toEqual([{ ...view.results![0], scores: [0, 0, 0, 0] }]);
+  }
   expect(privateView(state, 'move-selector').results?.[0]).not.toHaveProperty('plays');
   expect(privateView(state, 'cell-1').results).toEqual(privateView(state, 'move-selector').results);
   expect(privateView(state, 'darwin-2').results).toEqual(privateView(state, 'move-selector').results);

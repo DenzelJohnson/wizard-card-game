@@ -1,4 +1,4 @@
-import { activeModel } from '../game/opponents';
+import { activeModel, needsTrickHistory } from '../game/opponents';
 import { decide, type Model } from './engine';
 import { J, W, NO_UP_CARD, rng, type Random, type View } from './engine/rules';
 import { handSize, MAX_ROUNDS } from '../game/format';
@@ -27,12 +27,19 @@ export function privateView(state: GameState, model = activeModel(state)): View 
   }
   const phase =
     state.phase === 'choose-trump' ? 'trump' : state.phase === 'bidding' ? 'bid' : 'play';
+  const ascent = model === 'cell-2' || model === 'cell-3';
   return {
     phase,
-    ...(model === 'cell-1' || model === 'opponent-adaptive' || model === 'move-selector' || model === 'darwin-2' || model === 'amazo-2'
+    ...(model === 'cell-1' || model === 'opponent-adaptive' || model === 'move-selector' || model === 'darwin-2' || needsTrickHistory(model)
       ? {
           results: state.roundScores.map(({ players, completedTricks, trump }) => ({
-            ...(model === 'amazo-2' && completedTricks
+            ...(ascent ? {
+              scores: PLAYER_IDS.map((id) => {
+                const player = players.find((p) => p.playerId === id)!;
+                return player.cumulative - player.delta;
+              }),
+            } : {}),
+            ...(needsTrickHistory(model) && completedTricks
               ? { plays: completedTricks.map(encodeTrick), trump: trump === null ? -1 : SUITS.indexOf(trump) }
               : {}),
             bids: PLAYER_IDS.map((s) => players.find((p) => p.playerId === s)!.bid),

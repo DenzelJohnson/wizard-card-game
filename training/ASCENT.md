@@ -2,7 +2,7 @@
 
 [Qualification protocol](../reports/ascent-protocol.md) · [Original Meruem](CELL.md)
 
-## Candidate 2
+## Komugi · Candidate 2
 
 The [rollout engine](../research/ascent/engine.cpp) uses a new small network
 to predict its own later plays. It learns from 6,144 fresh games with a
@@ -32,7 +32,7 @@ exact calculator. Trump selection uses the original PPO. The match utility
 estimates remaining competition from scores and past misses, and uses split
 first-place credit in the final hand with a small score-margin tiebreaker.
 
-## Candidate 3
+## Isagi · Candidate 3
 
 The third candidate keeps the same predictor and changes the search. It
 maintains a joint distribution over possible hands and six general playing

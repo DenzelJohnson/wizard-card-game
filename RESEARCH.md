@@ -47,9 +47,9 @@ We have not evaluated against human opponents yet.
 
 [Trial comparison](reports/ascent.md) · [Model details](training/ASCENT.md) · [Protocol](reports/ascent-protocol.md)
 
-The first challenger, [candidate 2](reports/ascent-2.md), reached 59.754% in
+The first challenger, [Komugi (candidate 2)](reports/ascent-2.md), reached 59.754% in
 Gauntlet and 35.675% in Champions. It missed the Gauntlet target.
-[Candidate 3](reports/ascent-3.md) updated its estimates of each opponent's
+[Isagi (candidate 3)](reports/ascent-3.md) updated its estimates of each opponent's
 behavior during the hand, compared trump suits by their best bids and
 simulated more possible deals. It reached **61.915% Gauntlet** and
 **36.678% Champions** in a single fresh test. Both halves of that test also
@@ -57,8 +57,8 @@ exceeded both targets. Development stopped there.
 
 All 320 sampled games across those trials matched independent Python
 replays. Both challengers start each match with unfamiliar opponents.
-They are research models. Meruem remains the first Hard option and the
-source of solo Hard hints.
+Both are now playable in Hard mode. Isagi (candidate 3) is first and
+Komugi (candidate 2) is second. Meruem still provides solo Hard hints.
 
 ## Project Cell · Both targets met
 
@@ -82,7 +82,7 @@ Each half also exceeded both targets. The qualification test used all eleven
 scripted styles and all 56 triples from the Phase 16 Champions field. Tied
 winners split first-place credit. The Python simulator reproduced all 160
 sampled games. These are simulated results against the specified pools.
-Meruem is the default Hard opponent and provides solo Hard hints. The research policy keeps its original ID, `cell-1`.
+Meruem provides solo Hard hints. The research policy keeps its original ID, `cell-1`.
 
 ## Phase 17 · Kakashi and Kakashi II
 

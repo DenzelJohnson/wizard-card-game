@@ -2,6 +2,7 @@
 // need to add their research code and checkpoints to the browser bundle.
 import { decide as baseline, models as archived } from './base.ts';
 import type { Random, View } from './rules.ts';
+import { ascent } from '../../../research/ascent/runtime.ts';
 import { cell } from '../../../research/cell.ts';
 import { choose } from '../../../research/amazo.ts';
 import amazoS2 from '../../../research/weights/amazo-2.json' with { type: 'json' };
@@ -13,6 +14,8 @@ export { preferences, type Guide } from './base.ts';
 
 export const models = [
   ...archived,
+  'cell-3',
+  'cell-2',
   'cell-1',
   'darwin-2',
   'amazo-2',
@@ -33,6 +36,9 @@ export function decide(
   samples = model === 'statistical' ? 16 : 64,
 ): number {
   switch (model) {
+    case 'cell-2':
+    case 'cell-3':
+      return ascent(view, Math.floor(random() * 2 ** 32), samples, model === 'cell-3' ? 3 : 2);
     case 'cell-1':
       return cell(view, Math.floor(random() * 2 ** 32), samples);
     case 'darwin-2':

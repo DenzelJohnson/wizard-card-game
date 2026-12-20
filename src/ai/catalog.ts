@@ -30,6 +30,18 @@ interface ModelProfile {
 
 // In dropdown order. Keep the display ratings independent of historical benchmarks.
 const hardProfiles = {
+  'cell-3': {
+    name: 'Isagi',
+    flames: 5,
+    strength: 'Reading opponents during a hand',
+    description: 'Updates its predictions as each card appears. When choosing trump, Isagi compares the best bid available in each suit.',
+  },
+  'cell-2': {
+    name: 'Komugi',
+    flames: 5,
+    strength: 'Learning from completed hands',
+    description: 'Reconstructs earlier hands from public plays to learn how each opponent bids and takes tricks. Tests possible moves on simulated deals.',
+  },
   'cell-1': {
     name: 'Meruem',
     flames: 5,

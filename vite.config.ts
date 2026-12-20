@@ -17,6 +17,7 @@ export default defineConfig(({ mode }) => ({
             { name: 'amazo-2', test: /\/research\/weights\/amazo-2\.json$/, priority: 10 },
             { name: 'meruem', test: /\/research\/weights\/cell\.json$/, priority: 10 },
             { name: 'selector', test: /\/research\/weights\/selector\.json$/, priority: 10 },
+            { name: 'ascent', test: /\/research\/(ascent\/.*\.wasm|weights\/ascent\.json)/, priority: 10 },
             { name: 'opponents', test: /\/(src\/ai\/engine|research|reports)\// },
           ],
         },
