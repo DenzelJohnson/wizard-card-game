@@ -89,7 +89,7 @@ describe('hidden information policies', () => {
     expect(decide('classic-easy', v, () => 0.4)).toBe(52);
   });
   it('accounts for future bids being hidden and samples reproducibly', () => {
-    const v: View = { ...view, hand: [0, 3, 6, 14, 30, 38, 52], up: 44, trump: 3 };
+    const v: View = { ...view, round: 1, scores: [0, 0, 0, 0], hand: [0, 3, 6, 14, 30, 38, 52], up: 44, trump: 3 };
     for (const model of models) {
       const action = decide(model, v, rng(17));
       expect(action).toBe(decide(model, v, rng(17)));

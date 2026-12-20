@@ -4,8 +4,10 @@ import path from 'node:path';
 
 import { expect, test, type Locator, type Page } from '@playwright/test';
 
+import ranking from '../reports/phase9-ranking.json' with { type: 'json' };
 import { SUPABASE_PUBLISHABLE_KEY, SUPABASE_URL } from '../src/multiplayer/config';
 
+const leaders = ranking.standings.slice(0, 8);
 const SEED_PATH = '/?seed=42';
 const VISUAL_REVIEW_DIR = path.join(process.cwd(), 'test-results', 'visual-review');
 const MAX_GAME_TRANSITIONS = 1_200;
@@ -62,10 +64,17 @@ test('creates a private room, joins from another browser, and starts a shared ga
     await host.getByLabel('Player 3 difficulty').selectOption('medium');
     await host.getByLabel('Player 3 opponent model').selectOption('advanced');
     await host.getByLabel('Player 4 difficulty').selectOption('hard');
-    await host.getByLabel('Player 4 opponent model').selectOption('ppo');
+    await host.getByLabel('Player 4 opponent model').selectOption(leaders[0].name);
     await host.getByRole('button', { name: 'Create Room' }).click();
     const heading = host.getByRole('heading', { name: /^Room [A-Z0-9]{6}$/ });
     await expect(heading).toBeVisible({ timeout: 20_000 });
+    if (process.env.VITE_TEST_SUPABASE_URL) {
+      const invalid = await supabaseRequest(host, '/rest/v1/rpc/create_configured_wizard_room', {
+        method: 'POST',
+        body: { p_display_name: 'Test', p_computers: { mira: 'not-a-policy' } },
+      });
+      expect(invalid.data).toMatchObject({ message: 'Invalid computer seats' });
+    }
     const code = (await heading.textContent())?.replace('Room ', '') ?? '';
 
     await guest.goto(baseUrl);
@@ -74,7 +83,7 @@ test('creates a private room, joins from another browser, and starts a shared ga
     await guest.getByLabel('Room code').fill(code);
     await guest.getByRole('button', { name: 'Join Room' }).click();
     await expect(guest.getByRole('heading', { name: `Room ${code}` })).toBeVisible({ timeout: 20_000 });
-    await expect(guest.getByText(/Computer · hard · Purely Self Trained · PPO/i)).toBeVisible();
+    await expect(guest.getByText('Computer · hard · ' + leaders[0].label)).toBeVisible();
     await expect(host.getByText('2 of 2 people joined')).toBeVisible({ timeout: 20_000 });
 
     await host.getByRole('button', { name: 'Start Game' }).click();
@@ -166,7 +175,7 @@ test('navigates the two play modes and configures independent seats', async ({ p
   await page.getByLabel('Player 1 type').selectOption('computer');
   await page.getByLabel('Player 1 difficulty').selectOption('hard');
   await page.getByLabel('Player 3 difficulty').selectOption('medium');
-  await expect(page.getByLabel('Player 1 opponent model').locator('option')).toHaveCount(12);
+  await expect(page.getByLabel('Player 1 opponent model').locator('option')).toHaveCount(8);
   await expect(page.getByLabel('Player 3 opponent model').locator('option')).toHaveCount(8);
   await expectNoDocumentOverflow(page);
   const menu = page.getByRole('button', { name: 'Menu' });
@@ -227,18 +236,7 @@ test('defaults to seven and saves the Easy and Medium setting separately from th
   await expect(page.locator('.bid-panel button')).toHaveCount(2);
 });
 
-for (const [model, label] of [
-  ['ppo', 'Purely Self Trained · PPO'],
-  ['dqn', 'Purely Self Trained · DQN'],
-  ['hybrid-ppo', 'Hybrid · Mathematical/PPO'],
-  ['hybrid-dqn', 'Hybrid · Mathematical/DQN'],
-  ['league-ppo', 'League Trained · PPO'],
-  ['league-dqn', 'League Trained · DQN'],
-  ['league-hybrid-ppo', 'League Hybrid · Mathematical/PPO'],
-  ['league-hybrid-dqn', 'League Hybrid · Mathematical/DQN'],
-  ['ensemble', 'Adaptive Ensemble'],
-  ['opponent-adaptive', 'Opponent-Adaptive'],
-]) {
+for (const { name: model, label } of leaders) {
   test(`plays a hand with the released ${model} model and resumes its score sheet`, async ({ page }, testInfo) => {
     const base = String(testInfo.project.use.baseURL);
     await page.goto(base);
@@ -247,7 +245,7 @@ for (const [model, label] of [
     const picker = page.getByRole('combobox', { name: 'Opponent model' });
     await picker.selectOption(model);
     await expect(picker).toHaveValue(model);
-    await expect(page.getByRole('link', { name: /benchmark rankings/ })).toContainText(/Rank [0-9]+ of 22/);
+    await expect(page.getByRole('link', { name: /benchmark rankings/ })).toContainText(/Rank [0-9]+ of 52/);
     await expectNoDocumentOverflow(page);
     await page.getByRole('button', { name: 'Start Hard match' }).click();
     await reachHumanPhase(page, 'bidding');
@@ -267,7 +265,7 @@ test('Hard help highlights trump, bid and a legal card without making a move', a
   // Seed 56 puts the human on the button and turns up a Wizard.
   await openFresh(page, '/?seed=56');
   await page.getByRole('button', { name: 'Hard', exact: true }).click();
-  await page.getByRole('combobox', { name: 'Opponent model' }).selectOption('ppo');
+  await page.getByRole('combobox', { name: 'Opponent model' }).selectOption(leaders[0].name);
   await page.getByRole('button', { name: 'Start Hard match' }).click();
   const help = page.getByRole('button', { name: 'Show hint from League Hybrid Mathematical/DQN' });
   await expect(help).toHaveAttribute('title', 'Get a hint from League Hybrid Mathematical/DQN');
@@ -310,13 +308,13 @@ test('selects a Hard model, resumes a seven-card deal and reveals bids together'
   await page.getByRole('radio', { name: '1 → 15' }).check();
   await page.getByRole('button',{name:'Hard',exact:true}).click();
   const picker=page.getByRole('combobox',{name:'Opponent model'});
-  await expect(picker).toHaveValue('math');
-  await expect(picker.locator('option')).toHaveCount(12);
-  await expect(picker.locator('option').first()).toHaveText('League Hybrid · Mathematical/DQN 🔥🔥🔥🔥');
-  await picker.selectOption('league-hybrid-dqn');
+  await expect(picker).toHaveValue(leaders[0].name);
+  await expect(picker.locator('option')).toHaveCount(8);
+  await expect(picker.locator('option').first()).toHaveText(leaders[0].label + ' 🔥🔥🔥🔥🔥');
+  await picker.selectOption(leaders[1].name);
   await expectNoDocumentOverflow(page);
   await screenshot(page, 'hard-model-'+testInfo.project.name+'.png');
-  await picker.selectOption('math');
+  await picker.selectOption(leaders[7].name);
   await page.getByRole('button',{name:'Start Hard match'}).click();
   await reachHumanPhase(page,'bidding');
   await expect(page.locator('.human-hand [data-card-id]')).toHaveCount(7);
@@ -328,7 +326,7 @@ test('selects a Hard model, resumes a seven-card deal and reveals bids together'
   await reachHumanPhase(page,'playing');
   await expect(page.locator('.opponent-seats .seat-table-stats small').filter({hasText:'Bid'})).toHaveCount(3);
   await page.getByRole('button',{name:'Score Sheet'}).click();
-  await expect(page.getByText(/Hard · Purely Mathematical/)).toBeVisible();
+  await expect(page.getByText('Hard · ' + leaders[7].label)).toBeVisible();
 });
 
 

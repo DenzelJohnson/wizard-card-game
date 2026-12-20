@@ -1,11 +1,12 @@
-import { standings } from '../../reports/phase7-panel.json';
-import { catalog, hardFlames, isHardModel, mediumModels } from '../ai/catalog';
+import { standings } from '../../reports/phase9-ranking.json';
+import { catalog, hardModels, mediumModels } from '../ai/catalog';
 import type { Model } from '../ai/engine';
 
-export const hardModels = standings.map((row) => row.name).filter(isHardModel);
+export { hardModels };
 
 export function flames(model: Model) {
-  return isHardModel(model) ? ' ' + '🔥'.repeat(hardFlames[model]) : '';
+  const count = standings.find((row) => row.name === model)?.flames ?? 0;
+  return count ? ' ' + '🔥'.repeat(count) : '';
 }
 
 export function ModelOptions({ mode }: { mode: 'medium' | 'hard' }) {

@@ -1,0 +1,684 @@
+{
+  "cycles": 16,
+  "seed": 11000000,
+  "games": 14144,
+  "shared_games": 64,
+  "standings": [
+    {
+      "rank": 1,
+      "name": "zero-2",
+      "label": "Policy & Value Search · Generation 2",
+      "games": 1088,
+      "win_share": 0.33762254901960786,
+      "mean_score": 216.76470588235293,
+      "ci95": [
+        0.3159582475117553,
+        0.35928685052746046
+      ],
+      "flames": 5
+    },
+    {
+      "rank": 2,
+      "name": "roles-b",
+      "label": "Bid Specialist · Ensemble Play",
+      "games": 1088,
+      "win_share": 0.33578431372549017,
+      "mean_score": 197.30698529411765,
+      "ci95": [
+        0.3037381598459711,
+        0.36783046760500937
+      ],
+      "flames": 4
+    },
+    {
+      "rank": 3,
+      "name": "roles-t",
+      "label": "Trump Specialist · Ensemble Play",
+      "games": 1088,
+      "win_share": 0.33425245098039214,
+      "mean_score": 217.09558823529412,
+      "ci95": [
+        0.3043840742613228,
+        0.36412082769946147
+      ],
+      "flames": 3
+    },
+    {
+      "rank": 4,
+      "name": "move-selector",
+      "label": "Move Selector",
+      "games": 1088,
+      "win_share": 0.3322610294117647,
+      "mean_score": 221.1121323529412,
+      "ci95": [
+        0.31395789516531764,
+        0.3505641636582118
+      ],
+      "flames": 3
+    },
+    {
+      "rank": 5,
+      "name": "roles-tb",
+      "label": "Trump + Bid Specialists",
+      "games": 1088,
+      "win_share": 0.3313419117647059,
+      "mean_score": 199.02573529411765,
+      "ci95": [
+        0.3133447287019206,
+        0.3493390948274912
+      ],
+      "flames": 2
+    },
+    {
+      "rank": 6,
+      "name": "ppo",
+      "label": "Purely Self Trained · PPO",
+      "games": 1088,
+      "win_share": 0.32919730392156865,
+      "mean_score": 218.32720588235293,
+      "ci95": [
+        0.3107073081532806,
+        0.3476872996898567
+      ],
+      "flames": 2
+    },
+    {
+      "rank": 7,
+      "name": "opponent-adaptive",
+      "label": "Opponent-Adaptive",
+      "games": 1088,
+      "win_share": 0.3246017156862745,
+      "mean_score": 217.95955882352942,
+      "ci95": [
+        0.3023745188272746,
+        0.34682891254527437
+      ],
+      "flames": 1
+    },
+    {
+      "rank": 8,
+      "name": "ensemble",
+      "label": "Adaptive Ensemble",
+      "games": 1088,
+      "win_share": 0.32337622549019607,
+      "mean_score": 218.84191176470588,
+      "ci95": [
+        0.3013205712720661,
+        0.34543187970832606
+      ],
+      "flames": 1
+    },
+    {
+      "rank": 9,
+      "name": "roles-bp",
+      "label": "Bid + Play Specialists",
+      "games": 1088,
+      "win_share": 0.3212316176470588,
+      "mean_score": 191.9577205882353,
+      "ci95": [
+        0.2947320322393479,
+        0.34773120305476973
+      ],
+      "flames": 0
+    },
+    {
+      "rank": 10,
+      "name": "zero-3",
+      "label": "Policy & Value Search · Generation 3",
+      "games": 1088,
+      "win_share": 0.31985294117647056,
+      "mean_score": 214.89889705882354,
+      "ci95": [
+        0.3006973980425202,
+        0.3390084843104209
+      ],
+      "flames": 0
+    },
+    {
+      "rank": 11,
+      "name": "league-ppo",
+      "label": "League Trained · PPO",
+      "games": 1088,
+      "win_share": 0.3193933823529412,
+      "mean_score": 218.54779411764707,
+      "ci95": [
+        0.2963933535897222,
+        0.3423934111161602
+      ],
+      "flames": 0
+    },
+    {
+      "rank": 12,
+      "name": "league-dqn",
+      "label": "League Trained · DQN",
+      "games": 1088,
+      "win_share": 0.31495098039215685,
+      "mean_score": 219.05330882352942,
+      "ci95": [
+        0.29117682602516215,
+        0.33872513475915156
+      ],
+      "flames": 0
+    },
+    {
+      "rank": 13,
+      "name": "zero-1",
+      "label": "Policy & Value Search · Generation 1",
+      "games": 1088,
+      "win_share": 0.31403186274509803,
+      "mean_score": 214.67830882352942,
+      "ci95": [
+        0.286338477088796,
+        0.34172524840140006
+      ],
+      "flames": 0
+    },
+    {
+      "rank": 14,
+      "name": "hand-dqn",
+      "label": "Hand Score · DQN",
+      "games": 1088,
+      "win_share": 0.31326593137254904,
+      "mean_score": 212.82169117647058,
+      "ci95": [
+        0.2928223486966012,
+        0.3337095140484969
+      ],
+      "flames": 0
+    },
+    {
+      "rank": 15,
+      "name": "zero-0",
+      "label": "Policy & Value Search · Generation 0",
+      "games": 1088,
+      "win_share": 0.31112132352941174,
+      "mean_score": 214.1452205882353,
+      "ci95": [
+        0.29091785490257,
+        0.3313247921562535
+      ],
+      "flames": 0
+    },
+    {
+      "rank": 16,
+      "name": "transformer",
+      "label": "Transformer",
+      "games": 1088,
+      "win_share": 0.31096813725490197,
+      "mean_score": 214.78860294117646,
+      "ci95": [
+        0.28030548258764015,
+        0.3416307919221638
+      ],
+      "flames": 0
+    },
+    {
+      "rank": 17,
+      "name": "hybrid-bid",
+      "label": "Hybrid Bids · Ensemble Play",
+      "games": 1088,
+      "win_share": 0.31050857843137253,
+      "mean_score": 216.88419117647058,
+      "ci95": [
+        0.2956195292682279,
+        0.3253976275945172
+      ],
+      "flames": 0
+    },
+    {
+      "rank": 18,
+      "name": "roles-tbp",
+      "label": "Three Specialists",
+      "games": 1088,
+      "win_share": 0.3102022058823529,
+      "mean_score": 192.9871323529412,
+      "ci95": [
+        0.29370620354538624,
+        0.3266982082193196
+      ],
+      "flames": 0
+    },
+    {
+      "rank": 19,
+      "name": "win-ppo-500000",
+      "label": "Match Win · PPO · 500,000",
+      "games": 1088,
+      "win_share": 0.30514705882352944,
+      "mean_score": 190.98345588235293,
+      "ci95": [
+        0.28050695257455943,
+        0.32978716507249933
+      ],
+      "flames": 0
+    },
+    {
+      "rank": 20,
+      "name": "ensemble-bid",
+      "label": "Ensemble Bids · Hybrid Play",
+      "games": 1088,
+      "win_share": 0.3037683823529412,
+      "mean_score": 213.48345588235293,
+      "ci95": [
+        0.2826071725953006,
+        0.32492959211058176
+      ],
+      "flames": 0
+    },
+    {
+      "rank": 21,
+      "name": "roles-p",
+      "label": "Card Play Specialist",
+      "games": 1088,
+      "win_share": 0.3023897058823529,
+      "mean_score": 206.59926470588235,
+      "ci95": [
+        0.28280783199504367,
+        0.3219715797696622
+      ],
+      "flames": 0
+    },
+    {
+      "rank": 22,
+      "name": "dqn",
+      "label": "Purely Self Trained · DQN",
+      "games": 1088,
+      "win_share": 0.3007046568627451,
+      "mean_score": 214.25551470588235,
+      "ci95": [
+        0.2682953344331833,
+        0.3331139792923069
+      ],
+      "flames": 0
+    },
+    {
+      "rank": 23,
+      "name": "roles-tp",
+      "label": "Trump + Play Specialists",
+      "games": 1088,
+      "win_share": 0.2971813725490196,
+      "mean_score": 207.65625,
+      "ci95": [
+        0.2775278137097646,
+        0.3168349313882746
+      ],
+      "flames": 0
+    },
+    {
+      "rank": 24,
+      "name": "league-hybrid-ppo",
+      "label": "League Hybrid · Mathematical/PPO",
+      "games": 1088,
+      "win_share": 0.2942708333333333,
+      "mean_score": 213.2077205882353,
+      "ci95": [
+        0.2712593104326988,
+        0.31728235623396783
+      ],
+      "flames": 0
+    },
+    {
+      "rank": 25,
+      "name": "hybrid-ppo",
+      "label": "Hybrid · Mathematical/PPO",
+      "games": 1088,
+      "win_share": 0.28890931372549017,
+      "mean_score": 212.07720588235293,
+      "ci95": [
+        0.26351631642222867,
+        0.31430231102875167
+      ],
+      "flames": 0
+    },
+    {
+      "rank": 26,
+      "name": "win-ppo-250000",
+      "label": "Match Win · PPO · 250,000",
+      "games": 1088,
+      "win_share": 0.28768382352941174,
+      "mean_score": 188.60294117647058,
+      "ci95": [
+        0.2684887902042494,
+        0.3068788568545741
+      ],
+      "flames": 0
+    },
+    {
+      "rank": 27,
+      "name": "hybrid-dqn",
+      "label": "Hybrid · Mathematical/DQN",
+      "games": 1088,
+      "win_share": 0.28722426470588236,
+      "mean_score": 210.18382352941177,
+      "ci95": [
+        0.2604619991135728,
+        0.3139865302981919
+      ],
+      "flames": 0
+    },
+    {
+      "rank": 28,
+      "name": "roles-th",
+      "label": "Trump Specialist · Hybrid Play",
+      "games": 1088,
+      "win_share": 0.28400735294117646,
+      "mean_score": 212.34375,
+      "ci95": [
+        0.2651305541772336,
+        0.30288415170511934
+      ],
+      "flames": 0
+    },
+    {
+      "rank": 29,
+      "name": "hand-ppo",
+      "label": "Hand Score · PPO",
+      "games": 1088,
+      "win_share": 0.2809436274509804,
+      "mean_score": 211.45220588235293,
+      "ci95": [
+        0.254053553994826,
+        0.3078337009071348
+      ],
+      "flames": 0
+    },
+    {
+      "rank": 30,
+      "name": "win-ppo",
+      "label": "Match Win · PPO",
+      "games": 1088,
+      "win_share": 0.27849264705882354,
+      "mean_score": 187.94117647058823,
+      "ci95": [
+        0.25474327878275965,
+        0.3022420153348874
+      ],
+      "flames": 0
+    },
+    {
+      "rank": 31,
+      "name": "belief-ppo",
+      "label": "Belief Search · PPO",
+      "games": 1088,
+      "win_share": 0.2771139705882353,
+      "mean_score": 188.59375,
+      "ci95": [
+        0.25472083852561156,
+        0.299507102650859
+      ],
+      "flames": 0
+    },
+    {
+      "rank": 32,
+      "name": "win-ppo-8192",
+      "label": "Match Win · PPO · 8,192",
+      "games": 1088,
+      "win_share": 0.27420343137254904,
+      "mean_score": 190.2941176470588,
+      "ci95": [
+        0.24620615957279093,
+        0.302200703172307
+      ],
+      "flames": 0
+    },
+    {
+      "rank": 33,
+      "name": "win-dqn",
+      "label": "Match Win · DQN",
+      "games": 1088,
+      "win_share": 0.26455269607843135,
+      "mean_score": 189.7702205882353,
+      "ci95": [
+        0.24792605616508004,
+        0.28117933599178263
+      ],
+      "flames": 0
+    },
+    {
+      "rank": 34,
+      "name": "league-hybrid-dqn",
+      "label": "League Hybrid · Mathematical/DQN",
+      "games": 1088,
+      "win_share": 0.2643995098039216,
+      "mean_score": 206.27757352941177,
+      "ci95": [
+        0.2387615552729837,
+        0.29003746433485944
+      ],
+      "flames": 0
+    },
+    {
+      "rank": 35,
+      "name": "win-ppo-1000000",
+      "label": "Match Win · PPO · 1,000,000",
+      "games": 1088,
+      "win_share": 0.2633272058823529,
+      "mean_score": 187.28860294117646,
+      "ci95": [
+        0.24132611591346412,
+        0.28532829585124175
+      ],
+      "flames": 0
+    },
+    {
+      "rank": 36,
+      "name": "belief-dqn",
+      "label": "Belief Search · DQN",
+      "games": 1088,
+      "win_share": 0.2611825980392157,
+      "mean_score": 186.68198529411765,
+      "ci95": [
+        0.23497674446483158,
+        0.28738845161359977
+      ],
+      "flames": 0
+    },
+    {
+      "rank": 37,
+      "name": "win-dqn-8192",
+      "label": "Match Win · DQN · 8,192",
+      "games": 1088,
+      "win_share": 0.25643382352941174,
+      "mean_score": 181.09375,
+      "ci95": [
+        0.22864338637900394,
+        0.28422426067981954
+      ],
+      "flames": 0
+    },
+    {
+      "rank": 38,
+      "name": "win-dqn-250000",
+      "label": "Match Win · DQN · 250,000",
+      "games": 1088,
+      "win_share": 0.24586397058823528,
+      "mean_score": 167.72058823529412,
+      "ci95": [
+        0.23141410011171354,
+        0.260313841064757
+      ],
+      "flames": 0
+    },
+    {
+      "rank": 39,
+      "name": "win-dqn-1000000",
+      "label": "Match Win · DQN · 1,000,000",
+      "games": 1088,
+      "win_share": 0.2423406862745098,
+      "mean_score": 159.87132352941177,
+      "ci95": [
+        0.2199973936605418,
+        0.26468397888847783
+      ],
+      "flames": 0
+    },
+    {
+      "rank": 40,
+      "name": "win-dqn-500000",
+      "label": "Match Win · DQN · 500,000",
+      "games": 1088,
+      "win_share": 0.24019607843137256,
+      "mean_score": 167.60110294117646,
+      "ci95": [
+        0.221466944200171,
+        0.25892521266257407
+      ],
+      "flames": 0
+    },
+    {
+      "rank": 41,
+      "name": "math",
+      "label": "Purely Mathematical",
+      "games": 1088,
+      "win_share": 0.18872549019607843,
+      "mean_score": 179.41176470588235,
+      "ci95": [
+        0.17191176470588235,
+        0.2055392156862745
+      ],
+      "flames": 0
+    },
+    {
+      "rank": 42,
+      "name": "flat",
+      "label": "Mathematical · Monte Carlo",
+      "games": 1088,
+      "win_share": 0.18872549019607843,
+      "mean_score": 177.27941176470588,
+      "ci95": [
+        0.16314714525150067,
+        0.21430383514065618
+      ],
+      "flames": 0
+    },
+    {
+      "rank": 43,
+      "name": "stat-64",
+      "label": "Simulates Possible Outcomes · 64 samples",
+      "games": 1088,
+      "win_share": 0.12913602941176472,
+      "mean_score": 163.44669117647058,
+      "ci95": [
+        0.11618087962638403,
+        0.14209117919714542
+      ],
+      "flames": 0
+    },
+    {
+      "rank": 44,
+      "name": "stat-256",
+      "label": "Simulates Possible Outcomes · 256 samples",
+      "games": 1088,
+      "win_share": 0.12852328431372548,
+      "mean_score": 163.27205882352942,
+      "ci95": [
+        0.1138603760562092,
+        0.14318619257124177
+      ],
+      "flames": 0
+    },
+    {
+      "rank": 45,
+      "name": "statistical",
+      "label": "Simulates Possible Outcomes",
+      "games": 1088,
+      "win_share": 0.11366421568627451,
+      "mean_score": 159.49448529411765,
+      "ci95": [
+        0.09506969311580063,
+        0.1322587382567484
+      ],
+      "flames": 0
+    },
+    {
+      "rank": 46,
+      "name": "stat-4",
+      "label": "Simulates Possible Outcomes · 4 samples",
+      "games": 1088,
+      "win_share": 0.10064338235294118,
+      "mean_score": 148.48345588235293,
+      "ci95": [
+        0.0858336578357405,
+        0.11545310687014186
+      ],
+      "flames": 0
+    },
+    {
+      "rank": 47,
+      "name": "advanced",
+      "label": "Tracks played cards, opponent bids, and missing suits",
+      "games": 1088,
+      "win_share": 0.09022671568627451,
+      "mean_score": 157.1875,
+      "ci95": [
+        0.07368850633519466,
+        0.10676492503735435
+      ],
+      "flames": 0
+    },
+    {
+      "rank": 48,
+      "name": "intermediate",
+      "label": "Bidding, trump and trick management",
+      "games": 1088,
+      "win_share": 0.08026960784313726,
+      "mean_score": 146.75551470588235,
+      "ci95": [
+        0.06665025720363908,
+        0.09388895848263544
+      ],
+      "flames": 0
+    },
+    {
+      "rank": 49,
+      "name": "classic-medium",
+      "label": "Classic Medium",
+      "games": 1088,
+      "win_share": 0.06985294117647059,
+      "mean_score": 133.00551470588235,
+      "ci95": [
+        0.05148147381132012,
+        0.08822440854162106
+      ],
+      "flames": 0
+    },
+    {
+      "rank": 50,
+      "name": "basic",
+      "label": "Card-strength Calculations",
+      "games": 1088,
+      "win_share": 0.015012254901960785,
+      "mean_score": 75.79963235294117,
+      "ci95": [
+        0.008906122871319394,
+        0.021118386932602175
+      ],
+      "flames": 0
+    },
+    {
+      "rank": 51,
+      "name": "random",
+      "label": "Random",
+      "games": 1088,
+      "win_share": 0.0009191176470588235,
+      "mean_score": -136.5808823529412,
+      "ci95": [
+        0,
+        0.002720588235294118
+      ],
+      "flames": 0
+    },
+    {
+      "rank": 52,
+      "name": "classic-easy",
+      "label": "Classic Easy",
+      "games": 1088,
+      "win_share": 0.0,
+      "mean_score": -136.6452205882353,
+      "ci95": [
+        0,
+        0.0
+      ],
+      "flames": 0
+    }
+  ]
+}

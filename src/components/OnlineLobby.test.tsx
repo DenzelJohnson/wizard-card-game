@@ -1,6 +1,7 @@
 import { fireEvent, render, screen } from '@testing-library/react';
 import { describe, expect, it, vi } from 'vitest';
 
+import { hardModels } from '../ai/catalog';
 import { OnlineLobby } from './OnlineLobby';
 
 describe('OnlineLobby', () => {
@@ -31,14 +32,18 @@ describe('OnlineLobby', () => {
     change('Player 1 type', 'computer');
     expect(screen.getByRole('group', { name: 'Player 2 · You' })).toBeVisible();
     change('Player 1 difficulty', 'hard');
-    change('Player 1 opponent model', 'opponent-adaptive');
+    const picker = screen.getByLabelText('Player 1 opponent model') as HTMLSelectElement;
+    expect(Array.from(picker.options, (option) => option.value)).toEqual(hardModels);
+    expect(Array.from(picker.options, (option) => option.text.split('🔥').length - 1))
+      .toEqual([5, 4, 3, 3, 2, 2, 1, 1]);
+    change('Player 1 opponent model', hardModels[3]);
     change('Player 4 difficulty', 'medium');
     change('Player 4 opponent model', 'stat-64');
     fireEvent.click(screen.getByRole('button', { name: 'Create Room' }));
 
     expect(onCreate).toHaveBeenCalledWith({
       displayName: 'Denzel',
-      computers: { human: 'opponent-adaptive', mira: 'stat-64' },
+      computers: { human: hardModels[3], mira: 'stat-64' },
     });
   });
 

@@ -49,14 +49,16 @@ class EngineTests(unittest.TestCase):
                 verify(a, 57)
                 self.assertEqual(a, Simulation(seed=57).run([bot(Random(i)) for i in range(4)]))
 
-    def test_matched_panel_covers_complete_engine_roster(self):
+    def test_browser_retains_archived_roster_and_adds_finalists(self):
         from wizard_ai.panel import CANDIDATES
 
         tool = Path(__file__).resolve().parents[1] / "tools" / "policy.mjs"
         ids = subprocess.check_output(
             ["node", "--experimental-strip-types", str(tool), "--models"], text=True
         )
-        self.assertCountEqual(json.loads(ids), CANDIDATES.keys())
+        rankings = Path(__file__).resolve().parents[1] / "reports/phase9-ranking.json"
+        leaders = json.loads(rankings.read_text())["standings"][:8]
+        self.assertCountEqual(json.loads(ids), set(CANDIDATES) | {r["name"] for r in leaders})
 
     def test_matched_panel_rotates_the_same_schedule(self):
         from wizard_ai.panel import CANDIDATES, run

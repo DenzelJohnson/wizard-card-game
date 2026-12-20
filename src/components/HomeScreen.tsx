@@ -1,4 +1,4 @@
-import { standings } from '../../reports/phase7-panel.json';
+import { standings } from '../../reports/phase9-ranking.json';
 import { catalog, mediumModels } from '../ai/catalog';
 import type { Model } from '../ai/engine';
 import { useRef, useState } from 'react';
@@ -72,13 +72,12 @@ export function AISetup({
   const [roundFormat, setRoundFormat] = useState(readRoundFormat);
   const [selected, setSelected] = useState<Record<ModelMode, Model>>({
     medium: 'classic-medium',
-    hard: 'math',
+    hard: hardModels[0],
   });
   const mode = openDialog === 'medium' ? 'medium' : 'hard';
   const model = selected[mode];
   const options = mode === 'medium' ? mediumModels : hardModels;
   const result = standings.find((row) => row.name === model);
-  const rank = result && standings.findIndex((row) => row.win_share === result.win_share) + 1;
   const newGameTriggerRef = useRef<HTMLButtonElement>(null);
   const cancelButtonRef = useRef<HTMLButtonElement>(null);
   const [pendingDifficulty, setPendingDifficulty] = useState<Difficulty>('easy');
@@ -197,37 +196,39 @@ export function AISetup({
           {mode === 'hard' && ' · Secret bids'}
         </p>
         <label htmlFor="opponent-model">Opponent model</label>
-        <select
-          id="opponent-model"
-          ref={selectRef}
-          value={model}
-          aria-describedby="opponent-details"
-          onChange={(event) => {
-            const id = options.find((option) => option === event.currentTarget.value);
-            if (id) setSelected({ ...selected, [mode]: id });
-          }}
-        >
-          <ModelOptions mode={mode} />
-        </select>
-        <div id="opponent-details" aria-live="polite">
-          <strong>
+        <div className="seat-model model-choice">
+          <span aria-hidden="true">
             {catalog[model].name}
-            {mode === 'hard' && <span className="model-flames" aria-hidden="true">{flames(model)}</span>}
-          </strong>
+            <span className="model-flames">{flames(model)}</span>
+          </span>
+          <select
+            id="opponent-model"
+            ref={selectRef}
+            value={model}
+            aria-describedby="opponent-details"
+            onChange={(event) => {
+              const id = options.find((option) => option === event.currentTarget.value);
+              if (id) setSelected({ ...selected, [mode]: id });
+            }}
+          >
+            <ModelOptions mode={mode} />
+          </select>
+        </div>
+        <div id="opponent-details" aria-live="polite">
           <p>{catalog[model].description}</p>
           {result && (
             <p className="model-result">
               <a
-                href="https://github.com/DenzelJohnson/wizard-card-game/blob/main/reports/phase7.md#browser-rankings"
+                href="https://github.com/DenzelJohnson/wizard-card-game/blob/main/reports/phase9.md#all-models"
                 target="_blank"
                 rel="noopener noreferrer"
-                aria-label={`Rank ${rank} of ${standings.length} · See benchmark rankings on GitHub (opens in a new tab)`}
+                aria-label={`Rank ${result.rank} of ${standings.length} · See benchmark rankings on GitHub (opens in a new tab)`}
               >
-                Rank {rank} of {standings.length}
+                Rank {result.rank} of {standings.length}
               </a>
               {' · '}
               {(100 * result.win_share).toFixed(2)}% win share
-              <span>vs. three fixed bots over {result.games} games</span>
+              <span>{result.games.toLocaleString('en-US')} games against {standings.length - 1} opponents</span>
               {mode === 'medium' && roundFormat === 'classic' && (
                 <span>Tested on the 7 → 1 → 7 schedule.</span>
               )}

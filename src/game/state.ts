@@ -1,4 +1,4 @@
-import { isMediumModel } from '../ai/catalog';
+import { hardModels, isMediumModel } from '../ai/catalog';
 import type { Model } from '../ai/engine';
 import { handSize, roundLimit } from './format';
 import { createDeck, createRng, nextRandom, shuffle } from './deck';
@@ -37,7 +37,7 @@ export function createMatch(
     matchId: `wizard-${initialRng.value.toString(16).padStart(8, '0')}`,
     difficulty,
     roundFormat: difficulty === 'hard' ? 'seven' : roundFormat,
-    ...(difficulty === 'hard' ? { hardModel: model ?? 'math' } : {}),
+    ...(difficulty === 'hard' ? { hardModel: model ?? hardModels[0] } : {}),
     ...(difficulty === 'medium' && isMediumModel(model) ? { mediumModel: model } : {}),
     players: PLAYERS,
     phase: 'round-setup',

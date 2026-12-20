@@ -1,7 +1,7 @@
 import { useState, type FormEvent } from 'react';
 
 import { catalog, isHardModel, isMediumModel } from '../ai/catalog';
-import { ModelOptions, flames } from './ModelOptions';
+import { ModelOptions, flames, hardModels } from './ModelOptions';
 import { PLAYERS } from '../game/types';
 import { computerName, roomComputers, normalizeRoomCode, type RoomMember } from '../multiplayer/model';
 import type {
@@ -231,7 +231,7 @@ function SeatSettings({ label, isHost, model, limitReached, onChange }: SeatSett
             value={difficulty}
             onChange={(event) => {
               const level = event.target.value;
-              onChange(level === 'hard' ? 'math' : level === 'medium' ? 'classic-medium' : 'classic-easy');
+              onChange(level === 'hard' ? hardModels[0] : level === 'medium' ? 'classic-medium' : 'classic-easy');
             }}
           >
             <option value="easy">Easy</option>
@@ -243,7 +243,7 @@ function SeatSettings({ label, isHost, model, limitReached, onChange }: SeatSett
           <div className="seat-model">
             <span aria-hidden="true">
               {catalog[model].name}
-              {flames(model)}
+              <span className="model-flames">{flames(model)}</span>
             </span>
             <select
               aria-label={`${label} opponent model`}

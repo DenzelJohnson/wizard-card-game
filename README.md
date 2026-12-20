@@ -16,33 +16,29 @@ rooms always use 7 → 1 → 7 for new games.
 | --- | --- | --- |
 | **Easy** | Start immediately with the original Easy opponents. | Classic Easy |
 | **Medium** | Choose from eight models, from Classic Medium through Simulates Possible Outcomes · 256 samples. | Classic Medium |
-| **Hard** | Choose from twelve models in fixed-benchmark order, highest first. One to four 🔥 indicate the strength group. | Purely Mathematical |
+| **Hard** | Choose among the eight league leaders, strongest finish first. | Policy & Value Search · Generation 2 |
 
 Choose **Play vs AI** to continue a saved game or choose a difficulty.
 In Medium and Hard, select an **Opponent model** and start the match. The three
 opponents use the same strategy with separate hands and independent decisions.
 The score sheet shows your selection. Continuing or restarting keeps it.
 
-The [browser catalog and rankings](reports/phase7.md#browser-rankings)
-track all 22 browser policies, including **Random** for benchmarking. Existing saves
-keep their original opponents, even if those opponents moved to another menu.
+The [final rankings](reports/phase9.md#all-models) cover 52 players, including
+the 44 earlier policies and eight combinations of trump, bidding and card-play
+specialists. Each model played 1,088 games. First-place credit splits equally
+among tied winners. The same eight Hard choices appear in friend rooms.
+Existing saves keep their original opponents.
 
-Choose **Hybrid · Mathematical/PPO** or **Hybrid · Mathematical/DQN** to play
-against a neural player that also simulates possible deals. PPO learns which moves
-to prefer. DQN learns how much reward to expect from each move. Each network
-learned independently from 89,600 self-play matches. The original **Purely Self
-Trained** players remain available for comparison.
-
-**League Trained · PPO** and **League Trained · DQN** each played 8,192
-additional matches against the four mathematical and hybrid opponents.
-Choose **League Hybrid · Mathematical/PPO** or **League Hybrid · Mathematical/DQN**
-to combine one of those trained players with the original hybrids’ search.
-The network chooses trump and the search can change its preferred bid or card.
-
-Two more choices are available in **Hard → Opponent model**.
-
-- **Adaptive Ensemble** combines advice from four strategies according to the cards, position and scoreboard.
-- **Opponent-Adaptive** starts with Adaptive Ensemble. Before each later hand it reviews each rival’s completed bids and tricks to choose between the ensemble and League Hybrid Mathematical/DQN. It can recover its reads from the saved score sheet.
+| Place | Hard opponent | First-place share |
+|---:|---|---:|
+| 1 | Policy & Value Search · Generation 2 🔥🔥🔥🔥🔥 | 33.76% |
+| 2 | Bid Specialist · Ensemble Play 🔥🔥🔥🔥 | 33.58% |
+| 3 | Trump Specialist · Ensemble Play 🔥🔥🔥 | 33.43% |
+| 4 | Move Selector 🔥🔥🔥 | 33.23% |
+| 5 | Trump + Bid Specialists 🔥🔥 | 33.13% |
+| 6 | Purely Self Trained · PPO 🔥🔥 | 32.92% |
+| 7 | Opponent-Adaptive 🔥 | 32.46% |
+| 8 | Adaptive Ensemble 🔥 | 32.34% |
 
 On your turn in solo Hard mode, tap the **?** in the bottom-right corner to
 highlight a suggested trump suit, bid or card. Tap again to hide it. You
@@ -51,15 +47,14 @@ selected opponent and can see only your hand and public information.
 Hints are unavailable in Easy, Medium and online rooms.
 
 The models run in the browser without an account or training setup.
-Each selection shows its rank and share of first place against the same
-three benchmark opponents on the 7 → 1 → 7 schedule.
+Each selection shows its league rank and first-place share on the 7 → 1 → 7 schedule.
 
 The [research tournament](reports/elite-results.md) compares 28 players across
 four fields, including a Transformer, an adaptive ensemble and three generations
 of self-play search. Research checkpoints are available in the repository.
 The [Phase 7 evaluation](reports/phase7.md) compares Opponent-Adaptive with all 40 prior browser and research players.
 
-[Browser model rankings](reports/phase7.md) · [AI progress and setup](RESEARCH.md) ·
+[All 52 models](reports/phase9.md) · [AI progress and setup](RESEARCH.md) ·
 [Original benchmark results](reports/phase-2.md)
 
 ## Requirements
@@ -181,7 +176,8 @@ people have joined. Each player sees the shared table with their
 own seat at the bottom and only their own hand.
 
 Before deploying this client, apply the [room computers migration](supabase/migrations/20261220062536_room_computers.sql)
-to enable configured room creation. Older rooms keep their original settings.
+and the [Phase 9 allowlist](supabase/migrations/20261220070556_phase9_hard_models.sql)
+to support the new choices. Older rooms keep their original settings.
 
 Online rooms use anonymous Supabase identities, PostgreSQL row-level security, and private
 Realtime channels. The host browser validates actions with the game engine and advances computer

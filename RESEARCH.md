@@ -1,12 +1,12 @@
 # Wizard AI · Progress and evaluation
 
-[Play Hard mode](https://denzeljohnson.github.io/wizard-card-game/) · [Research tournament](reports/elite-results.md) · [Released players](reports/phase7.md#browser-rankings)
+[Play Hard mode](https://denzeljohnson.github.io/wizard-card-game/) · [Research tournament](reports/elite-results.md) · [Current rankings](reports/phase9.md#all-models)
 
 | Stage | Status | Evidence |
 | --- | --- | --- |
 | 1 · Simulator | Complete | [Rules](#rules-implemented), [replay verifier](wizard_ai/validation.py) and [tests](tests/) |
 | 2 · Benchmarks | Complete | Five opponents in a [20,000-game tournament](reports/phase-2.md) |
-| 2.5 · Mathematical engine | Complete | [24,400 verified games](reports/phase-25.md), 12 playable Hard choices and [browser tests](e2e/wizard.spec.ts) |
+| 2.5 · Mathematical engine | Complete | [24,400 verified games](reports/phase-25.md), the original Hard choices and [browser tests](e2e/wizard.spec.ts) |
 | 3 · Self-play PPO | Complete | [89,600 training matches and 12,000 tournament games](reports/phase-3.md) |
 | Self-play DQN | Complete | [89,600 training matches, 11,200 benchmark games and 4,800 direct games](reports/dqn.md) |
 | Mathematical/PPO and Mathematical/DQN | Complete | [12,800 benchmark games and 5,600 direct games](reports/hybrids.md) |
@@ -23,12 +23,27 @@
 | 6.0 · Policy, value and belief search | Complete | [4,608 self-play matches across three generations](training/ZERO.md) and [controlled comparisons](reports/elite-results.md#controlled-changes) |
 | 7.0 · Opponent-Adaptive | Complete | [Public score sheet model](training/OPPONENT.md), [40 opponents](reports/phase7.md) and two new Hard choices |
 | 8.0 · Move Selector | Complete | [8,192 simulated matches](training/SELECTOR.md) and [10,500 verified evaluation games](reports/phase8.md) |
+| 9.0 · Specialized players | Complete | [8 lineups, 52 players and 14,144 verified games](reports/phase9.md) |
 | Human evaluation and analysis | Planned | Measure performance against expert players and add decision analysis |
 
 The non-learning policies set a target for training. Preserve the seeds and results of
 each comparison in this repository. Evaluate future contenders on fresh deals as well
 as the fixed reference schedule. Keep training data separate from evaluation deals.
 We have not evaluated against human opponents yet.
+
+## Phase 9 · Specialized players
+
+The [league](reports/phase9.md) puts every model at the same table as every other
+model 64 times. Policy & Value Search · Generation 2 placed first (33.76%).
+Three of the eight new combinations reached Hard mode. They placed second,
+third and fifth, all with Adaptive Ensemble playing the cards. The best lineup
+that used the new card-play specialist was ninth. Only 0.21 percentage points
+separated eighth and ninth before rounding. Results describe these opponents
+and can change on new deals.
+
+See [training and reproduction](training/ROLES.md) for the three networks and
+[the evaluation protocol](reports/phase9-protocol.md) for tie handling. Run
+`python3.12 -m wizard_ai.phase9_report` to check the published results.
 
 ## Phase 8 · Move Selector
 
@@ -43,7 +58,7 @@ the [requirements for confirmation](reports/phase8-protocol.md).
 The simpler combination of hybrid trump and bidding with ensemble card play
 averaged 46.51%. The estimated 0.33-point lead over the selector remains uncertain.
 The [results](reports/phase8.md) preserve both fixed combinations and the learned
-player as research policies. Hard mode and hints keep their released models.
+player as research policies at the end of Phase 8. The selector qualified for Hard in Phase 9.
 
 ## Phase 7 · Opponent-Adaptive
 
@@ -113,27 +128,24 @@ a [separate test against the training opponents](reports/league-transfer.json).
 
 The [league hybrids](reports/league-hybrids.md) use the same search settings
 with the two league networks. The [22-model benchmark](reports/phase7-panel.json)
-reproduces the [previous 20 results](reports/league-hybrids-panel.json) and supplies the current solo menu rankings. Both new hybrids played at every table in the
+reproduces the [previous 20 results](reports/league-hybrids-panel.json) and supplied the Phase 7 menu rankings. Both new hybrids played at every table in the
 [direct games](reports/league-hybrids-direct.json), facing all 18 earlier models.
 See also the [DQN](reports/dqn.md), [PPO](reports/phase-3.md) and
 [mathematical](reports/phase-25.md) reports.
 
 ## Model catalog and solo menus
 
-The [browser catalog](reports/phase7.md#browser-rankings) records each released model’s
-ID, measured results and current solo mode. Random remains in the benchmark
-roster. Easy always uses Classic Easy. Medium has eight choices in their original
-order and supports both schedules. Hard lists twelve models by descending win share,
-keeping the published order for ties. Existing Hard saves can still use any
-of the original models.
+The [rankings](reports/phase9.md#all-models) determine the eight Hard choices,
+their order and flame counts for solo play and friend rooms. Random remains
+in the tournament. Easy always uses Classic Easy. Medium has eight choices
+in their original order and supports both schedules. The browser retains all
+previously released IDs for existing saves.
 
-The [model IDs and decisions](src/ai/engine/index.ts) are shared by the browser
-and [tournament adapter](tools/policy.mjs). The [catalog](src/ai/catalog.ts)
-defines menu membership, flame counts and descriptions. For a new contender, add
-the playable ID, policy and description, then add the same ID and budget to
-[the fixed-opponent comparison](wizard_ai/panel.py). Update the standings in
-[the picker](src/components/HomeScreen.tsx) after running the comparison.
-Keep released IDs stable so old saves can resume with the same model.
+[Browser decisions](src/ai/engine/index.ts) and the [research adapter](research/policy.mjs)
+use the same implementations. The [catalog](src/ai/catalog.ts) describes each
+playable policy. The [league](wizard_ai/phase9.py) preserves the former benchmarks
+and adds the research and specialist policies. New players need a fresh balanced
+schedule and an updated friend-room model list before release.
 
 The full test suite checks that every registered model is in the comparison,
 finishes the 13-round schedule and survives save and resume. It also tests

@@ -62,6 +62,7 @@ test('both experts use matched search seeds and the selector never changes their
       expect(a).toBe(decide('ensemble', v, rng(seed), 16));
       expect(b).toBe(decide('league-hybrid-dqn', v, rng(seed), 16));
       const move = selectMove(v, seed, 16);
+      expect(selectMove(v, rng(seed), 16)).toBe(move);
       expect(choices(v)).toContain(move);
       expect([a, b]).toContain(move);
       if (a === b) {

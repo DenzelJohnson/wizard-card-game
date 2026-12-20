@@ -8,14 +8,28 @@ import { logits } from '../src/ai/engine/ppo.ts';
 import dqn from '../src/ai/engine/league-dqn.json' with { type: 'json' };
 import ppo from '../src/ai/engine/ppo-actor.json' with { type: 'json' };
 import leaguePpo from '../src/ai/engine/league-ppo.json' with { type: 'json' };
-import { rng, type View } from '../src/ai/engine/rules.ts';
+import { rng, type Random, type View } from '../src/ai/engine/rules.ts';
 
-export function alternatives(v: View, seed: number, samples = 64) {
+export function alternatives(v: View, seed: number | Random, samples = 64) {
   const view = v.phase === 'play' || !v.bids.length ? v : { ...v, bids: [] };
   const moves = choices(view);
   if (moves.length === 1) return { a: moves[0], b: moves[0] };
-  const a = decide('ensemble', view, rng(seed), samples);
-  const b = decide('league-hybrid-dqn', view, rng(seed), samples);
+  // Browsers pass a stream rather than the numeric tournament seed.
+  // Save only the draws needed to replay that stream for the second expert.
+  const draws: number[] = [];
+  let cursor = 0;
+  const first =
+    typeof seed === 'number'
+      ? rng(seed)
+      : () => {
+          const draw = seed();
+          draws.push(draw);
+          return draw;
+        };
+  const second =
+    typeof seed === 'number' ? rng(seed) : () => (cursor < draws.length ? draws[cursor++] : seed());
+  const a = decide('ensemble', view, first, samples);
+  const b = decide('league-hybrid-dqn', view, second, samples);
   if (a === b) return { a, b };
   const i = moves.indexOf(a),
     j = moves.indexOf(b);

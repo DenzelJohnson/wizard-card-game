@@ -2,7 +2,10 @@ import { fireEvent, render, screen } from '@testing-library/react';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 
 import { ROUND_FORMAT_KEY } from '../storage/roundFormat';
+import { standings } from '../../reports/phase9-ranking.json';
 import { AISetup } from './HomeScreen';
+
+const leaders = standings.slice(0, 8);
 
 function renderSetup(overrides: Partial<React.ComponentProps<typeof AISetup>> = {}) {
   const props: React.ComponentProps<typeof AISetup> = {
@@ -32,7 +35,7 @@ describe('AISetup', () => {
     expect(localStorage.getItem(ROUND_FORMAT_KEY)).toBe('classic');
     fireEvent.click(screen.getByRole('button', { name: 'Hard' }));
     fireEvent.click(screen.getByRole('button', { name: 'Start Hard match' }));
-    expect(props.onStart).toHaveBeenLastCalledWith('hard', 'math');
+    expect(props.onStart).toHaveBeenLastCalledWith('hard', leaders[0].name);
   });
 
   it('applies the selected format only after confirming a new solo game', () => {
@@ -83,13 +86,14 @@ describe('AISetup', () => {
     const medium = screen.getByRole('button', { name: 'Medium' });
     fireEvent.click(medium);
     fireEvent.change(screen.getByRole('combobox'), { target: { value: 'statistical' } });
-    expect(screen.getByText(/33.04% win share/)).toBeInTheDocument();
+    const row = standings.find((r) => r.name === 'statistical')!;
+    expect(screen.getByText(/win share/)).toHaveTextContent((100 * row.win_share).toFixed(2) + '%');
     fireEvent.click(screen.getByRole('button', { name: 'Cancel' }));
     expect(medium).toHaveFocus();
     const hard = screen.getByRole('button', { name: 'Hard' });
     fireEvent.click(hard);
-    expect(screen.getByRole('combobox')).toHaveValue('math');
-    fireEvent.change(screen.getByRole('combobox'), { target: { value: 'league-hybrid-dqn' } });
+    expect(screen.getByRole('combobox')).toHaveValue(leaders[0].name);
+    fireEvent.change(screen.getByRole('combobox'), { target: { value: leaders[2].name } });
     fireEvent.keyDown(screen.getByRole('dialog'), { key: 'Escape' });
     expect(hard).toHaveFocus();
     fireEvent.click(medium);
@@ -98,65 +102,42 @@ describe('AISetup', () => {
     expect(props.onStart).toHaveBeenCalledWith('medium', 'statistical', 'seven');
   });
 
-  it('lists the twelve Hard models in benchmark order with their flame counts', () => {
+  it('lists exactly the eight leaders with the requested rank-based flames', () => {
     const props = renderSetup();
     fireEvent.click(screen.getByRole('button', { name: 'Hard' }));
     const select = screen.getByRole('combobox', { name: 'Opponent model' });
-    expect(select).toHaveValue('math');
-    expect(screen.getByRole('link', { name: /benchmark rankings/ })).toHaveTextContent(
-      'Rank 6 of 22',
+    expect(select).toHaveValue(leaders[0].name);
+    const levels = [5, 4, 3, 3, 2, 2, 1, 1];
+    const options = screen.getAllByRole('option') as HTMLOptionElement[];
+    expect(options.map((option) => option.value)).toEqual(leaders.map((row) => row.name));
+    expect(options.map((option) => option.textContent)).toEqual(
+      leaders.map((row, i) => row.label + ' ' + '🔥'.repeat(levels[i])),
     );
-    expect(screen.getByText(/55.52% win share/)).toBeInTheDocument();
-    expect(screen.getAllByRole('option').map((option) => option.textContent)).toEqual([
-      'League Hybrid · Mathematical/DQN 🔥🔥🔥🔥',
-      'Hybrid · Mathematical/DQN 🔥🔥🔥',
-      'League Hybrid · Mathematical/PPO 🔥🔥🔥',
-      'Hybrid · Mathematical/PPO 🔥🔥🔥',
-      'Opponent-Adaptive 🔥🔥',
-      'Purely Mathematical 🔥🔥',
-      'Mathematical · Monte Carlo 🔥🔥',
-      'Adaptive Ensemble 🔥🔥',
-      'League Trained · DQN 🔥',
-      'Purely Self Trained · PPO 🔥',
-      'League Trained · PPO 🔥',
-      'Purely Self Trained · DQN 🔥',
-    ]);
     fireEvent.click(screen.getByRole('button', { name: 'Start Hard match' }));
-    expect(props.onStart).toHaveBeenCalledWith('hard', 'math');
+    expect(props.onStart).toHaveBeenCalledWith('hard', leaders[0].name);
   });
 
-  it.each([
-    ['league-hybrid-dqn', '59.88%', 'Rank 1 of 22'],
-    ['hybrid-dqn', '58.29%', 'Rank 2 of 22'],
-    ['league-hybrid-ppo', '58.29%', 'Rank 2 of 22'],
-    ['hybrid-ppo', '57.25%', 'Rank 4 of 22'],
-    ['opponent-adaptive', '55.69%', 'Rank 5 of 22'],
-    ['ensemble', '53.25%', 'Rank 8 of 22'],
-    ['league-dqn', '50.52%', 'Rank 9 of 22'],
-    ['ppo', '48.56%', 'Rank 10 of 22'],
-    ['league-ppo', '47.85%', 'Rank 11 of 22'],
-    ['dqn', '47.15%', 'Rank 12 of 22'],
-  ])('shows the trained %s result and starts the selected policy', (model, share, rank) => {
+  it.each(leaders)('shows rank and starts the chosen policy for $name', (row) => {
     const props = renderSetup();
     fireEvent.click(screen.getByRole('button', { name: 'Hard' }));
-    fireEvent.change(screen.getByRole('combobox'), { target: { value: model } });
+    fireEvent.change(screen.getByRole('combobox'), { target: { value: row.name } });
     expect(screen.getByRole('link', { name: /benchmark rankings/ })).toHaveTextContent(
-      rank,
+      'Rank ' + row.rank + ' of 52',
     );
-    expect(screen.getByText(/win share/)).toHaveTextContent(share);
-    expect(screen.getByText(/800 games/)).toBeVisible();
+    expect(screen.getByText(/win share/)).toHaveTextContent((row.win_share * 100).toFixed(2) + '%');
+    expect(screen.getByText(/1,088 games against 51 opponents/)).toBeVisible();
     fireEvent.click(screen.getByRole('button', { name: 'Start Hard match' }));
-    expect(props.onStart).toHaveBeenCalledWith('hard', model);
+    expect(props.onStart).toHaveBeenCalledWith('hard', row.name);
   });
 
   it('keeps the model selection when confirming a replacement', () => {
     const props = renderSetup({ hasSavedGame: true });
     fireEvent.click(screen.getByRole('button', { name: 'Hard' }));
-    fireEvent.change(screen.getByRole('combobox'), { target: { value: 'flat' } });
+    fireEvent.change(screen.getByRole('combobox'), { target: { value: leaders[4].name } });
     fireEvent.click(screen.getByRole('button', { name: 'Start Hard match' }));
     expect(props.onStart).not.toHaveBeenCalled();
     fireEvent.click(screen.getByRole('button', { name: 'Start New Game' }));
-    expect(props.onStart).toHaveBeenCalledWith('hard', 'flat');
+    expect(props.onStart).toHaveBeenCalledWith('hard', leaders[4].name);
   });
 
   it('shows Continue Game only for a saved match and invokes it', () => {

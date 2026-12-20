@@ -1,7 +1,7 @@
 // Research checkpoints stay outside the web client and its asset graph.
 import { readFileSync } from 'node:fs';
 import { createInterface } from 'node:readline';
-import { decide, models } from '../src/ai/engine/index.ts';
+import { decide, models } from '../src/ai/engine/base.ts';
 import { rng } from '../src/ai/engine/rules.ts';
 import { matchWin } from './matchWin.ts';
 const guides = new Map();

@@ -1,4 +1,5 @@
-import type { Model } from './engine';
+import { models, type Model } from './engine';
+import { standings } from '../../reports/phase9-ranking.json';
 
 // Menu membership is separate from the complete engine roster used for benchmarks and old saves.
 export const mediumModels = [
@@ -18,28 +19,43 @@ export function isMediumModel(id: unknown): id is MediumModel {
   return mediumModels.some((model) => model === id);
 }
 
-export const hardFlames = {
-  'opponent-adaptive': 2,
-  ensemble: 2,
-  'league-hybrid-dqn': 4,
-  'hybrid-dqn': 3,
-  'league-hybrid-ppo': 3,
-  'hybrid-ppo': 3,
-  math: 2,
-  flat: 2,
-  'league-dqn': 1,
-  ppo: 1,
-  'league-ppo': 1,
-  dqn: 1,
-} as const satisfies Partial<Record<Model, number>>;
+// The tournament determines the eight selectable slots. The engine keeps
+// older policies so a saved game or a friend room can still resume.
+export type HardModel = Exclude<Model, MediumModel | 'classic-easy' | 'random'>;
 
-export type HardModel = keyof typeof hardFlames;
+export const hardModels = standings.slice(0, 8).map(({ name }) => {
+  const id = models.find((key) => key === name);
+  if (!id || isMediumModel(id) || id === 'classic-easy' || id === 'random') {
+    throw new Error('No Hard player for ' + name);
+  }
+  return id;
+});
 
 export function isHardModel(id: string): id is HardModel {
-  return Object.hasOwn(hardFlames, id);
+  return hardModels.some((key) => key === id);
 }
 
 export const catalog: Record<Model, { name: string; description: string }> = {
+  'zero-2': {
+    name: 'Policy & Value Search · Generation 2',
+    description: 'Samples possible hidden hands and searches future tricks. A network trained through self-play helps it decide which moves to explore.',
+  },
+  'roles-b': {
+    name: 'Bid Specialist · Ensemble Play',
+    description: 'League Hybrid DQN chooses trump. A bidding specialist weighs every legal bid, then Adaptive Ensemble plays the cards.',
+  },
+  'roles-t': {
+    name: 'Trump Specialist · Ensemble Play',
+    description: 'A trump specialist compares all four suits when a Wizard turns up. League Hybrid DQN bids and Adaptive Ensemble plays.',
+  },
+  'roles-tb': {
+    name: 'Trump + Bid Specialists',
+    description: 'Separate specialists choose trump and set the bid. Adaptive Ensemble plays the cards.',
+  },
+  'move-selector': {
+    name: 'Move Selector',
+    description: 'Whenever Adaptive Ensemble and League Hybrid DQN disagree, a trained network chooses between their moves.',
+  },
   'opponent-adaptive': {
     name: 'Opponent-Adaptive',
     description: 'Reads each opponent’s past bids and tricks, then chooses Adaptive Ensemble or League Hybrid Mathematical/DQN for the next hand.',

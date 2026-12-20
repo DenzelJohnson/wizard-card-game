@@ -13,7 +13,7 @@ import {
 const encode = (c: Card) =>
   c.kind === 'wizard' ? W : c.kind === 'jester' ? J : SUITS.indexOf(c.suit) * 13 + c.rank - 2;
 
-export function privateView(state: GameState): View {
+export function privateView(state: GameState, model = state.hardModel): View {
   const id = state.activePlayerId;
   if (!id || (!state.revealedUpCard && handSize(state) !== MAX_ROUNDS)) {
     throw new Error('Missing model decision');
@@ -22,7 +22,7 @@ export function privateView(state: GameState): View {
     state.phase === 'choose-trump' ? 'trump' : state.phase === 'bidding' ? 'bid' : 'play';
   return {
     phase,
-    ...(state.hardModel === 'opponent-adaptive'
+    ...(model === 'opponent-adaptive' || model === 'move-selector'
       ? {
           results: state.roundScores.map(({ players }) => ({
             bids: PLAYER_IDS.map((s) => players.find((p) => p.playerId === s)!.bid),
@@ -59,7 +59,7 @@ export function modelAction(
   model: Model,
   random: Random = rng(Math.floor(Math.random() * 2 ** 32)),
 ): Decision {
-  const view = privateView(state);
+  const view = privateView(state, model);
   const playerId = PLAYER_IDS[view.seat];
   const choice = decide(model, view, random);
   let action: Decision;
