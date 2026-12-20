@@ -169,7 +169,7 @@ describe('GameTable', () => {
     expect(onAction).toHaveBeenCalledWith({ type: 'PLACE_BID', playerId: 'ember', bid: 2 });
   });
 
-  it('renders the correct opponent stacks from a redacted online state', () => {
+  it('keeps redacted hand sizes available to screen readers without opponent card images', () => {
     const state = displayState({
       hands: {
         human: [],
@@ -188,9 +188,10 @@ describe('GameTable', () => {
       />,
     );
 
-    expect(screen.getByRole('img', { name: 'You has 3 hidden cards' })).toBeInTheDocument();
-    expect(screen.getByRole('img', { name: 'Rowan has 3 hidden cards' })).toBeInTheDocument();
-    expect(screen.getByRole('img', { name: 'Mira has 3 hidden cards' })).toBeInTheDocument();
+    expect(within(screen.getByRole('region', { name: 'Opponent summaries' })).queryByRole('img')).toBeNull();
+    expect(screen.getByText('You has 3 hidden cards')).toBeInTheDocument();
+    expect(screen.getByText('Rowan has 3 hidden cards')).toBeInTheDocument();
+    expect(screen.getByText('Mira has 3 hidden cards')).toBeInTheDocument();
   });
 
   it('can hide solo restart controls for an online match', () => {
@@ -258,9 +259,10 @@ describe('GameTable', () => {
     for (const name of ['You', 'Ember', 'Rowan', 'Mira']) {
       expect(screen.getByRole('region', { name: `${name} seat` })).toBeInTheDocument();
     }
-    expect(screen.getByLabelText('Ember has 3 hidden cards')).toBeInTheDocument();
-    expect(screen.getByLabelText('Rowan has 2 hidden cards')).toBeInTheDocument();
-    expect(screen.getByLabelText('Mira has 1 hidden card')).toBeInTheDocument();
+    expect(container.querySelector('.opponent-seats .playing-card')).toBeNull();
+    expect(screen.getByText('Ember has 3 hidden cards')).toHaveClass('sr-only');
+    expect(screen.getByText('Rowan has 2 hidden cards')).toBeInTheDocument();
+    expect(screen.getByText('Mira has 1 hidden card')).toBeInTheDocument();
     expect(screen.queryByText('3 cards')).not.toBeInTheDocument();
     expect(screen.queryByText('2 cards')).not.toBeInTheDocument();
     expect(screen.queryByText('1 card')).not.toBeInTheDocument();
@@ -288,18 +290,19 @@ describe('GameTable', () => {
       <GameTable state={state} legalActions={legalActions(state)} onAction={vi.fn()} />,
     );
 
-    for (const [name, bid, tricks] of [
-      ['You', '3', '1'],
-      ['Ember', '2', '0'],
-      ['Rowan', '1', '2'],
-      ['Mira', '0', '0'],
+    for (const [name, bid, tricks, score] of [
+      ['You', '3', '1', '30'],
+      ['Ember', '2', '0', '-10'],
+      ['Rowan', '1', '2', '50'],
+      ['Mira', '0', '0', '0'],
     ]) {
       const seat = screen.getByRole('region', { name: `${name} seat` });
       const counters = within(seat).getByLabelText(`${name} round stats`);
       expect(counters).toHaveClass('seat-table-stats');
       expect(counters).toHaveTextContent(`Bid${bid}`);
       expect(counters).toHaveTextContent(`Tricks${tricks}`);
-      expect(within(seat).getByText(/Score:/)).toBeInTheDocument();
+      if (name === 'You') expect(within(seat).getByText(`Score: ${score}`)).toBeInTheDocument();
+      else expect(counters).toHaveTextContent(`Score${score}`);
       expect(within(seat).queryByText(/Bid:/)).not.toBeInTheDocument();
       expect(within(seat).queryByText(/Tricks:/)).not.toBeInTheDocument();
     }

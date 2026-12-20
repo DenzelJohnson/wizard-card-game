@@ -232,7 +232,6 @@ export function GameTable({
             active={activeDecisionPlayerId === localPlayerId}
             leader={leaderId === localPlayerId}
             winner={trickWinnerId === localPlayerId}
-            externalRoundStats
             showBid={bidsVisible}
           />
           <div
@@ -376,7 +375,6 @@ function Seat({
       leader={leaderId === player.id}
       winner={trickWinnerId === player.id}
       hiddenCardCount={hiddenCardCount}
-      externalRoundStats
       showBid={showBid}
     />
   );

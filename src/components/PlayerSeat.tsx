@@ -13,7 +13,6 @@ export interface PlayerSeatProps {
   readonly leader: boolean;
   readonly winner: boolean;
   readonly hiddenCardCount?: number;
-  readonly externalRoundStats?: boolean;
   readonly showBid?: boolean;
 }
 
@@ -28,7 +27,6 @@ export function PlayerSeat({
   leader,
   winner,
   hiddenCardCount,
-  externalRoundStats = false,
   showBid = true,
 }: PlayerSeatProps) {
   const stateClasses = [
@@ -47,17 +45,7 @@ export function PlayerSeat({
       aria-label={`${player.name} seat`}
     >
       <h2 className="player-seat__name">{player.name}</h2>
-      <p className="seat-summary">
-        <span className="seat-summary__score">Score: {score}</span>{' '}
-        {externalRoundStats ? null : (
-          <>
-            {showBid && bid !== undefined ? (
-              <><span className="seat-summary__bid">Bid: {bid}</span>{' '}</>
-            ) : null}
-            <span className="seat-summary__tricks">Tricks: {tricksWon}</span>
-          </>
-        )}
-      </p>
+      {position === 'bottom' && <p className="seat-summary">Score: {score}</p>}
       {dealer || active || leader || winner ? (
         <p className="seat-markers">
           {dealer ? <span className="seat-marker seat-marker--dealer">Dealer</span> : null}
@@ -66,31 +54,20 @@ export function PlayerSeat({
           {winner ? <span className="seat-marker seat-marker--winner">Winner</span> : null}
         </p>
       ) : null}
-      {hiddenCardCount !== undefined ? (
-        <div
-          className="hidden-card-stack"
-          role="img"
-          aria-label={`${player.name} has ${hiddenCardCount} hidden ${
-            hiddenCardCount === 1 ? 'card' : 'cards'
-          }`}
-        >
-          {Array.from({ length: hiddenCardCount }, (_, index) => (
-            <span key={index} className="playing-card playing-card--back" aria-hidden="true">
-              <span className="playing-card__back-ornament">
-                <span className="playing-card__back-rune">✦</span>
-              </span>
-            </span>
-          ))}
-        </div>
-      ) : null}
-      {externalRoundStats ? (
-        <div className="seat-table-stats" aria-label={`${player.name} round stats`}>
-          {showBid && bid !== undefined ? (
-            <span><small>Bid</small><strong>{bid}</strong></span>
-          ) : null}
-          <span><small>Tricks</small><strong>{tricksWon}</strong></span>
-        </div>
-      ) : null}
+      {hiddenCardCount !== undefined && (
+        <span className="sr-only">
+          {player.name} has {hiddenCardCount} hidden {hiddenCardCount === 1 ? 'card' : 'cards'}
+        </span>
+      )}
+      <div className="seat-table-stats" aria-label={`${player.name} round stats`}>
+        {position !== 'bottom' && (
+          <span className="seat-table-stats__score"><small>Score</small><strong>{score}</strong></span>
+        )}
+        {showBid && bid !== undefined && (
+          <span><small>Bid</small><strong>{bid}</strong></span>
+        )}
+        <span><small>Tricks</small><strong>{tricksWon}</strong></span>
+      </div>
     </section>
   );
 }

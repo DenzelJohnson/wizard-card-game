@@ -40,7 +40,6 @@
   --gap: clamp(4px, 1vmin, 12px);
   --edge: clamp(6px, 1.3vmin, 18px);
   --side: clamp(10rem, 20vw, 21rem);
-  --back: clamp(20px, 4dvh, 40px);
   block-size: 100vh;
   block-size: 100dvh;
   padding: max(var(--edge), env(safe-area-inset-top)) max(var(--edge), env(safe-area-inset-right))
@@ -207,28 +206,31 @@
 .seat-table-stats small { color: var(--color-gold-bright); font-weight: 700; }
 .seat-table-stats strong { font-variant-numeric: tabular-nums; font-size: 1.2em; }
 
-.hidden-card-stack {
-  display: flex;
-  justify-content: center;
-  margin-block: 2px;
-}
-.hidden-card-stack .playing-card--back {
-  --card-inline: var(--back);
-  border-width: 1px;
-  border-radius: 4px;
-}
-.hidden-card-stack .playing-card--back + .playing-card--back {
-  margin-inline-start: calc(var(--back) * -0.8);
+/* The three opponents share the same stat layout, even when seats rotate online. */
+.opponent-seats .seat-table-stats {
+  gap: 0;
+  font-size: clamp(0.92rem, 1.55vw, 1.25rem);
+  padding-block: 0.3em;
 }
 
-.player-seat--top {
-  grid-template-columns: minmax(0, 1fr) auto auto;
-  gap: 4px var(--gap);
+.opponent-seats .seat-table-stats span {
+  flex: 1 0 auto;
+  flex-direction: column;
+  gap: 0.18em;
 }
-.player-seat--top .seat-summary { grid-column: 1; }
-.player-seat--top .seat-table-stats { grid-area: 1 / 2; }
-.player-seat--top .seat-markers { grid-area: 2 / 2; }
-.player-seat--top .hidden-card-stack { grid-area: 1 / 3 / 3; }
+.opponent-seats .seat-table-stats span + span { border-inline-start: 1px solid rgb(240 203 114 / 30%); }
+.opponent-seats .seat-table-stats small { font-size: 1em; }
+.opponent-seats .seat-table-stats strong { font-size: 1.4em; }
+
+@media (width > 48rem) and (orientation: landscape) and (height > 32rem) {
+  .player-seat--top {
+    grid-template-columns: minmax(0, 1fr) 52%;
+    gap: 4px var(--gap);
+  }
+  .player-seat--top .seat-table-stats { grid-area: 1 / 2 / 3; }
+  .player-seat--top .seat-markers { grid-area: 2 / 1; }
+  .player-seat--top:not(:has(.seat-markers)) .player-seat__name { grid-row: 1 / 3; }
+}
 
 .trick-area {
   position: relative;
@@ -562,7 +564,6 @@
       "decision decision decision"
       "human human human";
     grid-template-columns: repeat(3, minmax(0, 1fr));
-    --back: clamp(16px, 4.6vmin, 34px);
   }
 
   .game-table--live::before {
@@ -574,13 +575,15 @@
   .opponent-seats .player-seat {
     align-self: stretch;
     grid-template-columns: minmax(0, 1fr);
-    align-content: center;
+    grid-template-rows: 1fr auto auto;
     gap: 4px;
     padding: var(--gap) 2px;
     border-radius: var(--radius-md);
   }
-  .opponent-seats .player-seat--top > * { grid-area: auto; }
-  .opponent-seats .hidden-card-stack { order: 1; }
+  .opponent-seats .seat-table-stats {
+    grid-row: 3;
+    font-size: clamp(0.85rem, 2.3vw, 1.2rem);
+  }
   .player-seat__name { font-size: clamp(0.78rem, 3.3vw, 1.15rem); }
   .seat-table-stats { gap: 0.55em; }
   .seat-table-stats span { gap: 0.2em; }
@@ -629,9 +632,24 @@
   .seat-table-stats small { font-size: 0.88em; }
   .face-up-card__trump-suit { inline-size: 1.15rem; font-size: 0.8rem; }
 }
+@media (width < 30rem) {
+  .opponent-seats .seat-table-stats {
+    flex-wrap: wrap;
+    row-gap: 0.28em;
+    padding-block: 0;
+    font-size: clamp(0.8rem, 3.65vw, 1rem);
+  }
+  .opponent-seats .seat-table-stats .seat-table-stats__score {
+    flex-basis: 100%;
+    flex-direction: row;
+    justify-content: center;
+    gap: 0.4em;
+  }
+  .opponent-seats .seat-table-stats .seat-table-stats__score + span { border-inline-start: none; }
+}
 
 @media (max-width: 30rem) and (max-height: 38rem) {
-  .game-table--live { --back: 12px; --gap: 3px; --edge: 4px; }
+  .game-table--live { --gap: 3px; --edge: 4px; }
   .opponent-seats .player-seat { gap: 2px; }
   .player-seat__name { font-size: 0.7rem; }
   .seat-summary, .seat-table-stats { font-size: 0.67rem; }
@@ -660,7 +678,6 @@
   .game-table--live {
     --gap: 3px;
     --edge: 4px;
-    --back: 12px;
     grid-template-areas:
       "status status status"
       "menu menu menu"
@@ -689,14 +706,17 @@
     align-content: center;
   }
   .game-table .player-seat .player-seat__name { grid-column: 1 / -1; font-size: 0.8rem; }
-  .game-table .player-seat .seat-table-stats { grid-area: 2 / 2; }
+  .human-area .player-seat .seat-table-stats { grid-area: 2 / 2; }
   .game-table .player-seat .seat-markers { grid-column: 1 / -1; }
   .seat-summary, .seat-table-stats { font-size: 0.67rem; }
   .seat-marker { font-size: 0.53rem; }
-  .game-table .player-seat .hidden-card-stack {
+  .opponent-seats .seat-table-stats {
     grid-column: 1 / -1;
-    margin: 0;
+    padding-block: 0;
+    font-size: clamp(0.75rem, 1.9vw, 1rem);
   }
+  .opponent-seats .seat-table-stats span { gap: 0; }
+  .opponent-seats .seat-table-stats strong { font-size: 1.25em; }
 
   .game-table .human-area { grid-template-columns: min(24vw, 11rem) minmax(0, 1fr); grid-auto-flow: column; }
   .human-area .player-seat { grid-column: 1; }
@@ -719,7 +739,6 @@
 @media (max-height: 21rem) and (min-width: 30rem) {
   .bid-panel .decision-button { flex-basis: 15%; }
   .opponent-seats .player-seat .player-seat__name { font-size: 0.7rem; }
-  .game-table--live { --back: 10px; }
   .game-table--live:has(.table-status) .bid-panel .decision-button { flex-basis: 11%; }
   .table-status .storage-notice { padding: 1px 3px; font-size: 0.625rem; }
   .table-status .storage-notice__icon { display: none; }
