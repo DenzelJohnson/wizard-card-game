@@ -3,46 +3,15 @@
 import { openSync, writeSync, closeSync } from 'node:fs';
 import { match } from './match.mjs';
 import { decide } from '../src/ai/engine/index.ts';
-import { rng, winner, score } from '../src/ai/engine/rules.ts';
+import { rng } from '../src/ai/engine/rules.ts';
 import { experts, proposals, CHANNELS } from '../research/ensembleInput.ts';
-import { outcome } from '../research/matchWin.ts';
+import { continuation } from './hand-replay.mjs';
 
 const panel = ['league-dqn', 'ppo', 'league-ppo', 'dqn', 'advanced'];
 function stream(id, key) {
   let seed = Math.imul(id ^ key, 0x9e3779b1);
   seed = Math.imul(seed ^ (seed >>> 16), 0x85ebca6b);
   return rng(seed ^ (seed >>> 13));
-}
-
-function continuation(v, hands, action, choose) {
-  const holding = hands.map((h) => h.slice());
-  const state = { ...v, history: v.history.slice(), table: v.table.slice(), won: v.won.slice() };
-  const act = (seat, phase) => choose({ ...state, phase, seat, hand: holding[seat] });
-  if (v.phase === 'trump') state.trump = action;
-  if (v.phase !== 'play') {
-    state.bids = holding.map((_, s) =>
-      v.phase === 'bid' && s === v.seat ? action : act(s, 'bid'),
-    );
-  }
-  let first = v.phase === 'play';
-  while (holding[v.seat].length || state.table.length) {
-    const s = (state.leader + state.table.length) % 4,
-      hand = holding[s];
-    const card = first ? action : hand.length === 1 ? hand[0] : act(s, 'play');
-    first = false;
-    const i = hand.indexOf(card);
-    if (i < 0) throw new Error('Counterfactual card missing');
-    hand.splice(i, 1);
-    state.table.push(card);
-    if (state.table.length === 4) {
-      state.history.push({ leader: state.leader, cards: state.table });
-      state.leader = (state.leader + winner(state.table, state.trump)) % 4;
-      state.won[state.leader]++;
-      state.table = [];
-    }
-  }
-  const bid = state.bids[v.seat];
-  return [score(bid, state.won[v.seat]), outcome(v)(bid, state.bids, state.won)];
 }
 
 const [path, firstId, games, samples] = process.argv.slice(2);
