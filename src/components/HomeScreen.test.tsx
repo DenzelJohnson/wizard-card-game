@@ -25,10 +25,11 @@ describe('HomeScreen', () => {
     const props = renderHome();
     expect(screen.getByRole('radio', { name: '7 → 1 → 7' })).toBeChecked();
     fireEvent.click(screen.getByRole('radio', { name: '1 → 15' }));
-    for (const difficulty of ['Easy', 'Medium']) {
-      fireEvent.click(screen.getByRole('button', { name: difficulty }));
-      expect(props.onStart).toHaveBeenLastCalledWith(difficulty.toLowerCase(), undefined, 'classic');
-    }
+    fireEvent.click(screen.getByRole('button', { name: 'Easy' }));
+    expect(props.onStart).toHaveBeenLastCalledWith('easy', undefined, 'classic');
+    fireEvent.click(screen.getByRole('button', { name: 'Medium' }));
+    expect(screen.getByText('15 rounds · 1 → 15')).toBeVisible();
+    fireEvent.click(screen.getByRole('button', { name: 'Cancel' }));
     expect(localStorage.getItem(ROUND_FORMAT_KEY)).toBe('classic');
     fireEvent.click(screen.getByRole('button', { name: 'Hard' }));
     fireEvent.click(screen.getByRole('button', { name: 'Start Hard match' }));
@@ -40,9 +41,11 @@ describe('HomeScreen', () => {
     const props = renderHome({ hasSavedGame: true });
     expect(screen.getByRole('radio', { name: '1 → 15' })).toBeChecked();
     fireEvent.click(screen.getByRole('button', { name: 'Medium' }));
+    fireEvent.change(screen.getByRole('combobox'), { target: { value: 'stat-256' } });
+    fireEvent.click(screen.getByRole('button', { name: 'Start Medium match' }));
     expect(props.onStart).not.toHaveBeenCalled();
     fireEvent.click(screen.getByRole('button', { name: 'Start New Game' }));
-    expect(props.onStart).toHaveBeenCalledWith('medium', undefined, 'classic');
+    expect(props.onStart).toHaveBeenCalledWith('medium', 'stat-256', 'classic');
   });
 
   it('opens online multiplayer from the home screen', () => {
@@ -63,19 +66,46 @@ describe('HomeScreen', () => {
     expect(props.onStart).toHaveBeenCalledWith('easy', undefined, 'seven');
   });
 
-  it('offers Medium as an enabled rule-based mode', () => {
+  it('keeps Medium in the original order and defaults to Classic Medium', () => {
     const props = renderHome();
-    const mediumButton = screen.getByRole('button', { name: 'Medium' });
-
-    expect(mediumButton).toBeEnabled();
-    expect(mediumButton).not.toHaveAttribute('aria-describedby');
-    expect(mediumButton).toHaveTextContent(/^Medium$/);
-    fireEvent.click(mediumButton);
-
-    expect(props.onStart).toHaveBeenCalledWith('medium', undefined, 'seven');
+    fireEvent.click(screen.getByRole('button', { name: 'Medium' }));
+    expect(props.onStart).not.toHaveBeenCalled();
+    expect(screen.getByRole('combobox', { name: 'Opponent model' })).toHaveValue('classic-medium');
+    expect(screen.getAllByRole('option').map((option) => option.textContent)).toEqual([
+      'Classic Medium',
+      'Card-strength Calculations',
+      'Bidding, trump and trick management',
+      'Tracks played cards, opponent bids, and missing suits',
+      'Simulates Possible Outcomes',
+      'Simulates Possible Outcomes · 4 samples',
+      'Simulates Possible Outcomes · 64 samples',
+      'Simulates Possible Outcomes · 256 samples',
+    ]);
+    fireEvent.click(screen.getByRole('button', { name: 'Start Medium match' }));
+    expect(props.onStart).toHaveBeenCalledWith('medium', 'classic-medium', 'seven');
   });
 
-  it('lets all three rivals use the selected Hard model', () => {
+  it('keeps selections separate and restores focus to the correct mode button', () => {
+    const props = renderHome();
+    const medium = screen.getByRole('button', { name: 'Medium' });
+    fireEvent.click(medium);
+    fireEvent.change(screen.getByRole('combobox'), { target: { value: 'statistical' } });
+    expect(screen.getByText(/33.04% win share/)).toBeInTheDocument();
+    fireEvent.click(screen.getByRole('button', { name: 'Cancel' }));
+    expect(medium).toHaveFocus();
+    const hard = screen.getByRole('button', { name: 'Hard' });
+    fireEvent.click(hard);
+    expect(screen.getByRole('combobox')).toHaveValue('math');
+    fireEvent.change(screen.getByRole('combobox'), { target: { value: 'league-hybrid-dqn' } });
+    fireEvent.keyDown(screen.getByRole('dialog'), { key: 'Escape' });
+    expect(hard).toHaveFocus();
+    fireEvent.click(medium);
+    expect(screen.getByRole('combobox')).toHaveValue('statistical');
+    fireEvent.click(screen.getByRole('button', { name: 'Start Medium match' }));
+    expect(props.onStart).toHaveBeenCalledWith('medium', 'statistical', 'seven');
+  });
+
+  it('lists just the ten Hard models in benchmark order with their flame counts', () => {
     const props = renderHome();
     fireEvent.click(screen.getByRole('button', { name: 'Hard' }));
     const select = screen.getByRole('combobox', { name: 'Opponent model' });
@@ -84,18 +114,20 @@ describe('HomeScreen', () => {
       'Rank 5 of 20',
     );
     expect(screen.getByText(/55.52% win share/)).toBeInTheDocument();
-    expect(screen.getByRole('option', { name: /Purely Self Trained · PPO/ })).toBeEnabled();
-    expect(screen.getByRole('option', { name: /Purely Self Trained · DQN/ })).toBeEnabled();
-    expect(screen.getByRole('option', { name: 'Hybrid · Mathematical/PPO' })).toBeEnabled();
-    expect(screen.getByRole('option', { name: 'Hybrid · Mathematical/DQN' })).toBeEnabled();
-    expect(screen.getByRole('option', { name: 'League Trained · PPO' })).toBeEnabled();
-    expect(screen.getByRole('option', { name: 'League Trained · DQN' })).toBeEnabled();
-    expect(screen.getByRole('option', { name: 'League Hybrid · Mathematical/PPO' })).toBeEnabled();
-    expect(screen.getByRole('option', { name: 'League Hybrid · Mathematical/DQN' })).toBeEnabled();
-    fireEvent.change(select, { target: { value: 'statistical' } });
-    expect(screen.getByText(/33.04% win share/)).toBeInTheDocument();
+    expect(screen.getAllByRole('option').map((option) => option.textContent)).toEqual([
+      'League Hybrid · Mathematical/DQN 🔥🔥🔥🔥',
+      'Hybrid · Mathematical/DQN 🔥🔥🔥',
+      'League Hybrid · Mathematical/PPO 🔥🔥🔥',
+      'Hybrid · Mathematical/PPO 🔥🔥🔥',
+      'Purely Mathematical 🔥🔥',
+      'Mathematical · Monte Carlo 🔥🔥',
+      'League Trained · DQN 🔥',
+      'Purely Self Trained · PPO 🔥',
+      'League Trained · PPO 🔥',
+      'Purely Self Trained · DQN 🔥',
+    ]);
     fireEvent.click(screen.getByRole('button', { name: 'Start Hard match' }));
-    expect(props.onStart).toHaveBeenCalledWith('hard', 'statistical');
+    expect(props.onStart).toHaveBeenCalledWith('hard', 'math');
   });
 
   it.each([
@@ -123,11 +155,11 @@ describe('HomeScreen', () => {
   it('keeps the model selection when confirming a replacement', () => {
     const props = renderHome({ hasSavedGame: true });
     fireEvent.click(screen.getByRole('button', { name: 'Hard' }));
-    fireEvent.change(screen.getByRole('combobox'), { target: { value: 'basic' } });
+    fireEvent.change(screen.getByRole('combobox'), { target: { value: 'flat' } });
     fireEvent.click(screen.getByRole('button', { name: 'Start Hard match' }));
     expect(props.onStart).not.toHaveBeenCalled();
     fireEvent.click(screen.getByRole('button', { name: 'Start New Game' }));
-    expect(props.onStart).toHaveBeenCalledWith('hard', 'basic');
+    expect(props.onStart).toHaveBeenCalledWith('hard', 'flat');
   });
 
   it('shows Continue Game only for a saved match and invokes it', () => {

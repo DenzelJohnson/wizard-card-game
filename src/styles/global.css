@@ -678,7 +678,11 @@ button.mode-card--hard:focus-visible { transform: translateY(-0.25rem); }
 
   .mode-card--hard { grid-column: 1 / -1; }
   .mode-card__title { font-size: clamp(1.12rem, 5.8vw, 1.5rem); }
-  .mode-card__status { margin: 0; }
+  .mode-card__status {
+    margin: 0;
+    font-size: clamp(0.625rem, 2.85vw, 0.76rem);
+    letter-spacing: 0.055em;
+  }
   .home-screen__secondary-actions .button {
     flex: 1;
     padding-inline: var(--space-2);

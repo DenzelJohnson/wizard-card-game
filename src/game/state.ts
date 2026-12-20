@@ -1,3 +1,4 @@
+import { isMediumModel } from '../ai/catalog';
 import type { Model } from '../ai/engine';
 import { handSize, roundLimit } from './format';
 import { createDeck, createRng, nextRandom, shuffle } from './deck';
@@ -24,7 +25,7 @@ export { MAX_ROUNDS } from './format';
 export function createMatch(
   seed: number,
   difficulty: Difficulty = 'easy',
-  hardModel: Model = 'math',
+  model?: Model,
   roundFormat: RoundFormat = 'seven',
 ): GameState {
   const initialRng = createRng(seed);
@@ -36,7 +37,8 @@ export function createMatch(
     matchId: `wizard-${initialRng.value.toString(16).padStart(8, '0')}`,
     difficulty,
     roundFormat: difficulty === 'hard' ? 'seven' : roundFormat,
-    ...(difficulty === 'hard' ? { hardModel } : {}),
+    ...(difficulty === 'hard' ? { hardModel: model ?? 'math' } : {}),
+    ...(difficulty === 'medium' && isMediumModel(model) ? { mediumModel: model } : {}),
     players: PLAYERS,
     phase: 'round-setup',
     round: 1,

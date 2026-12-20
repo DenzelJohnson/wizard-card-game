@@ -1,3 +1,4 @@
+import type { MediumModel } from '../ai/catalog';
 import type { Model } from '../ai/engine';
 
 export const SUITS = ['clubs', 'diamonds', 'hearts', 'spades'] as const;
@@ -87,6 +88,7 @@ export interface GameState {
   readonly difficulty: Difficulty;
   readonly roundFormat: RoundFormat;
   readonly hardModel?: Model;
+  readonly mediumModel?: MediumModel;
   readonly players: readonly PlayerMetadata[];
   readonly phase: GamePhase;
   readonly round: number;

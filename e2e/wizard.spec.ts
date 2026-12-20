@@ -155,7 +155,16 @@ test('defaults to seven and saves the Easy and Medium setting separately from th
   const standard = page.getByRole('radio', { name: '7 → 1 → 7' });
   const classic = page.getByRole('radio', { name: '1 → 15' });
   await expect(standard).toBeChecked();
+  await expect(page.getByRole('combobox')).toHaveCount(0);
+  await screenshot(page, `menu-home-${test.info().project.name}.png`);
   await page.getByRole('button', { name: 'Medium' }).click();
+  const picker = page.getByRole('combobox', { name: 'Opponent model' });
+  await expect(picker).toHaveValue('classic-medium');
+  await expect(picker.locator('option')).toHaveCount(8);
+  await picker.selectOption('advanced');
+  await expectNoDocumentOverflow(page);
+  await screenshot(page, `menu-medium-${test.info().project.name}.png`);
+  await page.getByRole('button', { name: 'Start Medium match' }).click();
   await reachHumanPhase(page, 'bidding');
   await expect(page.locator('.human-hand [data-card-id]')).toHaveCount(7);
   await expect(page.locator('.bid-panel button')).toHaveCount(8);
@@ -166,6 +175,16 @@ test('defaults to seven and saves the Easy and Medium setting separately from th
   await page.getByRole('button', { name: 'Continue Game' }).click();
   await reachHumanPhase(page, 'bidding');
   await expect(page.locator('.human-hand [data-card-id]')).toHaveCount(7);
+  await expect(page.locator('.move-help')).toHaveCount(0);
+  await page.getByRole('button', { name: 'Score Sheet' }).click();
+  await expect(page.getByText('Medium · Tracks played cards, opponent bids, and missing suits')).toBeVisible();
+  await page.getByRole('button', { name: 'Close score sheet' }).click();
+  await page.getByRole('button', { name: 'Restart', exact: true }).click();
+  await page.getByRole('button', { name: 'Restart Match' }).click();
+  await reachHumanPhase(page, 'bidding');
+  await expect(page.locator('.human-hand [data-card-id]')).toHaveCount(7);
+  await page.getByRole('button', { name: 'Score Sheet' }).click();
+  await expect(page.getByText('Medium · Tracks played cards, opponent bids, and missing suits')).toBeVisible();
   await page.reload();
   await page.getByRole('button', { name: 'Easy' }).click();
   await page.getByRole('button', { name: 'Start New Game' }).click();
@@ -210,7 +229,7 @@ test('Hard help highlights trump, bid and a legal card without making a move', a
   // Seed 56 puts the human on the button and turns up a Wizard.
   await openFresh(page, '/?seed=56');
   await page.getByRole('button', { name: 'Hard', exact: true }).click();
-  await page.getByRole('combobox', { name: 'Opponent model' }).selectOption('random');
+  await page.getByRole('combobox', { name: 'Opponent model' }).selectOption('ppo');
   await page.getByRole('button', { name: 'Start Hard match' }).click();
   const help = page.getByRole('button', { name: 'Show hint from League Hybrid Mathematical/DQN' });
   await expect(help).toHaveAttribute('title', 'Get a hint from League Hybrid Mathematical/DQN');
@@ -254,7 +273,9 @@ test('selects a Hard model, resumes a seven-card deal and reveals bids together'
   await page.getByRole('button',{name:'Hard',exact:true}).click();
   const picker=page.getByRole('combobox',{name:'Opponent model'});
   await expect(picker).toHaveValue('math');
-  await picker.selectOption('advanced');
+  await expect(picker.locator('option')).toHaveCount(10);
+  await expect(picker.locator('option').first()).toHaveText('League Hybrid · Mathematical/DQN 🔥🔥🔥🔥');
+  await picker.selectOption('league-hybrid-dqn');
   await expectNoDocumentOverflow(page);
   await screenshot(page, 'hard-model-'+testInfo.project.name+'.png');
   await picker.selectOption('math');
@@ -335,6 +356,8 @@ test('plays a persisted Medium match through all 15 rounds', async ({ page }, te
   await openFresh(page, SEED_PATH);
   await page.getByRole('radio', { name: '1 → 15' }).check();
   await page.getByRole('button', { name: 'Medium' }).click();
+  await page.getByRole('combobox', { name: 'Opponent model' }).selectOption('stat-256');
+  await page.getByRole('button', { name: 'Start Medium match' }).click();
   await waitForHumanDecision(page);
 
   const difficulty = await page.evaluate(() => {

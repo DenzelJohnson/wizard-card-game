@@ -1,3 +1,4 @@
+import { isMediumModel } from '../ai/catalog';
 import { models } from '../ai/engine';
 import { handSize, roundLimit } from '../game/format';
 import { createDeck } from '../game/deck';
@@ -143,13 +144,19 @@ function isStructurallyValidGameStateV1(
   const difficulty = value.difficulty;
   if (difficulty !== 'easy' && difficulty !== 'medium' && difficulty !== 'hard') return false;
   if (difficulty === 'hard' && !models.some(id => id === value.hardModel)) return false;
+  // Older Medium games have no model field and continue with Classic Medium.
+  const hasMediumModel = difficulty === 'medium' && 'mediumModel' in value;
+  if (hasMediumModel && !isMediumModel(value.mediumModel)) return false;
+  const keys: string[] = [...ROOT_KEYS];
+  if (difficulty === 'hard') keys.push('hardModel');
+  if (hasMediumModel) keys.push('mediumModel');
   const { roundFormat } = value;
   if (roundFormat !== 'seven' && roundFormat !== 'classic') return false;
   if (difficulty === 'hard' && roundFormat !== 'seven') return false;
   if (!isIntegerInRange(value.round, 1, roundLimit(roundFormat))) return false;
   const size = handSize({ roundFormat, round: value.round });
   if (
-    !hasExactKeys(value, difficulty === 'hard' ? [...ROOT_KEYS, 'hardModel'] : ROOT_KEYS) ||
+    !hasExactKeys(value, keys) ||
     value.schemaVersion !== 1 ||
     !isNonemptyString(value.matchId) ||
     !isPlayers(value.players) ||

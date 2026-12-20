@@ -91,7 +91,8 @@ export function GameMenu({
 
       <ScoreSheet
         open={openPanel === 'scores'}
-        model={state.hardModel}
+        difficulty={state.difficulty}
+        model={state.hardModel ?? state.mediumModel}
         players={state.players}
         roundScores={state.roundScores}
         onClose={() => setOpenPanel(null)}

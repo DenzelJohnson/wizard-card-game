@@ -1,3 +1,4 @@
+import { modelAction } from './modelAction';
 import { handSize } from '../game/format';
 import { legalActions } from '../game/state';
 import { strongestSuit, estimateMediumBid, pickMediumCard } from './mediumPolicy';
@@ -17,6 +18,10 @@ export function chooseMediumAction(
     !['choose-trump', 'bidding', 'playing'].includes(state.phase)
   ) {
     return null;
+  }
+
+  if (state.mediumModel && state.mediumModel !== 'classic-medium') {
+    return { action: modelAction(state, state.mediumModel), rng: state.rng };
   }
 
   const choices = legalActions(state);

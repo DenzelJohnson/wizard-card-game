@@ -1,5 +1,42 @@
 import type { Model } from './engine';
 
+// Menu membership is separate from the complete engine roster used for benchmarks and old saves.
+export const mediumModels = [
+  'classic-medium',
+  'basic',
+  'intermediate',
+  'advanced',
+  'statistical',
+  'stat-4',
+  'stat-64',
+  'stat-256',
+] as const satisfies readonly Model[];
+
+export type MediumModel = (typeof mediumModels)[number];
+
+export function isMediumModel(id: unknown): id is MediumModel {
+  return mediumModels.some((model) => model === id);
+}
+
+export const hardFlames = {
+  'league-hybrid-dqn': 4,
+  'hybrid-dqn': 3,
+  'league-hybrid-ppo': 3,
+  'hybrid-ppo': 3,
+  math: 2,
+  flat: 2,
+  'league-dqn': 1,
+  ppo: 1,
+  'league-ppo': 1,
+  dqn: 1,
+} as const satisfies Partial<Record<Model, number>>;
+
+export type HardModel = keyof typeof hardFlames;
+
+export function isHardModel(id: string): id is HardModel {
+  return Object.hasOwn(hardFlames, id);
+}
+
 export const catalog: Record<Model, { name: string; description: string }> = {
   random: {
     name: 'Random',

@@ -13,38 +13,43 @@ opponents. DQN led the six lineups with rule-based and mathematical
 opponents. PPO earned more first-place credit than DQN in the three
 lineups with other neural players.
 
-## Hard mode rankings
+## Model rankings
 
 Each model played **800 games** against the same three opponents. They were
 Intermediate, Advanced and Statistical with 16 samples. We used 200 deal seeds
 and rotated each model through all four seats. The resulting **16,000 games**
-supply the ranks in the Hard dropdown. A tie for first gives each winner an
+supply the ranks in the Medium and Hard menus. A tie for first gives each winner an
 equal fraction of one win. Win share is the average of that credit over each
 model’s own games. All 18 previous models reproduced their [earlier results](league.md)
 exactly.
 
-| Rank | Model | Win share | Mean score | Exact bids |
-| ---: | --- | ---: | ---: | ---: |
-| 1 | **League Hybrid · Mathematical/DQN** | **59.88%** | 235.89 | 74.40% |
-| 2 | Hybrid · Mathematical/DQN | 58.29% | 233.49 | 73.81% |
-| 2 | **League Hybrid · Mathematical/PPO** | **58.29%** | 233.06 | 73.54% |
-| 4 | Hybrid · Mathematical/PPO | 57.25% | 236.30 | 73.92% |
-| 5 | Purely Mathematical | 55.52% | 224.30 | 73.71% |
-| 6 | Mathematical · Monte Carlo | 54.94% | 224.73 | 73.80% |
-| 7 | League Trained · DQN | 50.52% | 221.00 | 71.93% |
-| 8 | Purely Self Trained · PPO | 48.56% | 211.58 | 68.82% |
-| 9 | League Trained · PPO | 47.85% | 214.08 | 69.44% |
-| 10 | Purely Self Trained · DQN | 47.15% | 215.18 | 70.47% |
-| 11 | Simulates Possible Outcomes · 256 samples | 39.19% | 190.19 | 68.94% |
-| 12 | Simulates Possible Outcomes · 64 samples | 37.27% | 186.35 | 68.13% |
-| 13 | Simulates Possible Outcomes · 16 samples | 33.04% | 178.40 | 66.44% |
-| 14 | Simulates Possible Outcomes · 4 samples | 24.67% | 161.78 | 63.44% |
-| 15 | Tracks played cards, opponent bids, and missing suits | 21.42% | 147.76 | 60.39% |
-| 16 | Bidding, trump and trick management | 15.06% | 130.96 | 56.83% |
-| 17 | Classic Medium | 14.75% | 125.96 | 57.82% |
-| 18 | Card-strength Calculations | 3.67% | 54.41 | 45.99% |
-| 19 | Random | 0.00% | −135.28 | 22.32% |
-| 19 | Classic Easy | 0.00% | −136.55 | 22.12% |
+The [engine](../src/ai/engine/index.ts) and [menu catalog](../src/ai/catalog.ts)
+use the IDs below. Random remains available to the tournament system. Easy
+starts with Classic Easy. Medium lists its eight options in their original
+order. Hard follows this table from the top down.
+
+| Rank | Model | Win share | Mean score | Exact bids | Solo mode | Model ID |
+| ---: | --- | ---: | ---: | ---: | --- | --- |
+| 1 | **League Hybrid · Mathematical/DQN** | **59.88%** | 235.89 | 74.40% | Hard 🔥🔥🔥🔥 | `league-hybrid-dqn` |
+| 2 | Hybrid · Mathematical/DQN | 58.29% | 233.49 | 73.81% | Hard 🔥🔥🔥 | `hybrid-dqn` |
+| 2 | **League Hybrid · Mathematical/PPO** | **58.29%** | 233.06 | 73.54% | Hard 🔥🔥🔥 | `league-hybrid-ppo` |
+| 4 | Hybrid · Mathematical/PPO | 57.25% | 236.30 | 73.92% | Hard 🔥🔥🔥 | `hybrid-ppo` |
+| 5 | Purely Mathematical | 55.52% | 224.30 | 73.71% | Hard 🔥🔥 | `math` |
+| 6 | Mathematical · Monte Carlo | 54.94% | 224.73 | 73.80% | Hard 🔥🔥 | `flat` |
+| 7 | League Trained · DQN | 50.52% | 221.00 | 71.93% | Hard 🔥 | `league-dqn` |
+| 8 | Purely Self Trained · PPO | 48.56% | 211.58 | 68.82% | Hard 🔥 | `ppo` |
+| 9 | League Trained · PPO | 47.85% | 214.08 | 69.44% | Hard 🔥 | `league-ppo` |
+| 10 | Purely Self Trained · DQN | 47.15% | 215.18 | 70.47% | Hard 🔥 | `dqn` |
+| 11 | Simulates Possible Outcomes · 256 samples | 39.19% | 190.19 | 68.94% | Medium | `stat-256` |
+| 12 | Simulates Possible Outcomes · 64 samples | 37.27% | 186.35 | 68.13% | Medium | `stat-64` |
+| 13 | Simulates Possible Outcomes · 16 samples | 33.04% | 178.40 | 66.44% | Medium | `statistical` |
+| 14 | Simulates Possible Outcomes · 4 samples | 24.67% | 161.78 | 63.44% | Medium | `stat-4` |
+| 15 | Tracks played cards, opponent bids, and missing suits | 21.42% | 147.76 | 60.39% | Medium | `advanced` |
+| 16 | Bidding, trump and trick management | 15.06% | 130.96 | 56.83% | Medium | `intermediate` |
+| 17 | Classic Medium | 14.75% | 125.96 | 57.82% | Medium | `classic-medium` |
+| 18 | Card-strength Calculations | 3.67% | 54.41 | 45.99% | Medium | `basic` |
+| 19 | Random | 0.00% | −135.28 | 22.32% | Benchmark only | `random` |
+| 19 | Classic Easy | 0.00% | −136.55 | 22.12% | Easy | `classic-easy` |
 
 [Full standings, bid accuracy by hand size and all 190 comparisons](league-hybrids-panel.json)
 

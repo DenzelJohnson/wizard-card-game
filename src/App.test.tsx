@@ -78,7 +78,10 @@ describe('App', () => {
 
     fireEvent.click(screen.getByRole('button', { name: 'Medium' }));
 
-    expect(startGame).toHaveBeenCalledWith('medium', undefined, undefined, 'seven');
+    expect(startGame).not.toHaveBeenCalled();
+    fireEvent.change(screen.getByRole('combobox'), { target: { value: 'stat-64' } });
+    fireEvent.click(screen.getByRole('button', { name: 'Start Medium match' }));
+    expect(startGame).toHaveBeenCalledWith('medium', undefined, 'stat-64', 'seven');
   });
 
   it('passes a valid development URL seed to a new Easy match', () => {

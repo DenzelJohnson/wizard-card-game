@@ -26,6 +26,8 @@ export function rng(seed: number): Random {
   };
 }
 
+// The last hand of 1 → 15 uses all 60 cards, leaving no face-up card.
+export const NO_UP_CARD = -1;
 export const J = 52,
   W = 53;
 export const deck = Array.from({ length: 52 }, (_, i) => i).concat(J, J, J, J, W, W, W, W);
@@ -55,6 +57,7 @@ export function winner(cards: number[], trump: number): number {
 export function pool(v: View): number[] {
   const unseen = deck.slice();
   for (const c of [v.up, ...v.hand, ...v.table, ...v.history.flatMap((t) => t.cards)]) {
+    if (c === NO_UP_CARD) continue;
     const index = unseen.indexOf(c);
     if (index < 0) throw new Error('Inconsistent visible cards');
     unseen.splice(index, 1);

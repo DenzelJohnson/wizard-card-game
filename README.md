@@ -12,9 +12,19 @@ rooms always use 7 → 1 → 7 for new games.
 
 ## Play against a model
 
-Choose **Hard**, select an **Opponent model**, then press **Start Hard match**. The three
-opponents use the same strategy with separate hands and independent decisions. The score
-sheet shows your selection. Continuing or restarting keeps it.
+| Solo mode | Opponents | Default |
+| --- | --- | --- |
+| **Easy** | Start immediately with the original Easy opponents. | Classic Easy |
+| **Medium** | Choose from eight models, from Classic Medium through Simulates Possible Outcomes · 256 samples. | Classic Medium |
+| **Hard** | Choose from ten models in benchmark order, strongest first. One to four 🔥 indicate the strength group. | Purely Mathematical |
+
+In Medium and Hard, select an **Opponent model** and start the match. The three
+opponents use the same strategy with separate hands and independent decisions.
+The score sheet shows your selection. Continuing or restarting keeps it.
+
+The [complete catalog and rankings](reports/league-hybrids.md#model-rankings)
+track all 20 models, including **Random** for benchmarking. Existing saves
+keep their original opponents, even if those opponents moved to another menu.
 
 Choose **Hybrid · Mathematical/PPO** or **Hybrid · Mathematical/DQN** to play
 against a neural player that also simulates possible deals. PPO learns which moves
@@ -34,9 +44,9 @@ choose the move. Hints use **League Hybrid · Mathematical/DQN** regardless of t
 selected opponent and can see only your hand and public information.
 Hints are unavailable in Easy, Medium and online rooms.
 
-All 20 models run in the browser without an account or training setup.
-**Purely Mathematical** remains the default. Each selection shows its rank
-and share of first place against the same three benchmark opponents.
+The models run in the browser without an account or training setup.
+Each selection shows its rank and share of first place against the same
+three benchmark opponents on the 7 → 1 → 7 schedule.
 
 [Model rankings and direct matchups](reports/league-hybrids.md) · [AI progress and setup](RESEARCH.md) ·
 [Original benchmark results](reports/phase-2.md)
@@ -137,10 +147,9 @@ project URL. Development builds use `/`.
 - A leading Jester does not establish a suit; the first later suited card does. If a Wizard is
   played before a suit is established, it fixes the winner and the remaining players are
   unrestricted.
-- Easy opponents select uniformly at random from legal bids, trump suits, or cards. Medium
-  opponents use deterministic card-strength, bid, trick-target, and conservation rules without
-  learning or machine learning. Both modes receive legal actions from the same rules engine used
-  for human players.
+- Easy opponents choose uniformly from legal bids, trump suits or cards. Classic Medium
+  uses card strength and trick targets. Other Medium models track played cards or simulate
+  possible deals. All opponents follow the same rules as human players.
 
 ### Winning tricks and scoring
 
@@ -216,10 +225,10 @@ mobile screens, and animation is minimized when the operating system requests re
 | Path | Purpose |
 | --- | --- |
 | `src/game/` | Pure deck, rules, scoring, state-machine, and validation logic |
-| `src/ai/` | Hard model catalog, search, trained DQN and PPO weights and browser adapter |
+| `src/ai/` | Model catalog, search, trained DQN and PPO weights and browser adapter |
 | `training/` | Self-play workers, DQN and PPO training and checkpoint evaluation |
 | `wizard_ai/` | Python simulator, replay checker, benchmarks and tournament runners |
-| `tools/policy.mjs` | Bridge from Python to the same decision code that runs in Hard |
+| `tools/policy.mjs` | Bridge from Python to the same decision code that runs in the browser |
 | `reports/` | Experiment designs, measured rankings and machine-readable results |
 | `src/storage/` | Versioned, validated browser save handling |
 | `src/app/` | Solo/online orchestration, persistence, and computer-turn scheduling |

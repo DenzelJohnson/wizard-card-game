@@ -37,23 +37,31 @@ a [separate test against the training opponents](reports/league-transfer.json).
 
 The [league hybrids](reports/league-hybrids.md) use the same search settings
 with the two league networks. The [20-model benchmark](reports/league-hybrids-panel.json)
-drives the Hard dropdown. Both new hybrids played at every table in the
+supplies the rankings in both solo model menus. Both new hybrids played at every table in the
 [direct games](reports/league-hybrids-direct.json), facing all 18 earlier models.
 See also the [DQN](reports/dqn.md), [PPO](reports/phase-3.md) and
 [mathematical](reports/phase-25.md) reports.
 
-## Phase 2.5 and Hard mode
+## Model catalog and solo menus
+
+The [full catalog](reports/league-hybrids.md#model-rankings) records each model’s
+ID, measured results and current solo mode. Random remains in the benchmark
+roster. Easy always uses Classic Easy. Medium has eight choices in their original
+order and supports both schedules. Hard lists ten models by descending win share,
+keeping the published order for ties. Existing Hard saves can still use any
+of the original models.
 
 The [model IDs and decisions](src/ai/engine/index.ts) are shared by the browser
 and [tournament adapter](tools/policy.mjs). The [catalog](src/ai/catalog.ts)
-supplies menu labels and explanations. For a new contender, add
+defines menu membership, flame counts and descriptions. For a new contender, add
 the playable ID, policy and description, then add the same ID and budget to
 [the fixed-opponent comparison](wizard_ai/panel.py). Update the standings in
 [the picker](src/components/HomeScreen.tsx) after running the comparison.
 Keep released IDs stable so old saves can resume with the same model.
 
-The full test suite checks that every available model is in the comparison,
-finishes the 13-round schedule and survives save and resume. The repository
+The full test suite checks that every registered model is in the comparison,
+finishes the 13-round schedule and survives save and resume. It also tests
+[all eight Medium choices](src/ai/mediumModels.test.ts) through the 15-card final hand. The repository
 workflow runs these checks before building and deploying to GitHub Pages.
 
 The Python simulator and original benchmarks use only the standard library on

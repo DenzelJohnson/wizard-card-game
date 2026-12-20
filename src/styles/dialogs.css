@@ -217,13 +217,13 @@
   .score-table td { border-color: var(--color-ink); }
 }
 
-.hard-dialog { inline-size: min(calc(100vw - 2rem), 35rem); }
-.hard-dialog label {
+.model-dialog { inline-size: min(calc(100vw - 2rem), 35rem); }
+.model-dialog label {
   display: block;
   margin-block: var(--space-5) var(--space-2);
   font-weight: 800;
 }
-.hard-dialog select {
+.model-dialog select {
   color-scheme: light;
   inline-size: 100%;
   min-block-size: 3rem;
@@ -235,9 +235,9 @@
   font: inherit;
   text-overflow: ellipsis;
 }
-.hard-dialog select:focus-visible { outline: 3px solid var(--color-burgundy-dark); outline-offset: 2px; }
-.hard-dialog__rules { color: var(--color-burgundy-dark); font-weight: 650; }
-.hard-dialog p { margin: 0; line-height: 1.5; }
+.model-dialog select:focus-visible { outline: 3px solid var(--color-burgundy-dark); outline-offset: 2px; }
+.model-dialog__rules { color: var(--color-burgundy-dark); font-weight: 650; }
+.model-dialog p { margin: 0; line-height: 1.5; }
 #opponent-details {
   margin-block: var(--space-4);
   border-inline-start: 3px solid var(--color-gold-dark);
@@ -246,7 +246,8 @@
 }
 #opponent-details strong { display: block; margin-bottom: var(--space-1); color: var(--color-burgundy-dark); }
 
-.hard-dialog .model-result {
+.model-flames { white-space: nowrap; }
+.model-dialog .model-result {
   margin-top: var(--space-2);
   color: var(--color-burgundy-dark);
   font-size: 0.9rem;

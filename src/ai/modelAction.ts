@@ -1,0 +1,67 @@
+import { decide, type Model } from './engine';
+import { J, W, NO_UP_CARD, rng, type Random, type View } from './engine/rules';
+import { handSize, MAX_ROUNDS } from '../game/format';
+import {
+  PLAYER_IDS,
+  SUITS,
+  type Card,
+  type GameAction,
+  type GameState,
+  type PlayerId,
+} from '../game/types';
+
+const encode = (c: Card) =>
+  c.kind === 'wizard' ? W : c.kind === 'jester' ? J : SUITS.indexOf(c.suit) * 13 + c.rank - 2;
+
+export function privateView(state: GameState): View {
+  const id = state.activePlayerId;
+  if (!id || (!state.revealedUpCard && handSize(state) !== MAX_ROUNDS)) {
+    throw new Error('Missing model decision');
+  }
+  const phase =
+    state.phase === 'choose-trump' ? 'trump' : state.phase === 'bidding' ? 'bid' : 'play';
+  return {
+    phase,
+    seat: PLAYER_IDS.indexOf(id),
+    round: state.round,
+    scores: PLAYER_IDS.map((s) => state.scores[s]),
+    hand: state.hands[id].map(encode).sort((a, b) => a - b),
+    up: state.revealedUpCard ? encode(state.revealedUpCard) : NO_UP_CARD,
+    trump: state.trump === null ? -1 : SUITS.indexOf(state.trump),
+    leader:
+      phase === 'play'
+        ? PLAYER_IDS.indexOf(state.currentTrick[0]?.playerId ?? id)
+        : (PLAYER_IDS.indexOf(state.dealerId) + 1) % 4,
+    table: state.currentTrick.map((p) => encode(p.card)),
+    bids:
+      phase === 'play' ? PLAYER_IDS.map((s) => state.bids.find((b) => b.playerId === s)!.bid) : [],
+    won: PLAYER_IDS.map((s) => state.tricksWon[s]),
+    history: state.completedTricks.map((t) => ({
+      leader: PLAYER_IDS.indexOf(t.plays[0].playerId),
+      cards: t.plays.map((p) => encode(p.card)),
+    })),
+  };
+}
+
+type Decision = Extract<GameAction, { playerId: PlayerId }>;
+
+// Search noise stays independent of the deck, including after a saved game resumes.
+export function modelAction(
+  state: GameState,
+  model: Model,
+  random: Random = rng(Math.floor(Math.random() * 2 ** 32)),
+): Decision {
+  const view = privateView(state);
+  const playerId = PLAYER_IDS[view.seat];
+  const choice = decide(model, view, random);
+  let action: Decision;
+  if (view.phase === 'trump') action = { type: 'CHOOSE_TRUMP', playerId, suit: SUITS[choice] };
+  else if (view.phase === 'bid') action = { type: 'PLACE_BID', playerId, bid: choice };
+  else
+    action = {
+      type: 'PLAY_CARD',
+      playerId,
+      cardId: state.hands[playerId].find((c) => encode(c) === choice)!.id,
+    };
+  return action;
+}

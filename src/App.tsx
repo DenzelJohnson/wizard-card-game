@@ -61,7 +61,11 @@ export function App() {
         onAction={game.dispatchHuman}
         storageWarning={game.storageWarning}
         onContinueRound={game.acknowledgeRound}
-        onRestart={() => start(game.state?.difficulty ?? 'easy', game.state?.hardModel, game.state?.roundFormat)}
+        onRestart={() => start(
+          game.state?.difficulty ?? 'easy',
+          game.state?.hardModel ?? game.state?.mediumModel,
+          game.state?.roundFormat,
+        )}
         onHome={game.abandonGame}
       />
     );

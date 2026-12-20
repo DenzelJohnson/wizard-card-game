@@ -47,7 +47,7 @@ class EngineTests(unittest.TestCase):
                 verify(a, 57)
                 self.assertEqual(a, Simulation(seed=57).run([bot(Random(i)) for i in range(4)]))
 
-    def test_matched_panel_covers_browser_dropdown(self):
+    def test_matched_panel_covers_complete_engine_roster(self):
         from wizard_ai.panel import CANDIDATES
 
         tool = Path(__file__).resolve().parents[1] / "tools" / "policy.mjs"

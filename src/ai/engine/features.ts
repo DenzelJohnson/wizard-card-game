@@ -24,7 +24,7 @@ export function encode(v: View, moves: number[], out: Float32Array) {
     totals = [0, 0, 0, 0],
     highs = [-1, -1, -1, -1];
   const known = new Uint8Array(54);
-  known[v.up]++;
+  if (v.up >= 0) known[v.up]++;
   for (const t of history) for (const c of t.cards) known[c]++;
   for (const c of table) known[c]++;
   let w = 0,
