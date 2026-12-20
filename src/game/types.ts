@@ -1,3 +1,4 @@
+import type { OpponentModels } from './opponents';
 import type { MediumModel } from '../ai/catalog';
 import type { Model } from '../ai/engine';
 
@@ -88,6 +89,7 @@ export interface GameState {
   readonly matchId: string;
   readonly difficulty: Difficulty;
   readonly roundFormat: RoundFormat;
+  readonly opponentModels?: OpponentModels;
   readonly hardModel?: Model;
   readonly mediumModel?: MediumModel;
   readonly players: readonly PlayerMetadata[];

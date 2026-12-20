@@ -1,3 +1,4 @@
+import { activeModel } from '../game/opponents';
 import { decide, type Model } from './engine';
 import { J, W, NO_UP_CARD, rng, type Random, type View } from './engine/rules';
 import { handSize, MAX_ROUNDS } from '../game/format';
@@ -19,7 +20,7 @@ const encodeTrick = (trick: CompletedTrick) => ({
   cards: trick.plays.map((p) => encode(p.card)),
 });
 
-export function privateView(state: GameState, model = state.hardModel): View {
+export function privateView(state: GameState, model = activeModel(state)): View {
   const id = state.activePlayerId;
   if (!id || (!state.revealedUpCard && handSize(state) !== MAX_ROUNDS)) {
     throw new Error('Missing model decision');

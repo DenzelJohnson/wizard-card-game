@@ -1,3 +1,4 @@
+import { activeModel } from '../game/opponents';
 import type { GameState } from '../game/types';
 import { rng, type Random } from './engine/rules';
 import { modelAction } from './modelAction';
@@ -5,14 +6,16 @@ export { privateView } from './modelAction';
 
 export function chooseHardAction(state: GameState, random?: Random) {
   const playerId = state.activePlayerId;
+  const model = activeModel(state);
   if (
-    !state.hardModel ||
+    state.difficulty !== 'hard' ||
+    !model ||
     !playerId ||
     playerId === 'human' ||
     !['choose-trump', 'bidding', 'playing'].includes(state.phase)
   )
     return null;
-  const action = modelAction(state, state.hardModel, random);
+  const action = modelAction(state, model, random);
   return { action, rng: state.rng };
 }
 
@@ -21,7 +24,7 @@ export const HINT_MODEL = 'league-hybrid-dqn';
 export function canShowHint(state: GameState) {
   return (
     state.difficulty === 'hard' &&
-    !!state.hardModel &&
+    !!(state.opponentModels ?? state.hardModel) &&
     state.activePlayerId === 'human' &&
     state.players.filter((p) => !p.isHuman).length === 3 &&
     state.players.some((p) => p.id === 'human' && p.isHuman) &&

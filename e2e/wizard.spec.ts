@@ -237,6 +237,51 @@ test('defaults to seven and saves the Easy and Medium setting separately from th
   await expect(page.locator('.bid-panel button')).toHaveCount(2);
 });
 
+for (const [mode, models] of [
+  ['Hard', ['darwin-2', 'amazo-2', 'ensemble']],
+  ['Medium', ['advanced', 'classic-medium', 'stat-64']],
+] as const) {
+  test(`keeps individual ${mode} opponents through a reload and restart`, async ({ page }, testInfo) => {
+    await openFresh(page, SEED_PATH);
+    await page.getByRole('radio', { name: '1 → 15' }).check();
+    await page.getByRole('button', { name: mode, exact: true }).click();
+    await page.getByRole('button', { name: 'Pick individually' }).click();
+    const seats = ['Ember', 'Rowan', 'Mira'];
+    for (const [index, name] of seats.entries()) {
+      const picker = page.getByRole('combobox', { name, exact: true });
+      await picker.selectOption(models[index]);
+      await expect(picker).toHaveValue(models[index]);
+    }
+    await expectNoDocumentOverflow(page);
+    await screenshot(page, `individual-${mode}-${testInfo.project.name}.png`);
+    const info = page.getByRole('button', { name: 'Model details for Mira' });
+    await info.click();
+    await expect(page.getByText(catalog[models[2]].description)).toBeVisible();
+    await expectNoDocumentOverflow(page);
+    await info.click();
+    await page.getByRole('button', { name: `Start ${mode} match` }).click();
+    await reachHumanPhase(page, 'bidding');
+    await page.reload();
+    await openAISetup(page);
+    await page.getByRole('button', { name: 'Continue Game' }).click();
+    for (const restart of [false, true]) {
+      if (restart) {
+        await page.getByRole('button', { name: 'Restart', exact: true }).click();
+        await page.getByRole('button', { name: 'Restart Match' }).click();
+      }
+      await reachHumanPhase(page, 'bidding');
+      await expect(page.locator('.human-hand [data-card-id]')).toHaveCount(mode === 'Hard' ? 7 : 1);
+      await expect(page.locator('.move-help')).toHaveCount(mode === 'Hard' ? 1 : 0);
+      await page.getByRole('button', { name: 'Score Sheet' }).click();
+      const lineup = page.locator('.score-opponents');
+      await expect(lineup.locator('dt')).toHaveText(seats);
+      await expect(lineup.locator('dd')).toHaveText(models.map((model) => catalog[model].name));
+      await expectNoDocumentOverflow(page);
+      await page.getByRole('button', { name: 'Close score sheet' }).click();
+    }
+  });
+}
+
 for (const { name: model, label } of leaders) {
   test(`plays a hand with the released ${model} model and resumes its score sheet`, async ({ page }, testInfo) => {
     const base = String(testInfo.project.use.baseURL);

@@ -1,5 +1,5 @@
 import { catalog } from '../ai/catalog';
-import type { Model } from '../ai/engine';
+import { opponents, type OpponentSelection } from '../game/opponents';
 import { useRef, type RefObject } from 'react';
 
 import type { Difficulty, PlayerMetadata, RoundScoreRecord, Suit } from '../game/types';
@@ -8,7 +8,7 @@ import { AccessibleDialog } from './AccessibleDialog';
 
 export interface ScoreSheetProps {
   readonly difficulty?: Difficulty;
-  readonly model?: Model;
+  readonly model?: OpponentSelection;
   readonly open: boolean;
   readonly players: readonly PlayerMetadata[];
   readonly roundScores: readonly RoundScoreRecord[];
@@ -52,7 +52,19 @@ export function ScoreSheet({
         </button>
       </div>
 
-      {model ? <p>{difficulty === 'medium' ? 'Medium' : 'Hard'} · {catalog[model].name}</p> : null}
+      {typeof model === 'object' ? (
+        <section className="score-opponents">
+          <h3>{difficulty === 'medium' ? 'Medium' : 'Hard'} opponents</h3>
+          <dl>
+            {opponents.map(({ id, name }) => (
+              <div key={id}>
+                <dt>{name}</dt>
+                <dd>{catalog[model[id]].name}</dd>
+              </div>
+            ))}
+          </dl>
+        </section>
+      ) : model ? <p>{difficulty === 'medium' ? 'Medium' : 'Hard'} · {catalog[model].name}</p> : null}
       {roundScores.length === 0 ? (
         <p>No rounds scored yet.</p>
       ) : (

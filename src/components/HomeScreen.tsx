@@ -1,9 +1,9 @@
-import { standings } from '../../reports/phase9-ranking.json';
-import { catalog, mediumModels } from '../ai/catalog';
 import type { Model } from '../ai/engine';
 import { useRef, useState } from 'react';
 import { AccessibleDialog } from './AccessibleDialog';
-import { ModelOptions, ModelProfile, flames, hardModels } from './ModelOptions';
+import { hardModels } from '../ai/catalog';
+import type { OpponentModels, OpponentSelection } from '../game/opponents';
+import { SoloOpponents } from './SoloOpponents';
 import type { Destination } from './SiteMenu';
 import { StorageWarning } from './StorageWarning';
 import type { Difficulty, RoundFormat } from '../game/types';
@@ -12,12 +12,17 @@ import { readRoundFormat, saveRoundFormat } from '../storage/roundFormat';
 export interface AISetupProps {
   readonly hasSavedGame: boolean;
   readonly storageWarning: boolean;
-  readonly onStart: (difficulty: Difficulty, model?: Model, roundFormat?: RoundFormat) => void;
+  readonly onStart: (difficulty: Difficulty, model?: OpponentSelection, roundFormat?: RoundFormat) => void;
   readonly onContinue: () => void;
 }
 
 const modeNames = { medium: 'Medium', hard: 'Hard' } as const;
 type ModelMode = keyof typeof modeNames;
+type Setup = { shared: Model; individual?: OpponentModels; custom: boolean };
+
+function selection(setup: Setup): OpponentSelection {
+  return setup.custom && setup.individual ? setup.individual : setup.shared;
+}
 
 const EASY_MODE_TITLE_ID = 'easy-mode-title';
 const NEW_GAME_DIALOG_TITLE_ID = 'new-game-dialog-title';
@@ -66,21 +71,19 @@ export function AISetup({
   const modelTriggerRef = useRef<HTMLButtonElement>(null);
   const selectRef = useRef<HTMLSelectElement>(null);
   const [roundFormat, setRoundFormat] = useState(readRoundFormat);
-  const [selected, setSelected] = useState<Record<ModelMode, Model>>({
-    medium: 'classic-medium',
-    hard: hardModels[0],
+  const [setups, setSetups] = useState<Record<ModelMode, Setup>>({
+    medium: { shared: 'classic-medium', custom: false },
+    hard: { shared: hardModels[0], custom: false },
   });
   const mode = openDialog === 'medium' ? 'medium' : 'hard';
-  const model = selected[mode];
-  const options = mode === 'medium' ? mediumModels : hardModels;
-  const result = mode === 'medium' && standings.find((row) => row.name === model);
+  const setup = setups[mode];
   const newGameTriggerRef = useRef<HTMLButtonElement>(null);
   const cancelButtonRef = useRef<HTMLButtonElement>(null);
   const [pendingDifficulty, setPendingDifficulty] = useState<Difficulty>('easy');
 
   const begin = (difficulty: Difficulty) => {
-    if (difficulty === 'hard') onStart('hard', selected.hard);
-    else onStart(difficulty, difficulty === 'medium' ? selected.medium : undefined, roundFormat);
+    if (difficulty === 'hard') onStart('hard', selection(setups.hard));
+    else onStart(difficulty, difficulty === 'medium' ? selection(setups.medium) : undefined, roundFormat);
   };
 
   const startGame = (difficulty: Difficulty, trigger: HTMLButtonElement): void => {
@@ -191,47 +194,30 @@ export function AISetup({
           {mode === 'medium' && roundFormat === 'classic' ? '15 rounds · 1 → 15' : '13 rounds · 7 → 1 → 7'}
           {mode === 'hard' && ' · Secret bids'}
         </p>
-        <label htmlFor="opponent-model">Opponent model</label>
-        <div className="seat-model model-choice">
-          <span aria-hidden="true">
-            {catalog[model].name}
-            <span className="model-flames">{flames(model)}</span>
-          </span>
-          <select
-            id="opponent-model"
-            ref={selectRef}
-            value={model}
-            aria-describedby="opponent-details"
-            onChange={(event) => {
-              const id = options.find((option) => option === event.currentTarget.value);
-              if (id) setSelected({ ...selected, [mode]: id });
-            }}
-          >
-            <ModelOptions mode={mode} />
-          </select>
-        </div>
-        <div id="opponent-details" aria-live="polite">
-          <ModelProfile model={model} />
-          {result && (
-            <p className="model-result">
-              <a
-                href="https://github.com/DenzelJohnson/wizard-card-game/blob/main/reports/phase9.md#all-models"
-                target="_blank"
-                rel="noopener noreferrer"
-                aria-label={`Rank ${result.rank} of ${standings.length} · See benchmark rankings on GitHub (opens in a new tab)`}
-              >
-                Rank {result.rank} of {standings.length}
-              </a>
-              {' · '}
-              {(100 * result.win_share).toFixed(2)}% win share
-              <span>{result.games.toLocaleString('en-US')} games against {standings.length - 1} opponents</span>
-              {mode === 'medium' && roundFormat === 'classic' && (
-                <span>Tested on the 7 → 1 → 7 schedule.</span>
-              )}
-            </p>
-          )}
-        </div>
-        <p>Ember, Rowan and Mira will all use this model.</p>
+        <SoloOpponents
+          mode={mode}
+          roundFormat={roundFormat}
+          selectRef={selectRef}
+          selection={selection(setup)}
+          onToggle={(custom) => {
+            if (setup.custom === custom) return;
+            const { shared, individual } = setup;
+            setSetups({
+              ...setups,
+              [mode]: {
+                shared,
+                custom,
+                individual: individual ?? { ember: shared, rowan: shared, mira: shared },
+              },
+            });
+          }}
+          onChange={(value) => setSetups({
+            ...setups,
+            [mode]: typeof value === 'string'
+              ? { ...setup, shared: value }
+              : { ...setup, individual: value },
+          })}
+        />
         <div className="dialog-actions">
           <button
             type="button"

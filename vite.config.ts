@@ -4,12 +4,13 @@ import react from '@vitejs/plugin-react';
 export default defineConfig(({ mode }) => ({
   base: mode === 'production' ? '/wizard-card-game/' : '/',
   plugins: [react()],
-  // Keep the trained weights and decision engine cacheable across UI releases.
+  // Keep React, the trained weights and the decision engine cacheable across UI releases.
   build: {
     rolldownOptions: {
       output: {
         codeSplitting: {
           groups: [
+            { name: 'react', test: /\/node_modules\/(react|react-dom|scheduler)\// },
             { name: 'league', test: /\/src\/ai\/engine\/league-.*\.json$/, priority: 10 },
             { name: 'specialists', test: /\/research\/weights\/roles\.json$/, priority: 10 },
             { name: 'amazo', test: /\/research\/weights\/amazo\.json$/, priority: 10 },

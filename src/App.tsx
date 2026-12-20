@@ -1,7 +1,7 @@
 import { useState } from 'react';
 import { SiteMenu, type Destination } from './components/SiteMenu';
 import type { Difficulty, RoundFormat } from './game/types';
-import type { Model } from './ai/engine';
+import { opponentSelection, type OpponentSelection } from './game/opponents';
 import { useWizardGame } from './app/useWizardGame';
 import { useOnlineGame } from './app/useOnlineGame';
 import { GameTable } from './components/GameTable';
@@ -34,7 +34,7 @@ export function App() {
     import.meta.env.DEV,
   );
 
-  const start = (difficulty: Difficulty, model?: Model, roundFormat: RoundFormat = 'seven') => {
+  const start = (difficulty: Difficulty, model?: OpponentSelection, roundFormat: RoundFormat = 'seven') => {
     game.startGame(difficulty, developmentSeed, model, roundFormat);
   };
 
@@ -81,7 +81,7 @@ export function App() {
         onRestart={() =>
           start(
             game.state?.difficulty ?? 'easy',
-            game.state?.hardModel ?? game.state?.mediumModel,
+            game.state ? opponentSelection(game.state) : undefined,
             game.state?.roundFormat,
           )
         }

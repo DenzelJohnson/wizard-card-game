@@ -220,7 +220,7 @@
 .model-dialog { inline-size: min(calc(100vw - 2rem), 35rem); }
 .model-dialog label {
   display: block;
-  margin-block: var(--space-5) var(--space-2);
+  margin-block: var(--space-3) var(--space-1);
   font-weight: 800;
 }
 .model-dialog .model-choice {
@@ -238,7 +238,7 @@
 .model-dialog .model-choice:focus-within { outline: 3px solid var(--color-burgundy-dark); outline-offset: 2px; }
 .model-dialog__rules { color: var(--color-burgundy-dark); font-weight: 650; }
 .model-dialog p { margin: 0; line-height: 1.5; }
-#opponent-details {
+.opponent-details {
   margin-block: var(--space-4);
   border-inline-start: 3px solid var(--color-gold-dark);
   background: rgb(255 249 228 / 38%);
@@ -275,3 +275,67 @@
 .seat-profile .model-profile { margin-block-start: var(--space-2); }
 .seat-profile strong { color: var(--color-gold-bright); }
 .seat-profile .model-accolades { border-color: rgb(168 219 200 / 35%); }
+
+.opponent-switch {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  margin-block: var(--space-3);
+  padding: 3px;
+  border-radius: var(--radius-md);
+  background: rgb(94 54 23 / 12%);
+  box-shadow: inset 0 0 0 1px rgb(118 83 31 / 32%);
+}
+.opponent-switch button {
+  padding: 0.35rem;
+  font-size: 0.94rem;
+  font-weight: 750;
+  border: 0;
+  border-radius: var(--radius-sm);
+  background: transparent;
+  box-shadow: none;
+}
+.opponent-switch button[aria-pressed="true"] {
+  color: var(--color-cream);
+  background: var(--color-burgundy-dark);
+  box-shadow: 0 2px 5px rgb(72 34 18 / 24%);
+}
+.opponent-picker__controls {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  align-items: center;
+  gap: var(--space-2);
+}
+.opponent-picker__controls .model-choice:only-child { grid-column: 1 / -1; }
+.opponent-picker__controls .model-choice { overflow-wrap: anywhere; }
+.opponent-info {
+  display: grid;
+  place-items: center;
+  inline-size: 2.75rem;
+  padding: 0;
+  border-radius: 50%;
+  box-shadow: none;
+  color: var(--color-burgundy-dark);
+}
+.opponent-info svg {
+  width: 1.5rem;
+  fill: none;
+  stroke: currentColor;
+  stroke-linecap: round;
+  stroke-width: 1.8;
+}
+.opponent-info[aria-expanded="true"] {
+  background: var(--color-burgundy-dark);
+  color: var(--color-cream);
+}
+.score-opponents {
+  margin-block: var(--space-3);
+  padding: var(--space-3);
+  background: rgb(255 249 228 / 42%);
+  border-inline-start: 3px solid var(--color-gold-dark);
+}
+.score-opponents h3 { font-size: 1rem; margin: 0 0 var(--space-2); }
+.score-opponents dl { margin: 0; }
+.score-opponents div { display: grid; grid-template-columns: 4.5rem 1fr; }
+.score-opponents div + div { margin-block-start: var(--space-2); }
+.score-opponents dt { font-weight: 800; color: var(--color-burgundy-dark); }
+.score-opponents dd { margin: 0; }

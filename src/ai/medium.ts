@@ -1,3 +1,4 @@
+import { activeModel } from '../game/opponents';
 import { modelAction } from './modelAction';
 import { handSize } from '../game/format';
 import { legalActions } from '../game/state';
@@ -20,8 +21,9 @@ export function chooseMediumAction(
     return null;
   }
 
-  if (state.mediumModel && state.mediumModel !== 'classic-medium') {
-    return { action: modelAction(state, state.mediumModel), rng: state.rng };
+  const model = activeModel(state);
+  if (model && model !== 'classic-medium') {
+    return { action: modelAction(state, model), rng: state.rng };
   }
 
   const choices = legalActions(state);

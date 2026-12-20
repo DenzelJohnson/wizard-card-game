@@ -1,5 +1,5 @@
 import { hardModels, isMediumModel } from '../ai/catalog';
-import type { Model } from '../ai/engine';
+import { isOpponentModels, needsTrickHistory, type OpponentSelection } from './opponents';
 import { handSize, roundLimit } from './format';
 import { createDeck, createRng, nextRandom, shuffle } from './deck';
 import { assertEssentialGameState } from './invariants';
@@ -25,9 +25,12 @@ export { MAX_ROUNDS } from './format';
 export function createMatch(
   seed: number,
   difficulty: Difficulty = 'easy',
-  model?: Model,
+  model?: OpponentSelection,
   roundFormat: RoundFormat = 'seven',
 ): GameState {
+  if (typeof model === 'object' && !isOpponentModels(model, difficulty)) {
+    throw new Error('Invalid opponent models for this difficulty');
+  }
   const initialRng = createRng(seed);
   const dealerChoice = nextRandom(initialRng);
   const dealerId = PLAYER_IDS[Math.floor(dealerChoice.value * PLAYER_IDS.length)];
@@ -37,7 +40,9 @@ export function createMatch(
     matchId: `wizard-${initialRng.value.toString(16).padStart(8, '0')}`,
     difficulty,
     roundFormat: difficulty === 'hard' ? 'seven' : roundFormat,
-    ...(difficulty === 'hard' ? { hardModel: model ?? hardModels[0] } : {}),
+    ...(typeof model === 'object'
+      ? { opponentModels: model }
+      : difficulty === 'hard' ? { hardModel: model ?? hardModels[0] } : {}),
     ...(difficulty === 'medium' && isMediumModel(model) ? { mediumModel: model } : {}),
     players: PLAYERS,
     phase: 'round-setup',
@@ -146,7 +151,7 @@ function transitionGame(state: GameState, action: GameAction): GameState {
   }
 
   if (state.phase === 'trick-result' && action.type === 'ACKNOWLEDGE_TRICK') {
-    return acknowledgeTrick(state, action.retainTricks ?? state.hardModel === 'amazo-2');
+    return acknowledgeTrick(state, action.retainTricks ?? needsTrickHistory(state.opponentModels ?? state.hardModel));
   }
 
   if (state.phase === 'round-result' && action.type === 'ACKNOWLEDGE_ROUND') {

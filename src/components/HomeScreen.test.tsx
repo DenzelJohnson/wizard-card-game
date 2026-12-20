@@ -138,6 +138,36 @@ describe('AISetup', () => {
     expect(props.onStart).toHaveBeenCalledWith('hard', row.name);
   });
 
+  it('copies the shared choice, allows repeats and keeps individual picks across modes and confirmation', () => {
+    const props = renderSetup({ hasSavedGame: true });
+    const click = (name: string) => fireEvent.click(screen.getByRole('button', { name }));
+    const pick = (name: string, value: string) =>
+      fireEvent.change(screen.getByRole('combobox', { name }), { target: { value } });
+    click('Hard');
+    pick('Opponent model', 'ensemble');
+    click('Pick individually');
+    for (const name of ['Ember', 'Rowan', 'Mira']) {
+      expect(screen.getByRole('combobox', { name })).toHaveValue('ensemble');
+    }
+    pick('Rowan', 'amazo-2');
+    click('Same model');
+    expect(screen.getByRole('combobox')).toHaveValue('ensemble');
+    click('Pick individually');
+    click('Cancel');
+    click('Medium');
+    click('Pick individually');
+    pick('Mira', 'advanced');
+    click('Cancel');
+    click('Hard');
+    expect(screen.getByRole('combobox', { name: 'Rowan' })).toHaveValue('amazo-2');
+    click('Start Hard match');
+    expect(props.onStart).not.toHaveBeenCalled();
+    click('Start New Game');
+    expect(props.onStart).toHaveBeenCalledWith('hard', {
+      ember: 'ensemble', rowan: 'amazo-2', mira: 'ensemble',
+    });
+  });
+
   it('keeps the model selection when confirming a replacement', () => {
     const props = renderSetup({ hasSavedGame: true });
     fireEvent.click(screen.getByRole('button', { name: 'Hard' }));

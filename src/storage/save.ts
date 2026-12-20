@@ -1,3 +1,4 @@
+import { isOpponentModels, needsTrickHistory } from '../game/opponents';
 import { isMediumModel } from '../ai/catalog';
 import { models } from '../ai/engine';
 import { handSize, roundLimit } from '../game/format';
@@ -143,13 +144,21 @@ function isStructurallyValidGameStateV1(
 ): value is Record<string, unknown> & GameState {
   const difficulty = value.difficulty;
   if (difficulty !== 'easy' && difficulty !== 'medium' && difficulty !== 'hard') return false;
-  if (difficulty === 'hard' && !models.some(id => id === value.hardModel)) return false;
-  // Older Medium games have no model field and continue with Classic Medium.
-  const hasMediumModel = difficulty === 'medium' && 'mediumModel' in value;
-  if (hasMediumModel && !isMediumModel(value.mediumModel)) return false;
   const keys: string[] = [...ROOT_KEYS];
-  if (difficulty === 'hard') keys.push('hardModel');
-  if (hasMediumModel) keys.push('mediumModel');
+  let retainTricks = false;
+  if ('opponentModels' in value) {
+    if (!isOpponentModels(value.opponentModels, difficulty)) return false;
+    keys.push('opponentModels');
+    retainTricks = needsTrickHistory(value.opponentModels);
+  } else if (difficulty === 'hard') {
+    // Keep accepting archived single-model games.
+    if (!models.some(id => id === value.hardModel)) return false;
+    keys.push('hardModel');
+    retainTricks = value.hardModel === 'amazo-2';
+  } else if (difficulty === 'medium' && 'mediumModel' in value) {
+    if (!isMediumModel(value.mediumModel)) return false;
+    keys.push('mediumModel');
+  }
   const { roundFormat } = value;
   if (roundFormat !== 'seven' && roundFormat !== 'classic') return false;
   if (difficulty === 'hard' && roundFormat !== 'seven') return false;
@@ -173,7 +182,7 @@ function isStructurallyValidGameStateV1(
     !isCompletedTricks(value.completedTricks, size) ||
     !isPlayerIntegers(value.tricksWon, 0, size) ||
     !isPlayerIntegers(value.scores) ||
-    !isRoundScores(value.roundScores, value.round, roundFormat, value.hardModel === 'amazo-2') ||
+    !isRoundScores(value.roundScores, value.round, roundFormat, retainTricks) ||
     !isEvents(value.events)
   ) {
     return false;

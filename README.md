@@ -19,9 +19,11 @@ rooms always use 7 → 1 → 7 for new games.
 | **Hard** | Choose from nine named opponents. | Darwin II |
 
 Choose **Play vs AI** to continue a saved game or choose a difficulty.
-In Medium and Hard, select an **Opponent model** and start the match. The three
-opponents use the same strategy with separate hands and independent decisions.
-The score sheet shows your selection. Continuing or restarting keeps it.
+In Medium and Hard, choose **Same model** to face three copies of one opponent,
+or **Pick individually** to choose a model for Ember, Rowan and Mira separately.
+You can repeat a model or choose three different ones. Use the info button next
+to a seat to see its model profile. The score sheet shows your selections,
+and continuing or restarting a match keeps them.
 
 Solo and friend rooms share the same nine Hard choices. Select a name to see how
 that opponent plays, along with strengths and league finishes where available.

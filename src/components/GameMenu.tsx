@@ -1,3 +1,4 @@
+import { opponentSelection } from '../game/opponents';
 import { useRef, useState } from 'react';
 
 import type { GameState } from '../game/types';
@@ -92,7 +93,7 @@ export function GameMenu({
       <ScoreSheet
         open={openPanel === 'scores'}
         difficulty={state.difficulty}
-        model={state.hardModel ?? state.mediumModel}
+        model={opponentSelection(state)}
         players={state.players}
         roundScores={state.roundScores}
         onClose={() => setOpenPanel(null)}

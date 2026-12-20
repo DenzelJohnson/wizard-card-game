@@ -1,3 +1,4 @@
+import { opponentSelection } from '../game/opponents';
 import { useEffect, useRef, useState } from 'react';
 
 import { matchWinners } from '../game/state';
@@ -87,7 +88,7 @@ export function MatchResult({ state, onNewMatch, onHome, showNewMatch = true }: 
       <ScoreSheet
         open={scoreSheetOpen}
         difficulty={state.difficulty}
-        model={state.hardModel ?? state.mediumModel}
+        model={opponentSelection(state)}
         players={state.players}
         roundScores={state.roundScores}
         onClose={() => setScoreSheetOpen(false)}
