@@ -60,6 +60,10 @@ class Engine:
                     "table": v.table,
                     "history": [{"leader": t.leader, "cards": t.cards} for t in v.tricks],
                 }
+                if model == "opponent-adaptive":
+                    view["results"] = [
+                        {"bids": h.bids, "won": h.tricks_won} for h in v.history
+                    ]
                 request = {
                     "model": model,
                     "view": view,

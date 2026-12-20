@@ -41,6 +41,8 @@ class EngineTests(unittest.TestCase):
                 "league-dqn",
                 "league-hybrid-ppo",
                 "league-hybrid-dqn",
+                "ensemble",
+                "opponent-adaptive",
             ):
                 bot = engine.factory(model, 6)
                 a = Simulation(seed=57).run([bot(Random(i)) for i in range(4)])

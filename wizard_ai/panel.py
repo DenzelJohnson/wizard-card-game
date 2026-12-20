@@ -36,6 +36,8 @@ CANDIDATES = {
     "league-dqn": 0,
     "league-hybrid-ppo": 64,
     "league-hybrid-dqn": 64,
+    "ensemble": 64,
+    "opponent-adaptive": 64,
 }
 REFERENCES = ["intermediate", "advanced", "statistical"]
 LEAGUE = ("math", "flat", "hybrid-ppo", "hybrid-dqn")

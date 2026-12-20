@@ -24,7 +24,6 @@ async function move({ model, view, seed, samples }) {
     return matchWin(guide(kind, step), view, random, samples, likelihood, mode === 'hand');
   }
   if (model === 'transformer') return (await import('./transformer.ts')).transformer(view);
-  if (model === 'ensemble') return (await import('./ensemble.ts')).ensemble(view, random, samples);
   if (/^zero-[0-3]$/.test(model)) {
     const { analyze } = await import('./zero.ts');
     if (model !== 'zero-0' && !networks.has(model)) {

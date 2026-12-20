@@ -1,6 +1,6 @@
 // The guide and rollout policy are held fixed when comparing scoring objectives.
 import { choices } from '../src/ai/engine/features.ts';
-import { preferences, type Guide } from '../src/ai/engine/index.ts';
+import { preferences, type Guide } from '../src/ai/engine/guide.ts';
 import { advanced, advancedBid } from '../src/ai/engine/baselines.ts';
 import { best, score, type Random, type View } from '../src/ai/engine/rules.ts';
 import { search, type SearchOptions } from '../src/ai/engine/search.ts';

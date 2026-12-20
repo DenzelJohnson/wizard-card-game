@@ -19,6 +19,8 @@ export function isMediumModel(id: unknown): id is MediumModel {
 }
 
 export const hardFlames = {
+  'opponent-adaptive': 4,
+  ensemble: 4,
   'league-hybrid-dqn': 4,
   'hybrid-dqn': 3,
   'league-hybrid-ppo': 3,
@@ -38,6 +40,14 @@ export function isHardModel(id: string): id is HardModel {
 }
 
 export const catalog: Record<Model, { name: string; description: string }> = {
+  'opponent-adaptive': {
+    name: 'Opponent-Adaptive',
+    description: 'Reads each opponent’s past bids and tricks, then chooses Adaptive Ensemble or League Hybrid Mathematical/DQN for the next hand.',
+  },
+  ensemble: {
+    name: 'Adaptive Ensemble',
+    description: 'Combines four strategies and weighs their advice using your position, the score and the cards in play.',
+  },
   random: {
     name: 'Random',
     description:

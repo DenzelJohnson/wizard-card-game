@@ -11,7 +11,7 @@ export default defineConfig(({ mode }) => ({
         codeSplitting: {
           groups: [
             { name: 'league', test: /\/src\/ai\/engine\/league-.*\.json$/, priority: 10 },
-            { name: 'opponents', test: /\/src\/ai\/engine\// },
+            { name: 'opponents', test: /\/(src\/ai\/engine|research)\// },
           ],
         },
       },

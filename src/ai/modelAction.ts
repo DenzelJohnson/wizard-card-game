@@ -22,6 +22,14 @@ export function privateView(state: GameState): View {
     state.phase === 'choose-trump' ? 'trump' : state.phase === 'bidding' ? 'bid' : 'play';
   return {
     phase,
+    ...(state.hardModel === 'opponent-adaptive'
+      ? {
+          results: state.roundScores.map(({ players }) => ({
+            bids: PLAYER_IDS.map((s) => players.find((p) => p.playerId === s)!.bid),
+            won: PLAYER_IDS.map((s) => players.find((p) => p.playerId === s)!.tricks),
+          })),
+        }
+      : {}),
     seat: PLAYER_IDS.indexOf(id),
     round: state.round,
     scores: PLAYER_IDS.map((s) => state.scores[s]),

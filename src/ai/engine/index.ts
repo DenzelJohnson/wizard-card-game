@@ -1,15 +1,19 @@
 import leagueDqn from './league-dqn.json' with { type: 'json' };
 import leaguePpo from './league-ppo.json' with { type: 'json' };
 import network from './dqn-network.json' with { type: 'json' };
-import { chooseDqn, qValues } from './dqn.ts';
+import { chooseDqn } from './dqn.ts';
 import actor from './ppo-actor.json' with { type: 'json' };
-import { greedy, logits } from './ppo.ts';
-import { choices, encode, INPUT } from './features.ts';
+import { greedy } from './ppo.ts';
+import { choices } from './features.ts';
 import { classicMedium } from './classic.ts';
 import { best, legal, type Random, type View } from './rules.ts';
 import { advanced, advancedBid, basic, chooseSuit, estimate, tactic } from './baselines.ts';
 import { exactOne, exactLastTwo } from './exact.ts';
 import { search } from './search.ts';
+import { preferences, type Guide } from './guide.ts';
+import { strategy } from './adaptive.ts';
+import { ensemble } from '../../../research/ensemble.ts';
+export { preferences, type Guide } from './guide.ts';
 
 export const models = [
   'random',
@@ -32,11 +36,12 @@ export const models = [
   'league-dqn',
   'league-hybrid-ppo',
   'league-hybrid-dqn',
+  'ensemble',
+  'opponent-adaptive',
 ] as const;
 export type Model = (typeof models)[number];
 
 // Pair trump selection and search guidance with the same frozen checkpoint.
-export type Guide = { kind: 'ppo'; weights: typeof actor } | { kind: 'dqn'; weights: typeof network };
 const guides: Partial<Record<Model, Guide>> = {
   'hybrid-ppo': { kind: 'ppo', weights: actor },
   'hybrid-dqn': { kind: 'dqn', weights: network },
@@ -44,27 +49,14 @@ const guides: Partial<Record<Model, Guide>> = {
   'league-hybrid-dqn': { kind: 'dqn', weights: leagueDqn },
 };
 
-// Score only the legal root actions. Never encode a sampled opponent hand.
-// Temperatures put typical PPO logit gaps and DQN value gaps on similar
-// scales. The maximum adjustment is one trick bonus in hand points.
-export function preferences(guide: Guide, v: View, options: number[]) {
-  const x = new Float32Array(INPUT);
-  encode(v, options, x);
-  const ppo = guide.kind === 'ppo';
-  const scores = ppo
-    ? logits(guide.weights[v.phase], x, options.length)
-    : qValues(guide.weights[v.phase], x, options.length);
-  const top = Math.max(...scores);
-  const temperature = ppo ? 6 : 0.1;
-  return new Map(options.map((a, i) => [a, 10 * Math.expm1((scores[i] - top) / temperature)]));
-}
-
 export function decide(
   model: Model,
   v: View,
   random: Random,
   samples = model === 'statistical' ? 16 : 64,
 ): number {
+  if (model === 'opponent-adaptive') model = strategy(v);
+  if (model === 'ensemble') return ensemble(v, random, samples);
   if (model === 'league-dqn') return chooseDqn(leagueDqn, v);
   if (model === 'league-ppo') return greedy(leaguePpo, v);
   if (model === 'dqn') return chooseDqn(network, v);

@@ -164,6 +164,8 @@ class RolloutTests(unittest.TestCase):
 
     def test_all_previous_models_face_ppo_and_dqn_directly(self):
         benchmarks = set(CANDIDATES) - {
+            "ensemble",
+            "opponent-adaptive",
             "ppo",
             "dqn",
             "hybrid-ppo",
@@ -180,7 +182,7 @@ class RolloutTests(unittest.TestCase):
 
     def test_each_new_pair_faces_every_previous_opponent_together(self):
         # Walk backwards through releases so the historical schedules stay reproducible.
-        earlier = set(CANDIDATES)
+        earlier = set(CANDIDATES) - {"ensemble", "opponent-adaptive"}
         for flag, tables, pair in (
             ("league_hybrids", LEAGUE_HYBRID_TABLES, {"league-hybrid-ppo", "league-hybrid-dqn"}),
             ("league", LEAGUE_TABLES, {"league-ppo", "league-dqn"}),

@@ -1,0 +1,356 @@
+{
+  "batches": [
+    {
+      "seed": 8100000,
+      "count": 2048,
+      "mode": "train",
+      "groups": [
+        [
+          "intermediate",
+          "advanced",
+          "statistical",
+          "intermediate",
+          "advanced",
+          "statistical",
+          "basic",
+          "stat-4"
+        ],
+        [
+          "league-dqn",
+          "ppo",
+          "league-ppo",
+          "dqn",
+          "hybrid-ppo",
+          "league-hybrid-dqn"
+        ]
+      ]
+    },
+    {
+      "seed": 8102048,
+      "count": 2048,
+      "mode": "train",
+      "groups": [
+        [
+          "intermediate",
+          "advanced",
+          "statistical",
+          "intermediate",
+          "advanced",
+          "statistical",
+          "basic",
+          "stat-4"
+        ],
+        [
+          "league-dqn",
+          "ppo",
+          "league-ppo",
+          "dqn",
+          "hybrid-ppo",
+          "league-hybrid-dqn"
+        ]
+      ]
+    },
+    {
+      "seed": 8200000,
+      "count": 512,
+      "mode": "validation",
+      "groups": [
+        [
+          "intermediate",
+          "advanced",
+          "statistical",
+          "intermediate",
+          "advanced",
+          "statistical",
+          "basic",
+          "stat-4"
+        ],
+        [
+          "league-dqn",
+          "ppo",
+          "league-ppo",
+          "dqn",
+          "hybrid-ppo",
+          "league-hybrid-dqn"
+        ]
+      ]
+    },
+    {
+      "seed": 8300000,
+      "count": 256,
+      "mode": "unseen",
+      "groups": [
+        [
+          "classic-medium",
+          "stat-64",
+          "stat-256"
+        ],
+        [
+          "hybrid-dqn",
+          "league-hybrid-ppo",
+          "flat",
+          "math"
+        ]
+      ]
+    }
+  ],
+  "training_rows": 147456,
+  "validation": {
+    "per_seat_log_loss": 0.6406160509135382,
+    "balanced_constant_log_loss": 0.6931471805599453,
+    "per_seat_accuracy": 0.6346028645833334,
+    "table_majority_accuracy": 0.6398111979166666,
+    "by_completed_hands": [
+      {
+        "hands": 1,
+        "table_accuracy": 0.583984375,
+        "ensemble_rate_by_strong_seats": [
+          0.328125,
+          0.46875,
+          0.5546875,
+          0.578125
+        ]
+      },
+      {
+        "hands": 2,
+        "table_accuracy": 0.61328125,
+        "ensemble_rate_by_strong_seats": [
+          0.3203125,
+          0.4453125,
+          0.6015625,
+          0.6171875
+        ]
+      },
+      {
+        "hands": 3,
+        "table_accuracy": 0.65234375,
+        "ensemble_rate_by_strong_seats": [
+          0.25,
+          0.390625,
+          0.59375,
+          0.65625
+        ]
+      },
+      {
+        "hands": 4,
+        "table_accuracy": 0.630859375,
+        "ensemble_rate_by_strong_seats": [
+          0.2734375,
+          0.421875,
+          0.5703125,
+          0.6484375
+        ]
+      },
+      {
+        "hands": 5,
+        "table_accuracy": 0.654296875,
+        "ensemble_rate_by_strong_seats": [
+          0.2578125,
+          0.3984375,
+          0.578125,
+          0.6953125
+        ]
+      },
+      {
+        "hands": 6,
+        "table_accuracy": 0.638671875,
+        "ensemble_rate_by_strong_seats": [
+          0.25,
+          0.3984375,
+          0.5546875,
+          0.6484375
+        ]
+      },
+      {
+        "hands": 7,
+        "table_accuracy": 0.654296875,
+        "ensemble_rate_by_strong_seats": [
+          0.2421875,
+          0.40625,
+          0.5859375,
+          0.6796875
+        ]
+      },
+      {
+        "hands": 8,
+        "table_accuracy": 0.626953125,
+        "ensemble_rate_by_strong_seats": [
+          0.2578125,
+          0.40625,
+          0.5390625,
+          0.6328125
+        ]
+      },
+      {
+        "hands": 9,
+        "table_accuracy": 0.6328125,
+        "ensemble_rate_by_strong_seats": [
+          0.2578125,
+          0.4375,
+          0.5703125,
+          0.65625
+        ]
+      },
+      {
+        "hands": 10,
+        "table_accuracy": 0.634765625,
+        "ensemble_rate_by_strong_seats": [
+          0.2890625,
+          0.4609375,
+          0.6015625,
+          0.6875
+        ]
+      },
+      {
+        "hands": 11,
+        "table_accuracy": 0.662109375,
+        "ensemble_rate_by_strong_seats": [
+          0.2265625,
+          0.4609375,
+          0.6171875,
+          0.71875
+        ]
+      },
+      {
+        "hands": 12,
+        "table_accuracy": 0.693359375,
+        "ensemble_rate_by_strong_seats": [
+          0.1875,
+          0.4375,
+          0.65625,
+          0.7421875
+        ]
+      }
+    ],
+    "switches_per_match": 1.783203125
+  },
+  "unseen": {
+    "per_seat_log_loss": 0.7022764913547429,
+    "balanced_constant_log_loss": 0.6931471805599453,
+    "per_seat_accuracy": 0.560546875,
+    "table_majority_accuracy": 0.5546875,
+    "by_completed_hands": [
+      {
+        "hands": 1,
+        "table_accuracy": 0.54296875,
+        "ensemble_rate_by_strong_seats": [
+          0.3125,
+          0.4375,
+          0.4375,
+          0.484375
+        ]
+      },
+      {
+        "hands": 2,
+        "table_accuracy": 0.55078125,
+        "ensemble_rate_by_strong_seats": [
+          0.390625,
+          0.3125,
+          0.46875,
+          0.4375
+        ]
+      },
+      {
+        "hands": 3,
+        "table_accuracy": 0.51953125,
+        "ensemble_rate_by_strong_seats": [
+          0.375,
+          0.34375,
+          0.421875,
+          0.375
+        ]
+      },
+      {
+        "hands": 4,
+        "table_accuracy": 0.5625,
+        "ensemble_rate_by_strong_seats": [
+          0.375,
+          0.265625,
+          0.5,
+          0.390625
+        ]
+      },
+      {
+        "hands": 5,
+        "table_accuracy": 0.55859375,
+        "ensemble_rate_by_strong_seats": [
+          0.390625,
+          0.28125,
+          0.46875,
+          0.4375
+        ]
+      },
+      {
+        "hands": 6,
+        "table_accuracy": 0.546875,
+        "ensemble_rate_by_strong_seats": [
+          0.328125,
+          0.328125,
+          0.4375,
+          0.40625
+        ]
+      },
+      {
+        "hands": 7,
+        "table_accuracy": 0.55078125,
+        "ensemble_rate_by_strong_seats": [
+          0.3125,
+          0.328125,
+          0.484375,
+          0.359375
+        ]
+      },
+      {
+        "hands": 8,
+        "table_accuracy": 0.546875,
+        "ensemble_rate_by_strong_seats": [
+          0.328125,
+          0.3125,
+          0.453125,
+          0.375
+        ]
+      },
+      {
+        "hands": 9,
+        "table_accuracy": 0.546875,
+        "ensemble_rate_by_strong_seats": [
+          0.28125,
+          0.390625,
+          0.46875,
+          0.390625
+        ]
+      },
+      {
+        "hands": 10,
+        "table_accuracy": 0.578125,
+        "ensemble_rate_by_strong_seats": [
+          0.25,
+          0.34375,
+          0.53125,
+          0.375
+        ]
+      },
+      {
+        "hands": 11,
+        "table_accuracy": 0.58203125,
+        "ensemble_rate_by_strong_seats": [
+          0.21875,
+          0.3125,
+          0.46875,
+          0.390625
+        ]
+      },
+      {
+        "hands": 12,
+        "table_accuracy": 0.5703125,
+        "ensemble_rate_by_strong_seats": [
+          0.203125,
+          0.3125,
+          0.4375,
+          0.359375
+        ]
+      }
+    ],
+    "switches_per_match": 1.8515625
+  }
+}

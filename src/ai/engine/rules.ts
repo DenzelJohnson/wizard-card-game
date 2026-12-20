@@ -1,3 +1,5 @@
+import type { PublicResult } from './profile.ts';
+
 // Compact observations shared by the browser and the tournament. No deal seed,
 // stock, hidden bids, opponent hands or physical IDs for duplicate specials.
 export interface Trick {
@@ -8,6 +10,7 @@ export interface View {
   seat: number;
   round?: number;
   scores?: number[];
+  results?: PublicResult[]; // Completed hands only, in score sheet order.
   phase: 'trump' | 'bid' | 'play';
   hand: number[];
   up: number;
