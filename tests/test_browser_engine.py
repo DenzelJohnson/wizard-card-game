@@ -27,9 +27,9 @@ class EngineTests(unittest.TestCase):
                         game.step(decisions)
                     verify(game.result, seed)
 
-    def test_search_replays_verified_games(self):
+    def test_search_and_ppo_replay_verified_games(self):
         with Engine() as engine:
-            for model in ("statistical", "flat", "math"):
+            for model in ("statistical", "flat", "math", "ppo"):
                 bot = engine.factory(model, 6)
                 a = Simulation(seed=57).run([bot(Random(i)) for i in range(4)])
                 verify(a, 57)

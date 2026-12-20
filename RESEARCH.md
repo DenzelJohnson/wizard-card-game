@@ -1,20 +1,31 @@
 # Wizard AI · Progress and evaluation
 
-[Play Hard mode](https://denzeljohnson.github.io/wizard-card-game/) · [Current rankings](reports/phase-25.md)
+[Play Hard mode](https://denzeljohnson.github.io/wizard-card-game/) · [Current rankings](reports/phase-3.md)
 
 | Stage | Status | Evidence |
 | --- | --- | --- |
 | 1 · Simulator | Complete | [Rules](#rules-implemented), [replay verifier](wizard_ai/validation.py) and [tests](tests/) |
 | 2 · Benchmarks | Complete | Five opponents in a [20,000-game tournament](reports/phase-2.md) |
 | 2.5 · Mathematical engine | Complete | [24,400 verified games](reports/phase-25.md), 12 playable Hard choices and [browser tests](e2e/wizard.spec.ts) |
-| Self-play | Planned | Compare independently trained policies, including PPO and a deep Q-network |
+| 3 · Self-play PPO | Complete | [89,600 training matches and 12,000 tournament games](reports/phase-3.md) |
+| Self-play DQN | Planned | Train a deep Q-network independently and compare on the same deals |
 | Hybrid | Planned | Test learned estimates alongside mathematical search |
 | Human evaluation and analysis | Planned | Measure performance against expert players and add decision analysis |
 
 The non-learning policies set a target for training. Preserve the seeds and results of
 each comparison in this repository. Evaluate future contenders on fresh deals as well
 as the fixed reference schedule. Keep training data separate from evaluation deals.
-There are no trained weights or human results yet.
+We have not evaluated against human opponents yet.
+
+## Phase 3 and the learned player
+
+The [PPO trainer](training/train.py) runs all four seats with one shared policy.
+[Training and reproduction instructions](training/README.md) cover the optional Python
+dependencies, checkpoints, private observations and reward. The browser and tournament
+run the same [actor](src/ai/engine/ppo.ts) and [weights](src/ai/engine/ppo-actor.json).
+The [current panel](reports/phase-3-panel.json) drives the Hard picker. The
+[direct tables](reports/phase-3-direct.json) measure PPO against all previous models.
+The historical Phase 2.5 report and data remain available separately.
 
 ## Phase 2.5 and Hard mode
 

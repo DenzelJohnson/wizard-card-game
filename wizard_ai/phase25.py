@@ -19,10 +19,13 @@ class Engine:
     def __enter__(self) -> Engine:  # noqa: PYI034 - supports Python 3.8 without typing_extensions
         return self
 
-    def __init__(self) -> None:
+    def __init__(self, *, ppo_checkpoint: Path | None = None) -> None:
         tool = Path(__file__).resolve().parents[1] / "tools" / "policy.mjs"
+        command = ["node", "--experimental-strip-types", str(tool)]
+        if ppo_checkpoint is not None:
+            command.extend(["--ppo-checkpoint", str(ppo_checkpoint)])
         self.proc = subprocess.Popen(
-            ["node", "--experimental-strip-types", str(tool)],
+            command,
             stdin=subprocess.PIPE,
             stdout=subprocess.PIPE,
             text=True,
@@ -41,6 +44,8 @@ class Engine:
                     return v.legal_actions[0]
                 view = {
                     "seat": v.seat,
+                    "scores": v.scores,
+                    "round": v.hand_number,
                     "leader": v.leader,
                     "phase": v.phase.value,
                     "hand": v.hand,

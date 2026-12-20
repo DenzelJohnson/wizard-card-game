@@ -27,6 +27,7 @@ CANDIDATES = {
     "stat-256": 256,
     "math": 64,
     "flat": 64,
+    "ppo": 0,  # Direct neural policy, no simulations at decision time.
 }
 REFERENCES = ["intermediate", "advanced", "statistical"]
 

@@ -1,0 +1,27 @@
+{
+  "out": "runs/ppo1",
+  "seed": 730001,
+  "workers": 2,
+  "threads": 2,
+  "updates": 1400,
+  "games": 64,
+  "epochs": 3,
+  "minibatch": 1024,
+  "lr": 0.004,
+  "win_weight": 0.35,
+  "save_every": 100,
+  "torch": "2.16.0",
+  "numpy": "2.5.5",
+  "network": {
+    "phases": [
+      "trump",
+      "bid",
+      "play"
+    ],
+    "stride": 182,
+    "hidden": 32,
+    "context": 48,
+    "action": 16,
+    "options": 8
+  }
+}

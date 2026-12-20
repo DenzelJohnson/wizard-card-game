@@ -52,7 +52,20 @@ it('exposes no hidden bids, hands, draw pile or deal seed', () => {
     }),
   ).toEqual(view);
   expect(Object.keys(view).sort()).toEqual(
-    ['seat', 'phase', 'hand', 'up', 'trump', 'leader', 'table', 'bids', 'won', 'history'].sort(),
+    [
+      'seat',
+      'scores',
+      'round',
+      'phase',
+      'hand',
+      'up',
+      'trump',
+      'leader',
+      'table',
+      'bids',
+      'won',
+      'history',
+    ].sort(),
   );
 });
 it('rejects a saved planned model', () => {

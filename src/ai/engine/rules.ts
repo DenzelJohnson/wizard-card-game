@@ -6,6 +6,8 @@ export interface Trick {
 }
 export interface View {
   seat: number;
+  round?: number;
+  scores?: number[];
   phase: 'trump' | 'bid' | 'play';
   hand: number[];
   up: number;

@@ -13,6 +13,8 @@ export function privateView(state: GameState): View {
   return {
     phase,
     seat: PLAYER_IDS.indexOf(id),
+    round: state.round,
+    scores: PLAYER_IDS.map((s) => state.scores[s]),
     hand: state.hands[id].map(encode).sort((a, b) => a - b),
     up: encode(state.revealedUpCard),
     trump: state.trump === null ? -1 : SUITS.indexOf(state.trump),

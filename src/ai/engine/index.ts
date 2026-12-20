@@ -1,3 +1,5 @@
+import actor from './ppo-actor.json' with { type: 'json' };
+import { greedy } from './ppo.ts';
 import { classicMedium } from './classic.ts';
 import { best, legal, type Random, type View } from './rules.ts';
 import { advanced, advancedBid, basic, chooseSuit, estimate, tactic } from './baselines.ts';
@@ -17,6 +19,7 @@ export const models = [
   'stat-256',
   'flat',
   'math',
+  'ppo',
 ] as const;
 export type Model = (typeof models)[number];
 
@@ -26,6 +29,7 @@ export function decide(
   random: Random,
   samples = model === 'statistical' ? 16 : 64,
 ): number {
+  if (model === 'ppo') return greedy(actor, v);
   if (model === 'stat-4' || model === 'stat-64' || model === 'stat-256') {
     return decide('statistical', v, random, Number(model.slice(5)));
   }

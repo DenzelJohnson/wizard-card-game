@@ -174,6 +174,27 @@ test('defaults to seven and saves the Easy and Medium setting separately from th
   await expect(page.locator('.bid-panel button')).toHaveCount(2);
 });
 
+test('plays a hand with the released PPO model and resumes its score sheet', async ({ page }, testInfo) => {
+  const base = String(testInfo.project.use.baseURL);
+  await page.goto(base);
+  await page.getByRole('button', { name: 'Hard', exact: true }).click();
+  const picker = page.getByRole('combobox', { name: 'Opponent model' });
+  await picker.selectOption('ppo');
+  await expect(picker).toHaveValue('ppo');
+  await expect(page.getByRole('link', { name: /benchmark rankings/ })).toContainText('Rank 3 of 13');
+  await expectNoDocumentOverflow(page);
+  await page.getByRole('button', { name: 'Start Hard match' }).click();
+  await reachHumanPhase(page, 'bidding');
+  await expect(page.locator('.bid-panel button')).toHaveCount(8);
+  await page.getByRole('button', { name: 'Bid 2', exact: true }).click();
+  await driveUntilPhase(page, 'round-result');
+  await page.reload();
+  await page.getByRole('button', { name: 'Continue Game' }).click();
+  await page.getByRole('button', { name: 'Score Sheet' }).click();
+  await expect(page.getByText('Hard · Purely Self Trained · PPO')).toBeVisible();
+  await expect(page.getByRole('dialog').getByRole('table')).toBeVisible();
+});
+
 test('selects a Hard model, resumes a seven-card deal and reveals bids together', async ({page},testInfo) => {
   await openFresh(page,SEED_PATH);
   await page.getByRole('radio', { name: '1 → 15' }).check();

@@ -49,6 +49,11 @@ export const catalog: Record<Model, { name: string; description: string }> = {
     description:
       'Uses exact odds in short endings and compares every legal play across sampled deals.',
   },
+  ppo: {
+    name: 'Purely Self Trained · PPO',
+    description:
+      'Learned trump choices, secret bids and card play by playing full matches against itself.',
+  },
   math: {
     name: 'Purely Mathematical',
     description:
@@ -57,7 +62,6 @@ export const catalog: Record<Model, { name: string; description: string }> = {
 };
 
 export const planned = [
-  'Purely Self Trained · PPO',
   'Purely Self Trained · Deep Q-Network',
   'Hybrid Mathematical/Self-Trained',
 ];
