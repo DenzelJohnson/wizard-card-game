@@ -99,12 +99,12 @@ function deckStream(seed) {
   };
 }
 
-export function block([seed, names, order], budgets) {
+export function block([seed, names, order, decisionSeed = seed], budgets) {
   const scores = [];
   for (let rot = 0; rot < 4; rot++) {
     const seats = order.slice(rot).concat(order.slice(0, rot));
     const history = [];
-    const stream = mix(seed ^ Math.imul(rot + 1, 0x9e3779b1));
+    const stream = mix(decisionSeed ^ Math.imul(rot + 1, 0x9e3779b1));
     const game = match(
       deckStream(seed),
       (v) => {

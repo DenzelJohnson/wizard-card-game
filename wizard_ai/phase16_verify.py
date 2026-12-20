@@ -70,7 +70,9 @@ def replay(tasks):
             for name in ("policy.mjs", "gauntletPolicy.mjs")
         ]
         random_source = DecisionSeed()
-        for seed, names, order in tasks:
+        for seed, names, order, *extra in tasks:
+            # New schedules have completely separate randomness for decisions.
+            decision_seed = extra[0] if extra else seed
             dealer, decks = deal(seed)
             policies = []
             for model in names:
@@ -80,7 +82,7 @@ def replay(tasks):
             for rot in range(4):
                 seats = order[rot:] + order[:rot]
                 sim = Simulation(first_dealer=dealer, decks=decks)
-                stream = mix(seed ^ ((rot + 1) * 0x9E3779B1))
+                stream = mix(decision_seed ^ ((rot + 1) * 0x9E3779B1))
                 while sim.observations:
                     actions = {}
                     for view in sim.observations:

@@ -70,6 +70,7 @@ class Engine:
                 }:
                     view["results"] = [{"bids": h.bids, "won": h.tricks_won} for h in v.history]
                 elif model in {
+                    "cell-4",
                     "cell-3",
                     "cell-2",
                     "darwin-2",

@@ -45,7 +45,13 @@ function bytes(version: Version) {
 function engine(version: Version): Simulator {
   const existing = simulators.get(version);
   if (existing) return existing;
-  const code = new WebAssembly.Module(bytes(version));
+  const sim = loadSimulator(bytes(version));
+  simulators.set(version, sim);
+  return sim;
+}
+
+export function loadSimulator(binary: Uint8Array<ArrayBuffer>) {
+  const code = new WebAssembly.Module(binary);
   const wasm = new WebAssembly.Instance(code, { env: { tanh: Math.tanh, exp: Math.exp } })
     .exports as unknown as Exports;
   const packed = new Float32Array(wasm.memory.buffer, wasm.weights(), 3 * 2112);
@@ -59,17 +65,22 @@ function engine(version: Version): Simulator {
     frame: new Int32Array(wasm.memory.buffer, wasm.frame(), 1024),
     choose: wasm.choose,
   };
-  simulators.set(version, sim);
   return sim;
 }
 
-export function ascent(view: View, seed: number, samples = 64, version: Version = 2) {
+export function ascent(
+  view: View,
+  seed: number,
+  samples = 64,
+  version: Version = 2,
+  simulator?: Simulator,
+) {
   const moves = choices(view);
   if (moves.length === 1) return moves[0];
   if (view.phase === 'trump' && (version === 2 || view.hand.length === 1)) return greedy(ppo, view);
   const play = view.phase === 'play';
   if (!play && view.hand.length === 1) return Number(exactOne(view) > 3 / 7);
-  const { frame, choose, estimate } = engine(version);
+  const { frame, choose, estimate } = simulator ?? engine(version);
   const round = view.round ?? 1,
     prior = (view.results ?? []).slice(0, round - 1);
   if (
