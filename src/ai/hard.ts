@@ -19,7 +19,7 @@ export function chooseHardAction(state: GameState, random?: Random) {
   return { action, rng: state.rng };
 }
 
-export const HINT_MODEL = 'league-hybrid-dqn';
+export const HINT_MODEL = 'cell-1';
 
 export function canShowHint(state: GameState) {
   return (

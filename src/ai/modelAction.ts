@@ -29,7 +29,7 @@ export function privateView(state: GameState, model = activeModel(state)): View 
     state.phase === 'choose-trump' ? 'trump' : state.phase === 'bidding' ? 'bid' : 'play';
   return {
     phase,
-    ...(model === 'opponent-adaptive' || model === 'move-selector' || model === 'darwin-2' || model === 'amazo-2'
+    ...(model === 'cell-1' || model === 'opponent-adaptive' || model === 'move-selector' || model === 'darwin-2' || model === 'amazo-2'
       ? {
           results: state.roundScores.map(({ players, completedTricks, trump }) => ({
             ...(model === 'amazo-2' && completedTricks

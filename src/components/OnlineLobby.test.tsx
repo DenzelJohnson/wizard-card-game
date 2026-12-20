@@ -33,10 +33,11 @@ describe('OnlineLobby', () => {
     expect(screen.getByRole('group', { name: 'Player 2 · You' })).toBeVisible();
     change('Player 1 difficulty', 'hard');
     const picker = screen.getByLabelText('Player 1 opponent model') as HTMLSelectElement;
+    expect(picker.value).toBe('cell-1');
     expect(Array.from(picker.options, (option) => option.value)).toEqual(hardModels);
     expect(Array.from(picker.options, (option) => option.text.split('🔥').length - 1))
-      .toEqual([5, 4, 4, 3, 3, 3, 2, 2, 1]);
-    change('Player 1 opponent model', hardModels[3]);
+      .toEqual([5, 5, 4, 4, 3, 3, 3, 2, 2, 1]);
+    change('Player 1 opponent model', 'council-t');
     fireEvent.click(screen.getByText('Model details'));
     expect(screen.getByText(/Against other AIs/)).toBeVisible();
     change('Player 4 difficulty', 'medium');
@@ -45,7 +46,7 @@ describe('OnlineLobby', () => {
 
     expect(onCreate).toHaveBeenCalledWith({
       displayName: 'Denzel',
-      computers: { human: hardModels[3], mira: 'stat-64' },
+      computers: { human: 'council-t', mira: 'stat-64' },
     });
   });
 

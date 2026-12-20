@@ -176,7 +176,7 @@ test('navigates the two play modes and configures independent seats', async ({ p
   await page.getByLabel('Player 1 type').selectOption('computer');
   await page.getByLabel('Player 1 difficulty').selectOption('hard');
   await page.getByLabel('Player 3 difficulty').selectOption('medium');
-  await expect(page.getByLabel('Player 1 opponent model').locator('option')).toHaveCount(9);
+  await expect(page.getByLabel('Player 1 opponent model').locator('option')).toHaveCount(10);
   await expect(page.getByLabel('Player 3 opponent model').locator('option')).toHaveCount(8);
   await expectNoDocumentOverflow(page);
   const menu = page.getByRole('button', { name: 'Menu' });
@@ -238,7 +238,7 @@ test('defaults to seven and saves the Easy and Medium setting separately from th
 });
 
 for (const [mode, models] of [
-  ['Hard', ['darwin-2', 'amazo-2', 'ensemble']],
+  ['Hard', ['cell-1', 'amazo-2', 'ensemble']],
   ['Medium', ['advanced', 'classic-medium', 'stat-64']],
 ] as const) {
   test(`keeps individual ${mode} opponents through a reload and restart`, async ({ page }, testInfo) => {
@@ -314,8 +314,8 @@ test('Hard help highlights trump, bid and a legal card without making a move', a
   await page.getByRole('button', { name: 'Hard', exact: true }).click();
   await page.getByRole('combobox', { name: 'Opponent model' }).selectOption(leaders[0].name);
   await page.getByRole('button', { name: 'Start Hard match' }).click();
-  const help = page.getByRole('button', { name: 'Show hint from League Hybrid Mathematical/DQN' });
-  await expect(help).toHaveAttribute('title', 'Get a hint from League Hybrid Mathematical/DQN');
+  const help = page.getByRole('button', { name: 'Show hint from Meruem' });
+  await expect(help).toHaveAttribute('title', 'Get a hint from Meruem');
   for (const [phase, area] of [
     ['choose-trump', '.trump-panel'],
     ['bidding', '.bid-panel'],
@@ -336,7 +336,7 @@ test('Hard help highlights trump, bid and a legal card without making a move', a
     await expect(marked).toBeEnabled();
     await expect(gameState(page)).toHaveAttribute('data-phase', phase);
     await expect(page.locator('.move-hint')).toHaveText(
-      phase === 'choose-trump' ? 'Choose Spades' : /^(Bid|Play) /,
+      phase === 'choose-trump' ? 'Choose Hearts' : /^(Bid|Play) /,
     );
     await expectNoDocumentOverflow(page);
     await screenshot(page, `hint-${phase}-${testInfo.project.name}.png`);
@@ -356,12 +356,12 @@ test('selects a Hard model, resumes a seven-card deal and reveals bids together'
   await page.getByRole('button',{name:'Hard',exact:true}).click();
   const picker=page.getByRole('combobox',{name:'Opponent model'});
   await expect(picker).toHaveValue(leaders[0].name);
-  await expect(picker.locator('option')).toHaveCount(9);
-  await expect(picker.locator('option').first()).toHaveText(leaders[0].label + ' 🔥🔥🔥🔥🔥');
+  await expect(picker.locator('option')).toHaveCount(10);
+  await expect(picker.locator('option').first()).toHaveText('Meruem 🔥🔥🔥🔥🔥');
   await picker.selectOption(leaders[1].name);
   await expectNoDocumentOverflow(page);
   await screenshot(page, 'hard-model-'+testInfo.project.name+'.png');
-  await picker.selectOption(leaders[8].name);
+  await picker.selectOption(leaders[9].name);
   await page.getByRole('button',{name:'Start Hard match'}).click();
   await reachHumanPhase(page,'bidding');
   await expect(page.locator('.human-hand [data-card-id]')).toHaveCount(7);
@@ -373,7 +373,7 @@ test('selects a Hard model, resumes a seven-card deal and reveals bids together'
   await reachHumanPhase(page,'playing');
   await expect(page.locator('.opponent-seats .seat-table-stats small').filter({hasText:'Bid'})).toHaveCount(3);
   await page.getByRole('button',{name:'Score Sheet'}).click();
-  await expect(page.getByText('Hard · ' + leaders[8].label)).toBeVisible();
+  await expect(page.getByText('Hard · ' + leaders[9].label)).toBeVisible();
 });
 
 

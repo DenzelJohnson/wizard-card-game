@@ -2,7 +2,8 @@ import { expect, it } from 'vitest';
 import { assertEssentialGameState } from '../game/invariants';
 import { createMatch, legalActions, reduceGame } from '../game/state';
 import { loadGame, saveGame } from '../storage/save';
-import { decide, models } from './engine';
+import { cell } from '../../research/cell';
+import { models } from './engine';
 import { SUITS } from '../game/types';
 import { rng } from './engine/rules';
 import { chooseHardAction, hardHint, privateView } from './hard';
@@ -53,6 +54,7 @@ it('gives Amazo completed public plays while keeping the next round’s bids sec
     })),
   });
   expect(privateView(state, 'move-selector').results?.[0]).not.toHaveProperty('plays');
+  expect(privateView(state, 'cell-1').results).toEqual(privateView(state, 'move-selector').results);
   expect(privateView(state, 'darwin-2').results).toEqual(privateView(state, 'move-selector').results);
 });
 
@@ -96,7 +98,7 @@ it('rejects an unknown model ID in a save', () => {
   expect(loadGame(localStorage).ok).toBe(false);
 });
 
-it('advises the human through all three phases using only the League Hybrid DQN private view', () => {
+it('advises the human through all three phases using only Meruem’s private view', () => {
   let state = createMatch(56, 'hard', 'random');
   const stages = new Set<string>();
   while (state.phase !== 'round-result') {
@@ -118,9 +120,9 @@ it('advises the human through all three phases using only the League Hybrid DQN 
       };
       expect(hardHint(masked)).toEqual(hint);
       // Check the exact model choice independently of the UI and selected opponent.
-      const view = privateView(state);
+      const view = privateView(state, 'cell-1');
       const seed = 0x48e135a9 + 16 * state.round + state.completedTricks.length;
-      const expected = decide('league-hybrid-dqn', view, rng(seed));
+      const expected = cell(view, Math.floor(rng(seed)() * 2 ** 32));
       if (hint?.type === 'CHOOSE_TRUMP') expect(hint.suit).toBe(SUITS[expected]);
       if (hint?.type === 'PLACE_BID') expect(hint.bid).toBe(expected);
       if (hint?.type === 'PLAY_CARD') {

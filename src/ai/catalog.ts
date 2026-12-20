@@ -30,6 +30,12 @@ interface ModelProfile {
 
 // In dropdown order. Keep the display ratings independent of historical benchmarks.
 const hardProfiles = {
+  'cell-1': {
+    name: 'Meruem',
+    flames: 5,
+    strength: 'Adapting to unfamiliar opponents',
+    description: 'Starts each match fresh. Uses revealed bids and played cards to simulate possible deals and choose the move most likely to win the match.',
+  },
   'darwin-2': {
     name: 'Darwin II',
     flames: 5,

@@ -12,7 +12,7 @@
 | Mathematical/PPO and Mathematical/DQN | Complete | [12,800 benchmark games and 5,600 direct games](reports/hybrids.md) |
 | League training | Complete | [16,384 training matches and 24,000 verified evaluation games](reports/league.md) |
 | League hybrids | Complete | [16,000 benchmark games and 7,200 direct games](reports/league-hybrids.md) |
-| Solo Hard hints | Complete | [League Hybrid Mathematical/DQN suggestions](src/ai/hard.ts) for trump, bids and plays |
+| Solo Hard hints | Complete | [Meruem suggestions](src/ai/hard.ts) for trump, bids and plays |
 | 4.0 · Elite League | Complete | [1,680 verified games among the eight leaders](reports/elite-season.json) and [paired evaluation protocol](reports/elite-protocol.md) |
 | 4.1 · Match-win hybrids | Complete | [Frozen search controls and retraining](training/MATCH-WIN.md) |
 | 4.2 · Hidden cards | Complete | [Seat and stock predictions on held-out players](reports/belief.md) |
@@ -48,7 +48,7 @@ We have not evaluated against human opponents yet.
 [Model](research/cell.ts) · [Training](training/CELL.md) ·
 [Score archive](reports/cell-1-scores.zip)
 
-The first candidate, **Cell** (`cell-1`), qualified in both competitions in
+The first candidate, **Meruem** (`cell-1`), qualified in both competitions in
 [one run](https://github.com/DenzelJohnson/wizard-card-game/actions/runs/50643659705).
 Development stopped at that candidate. Each match starts with all opponents
 unknown. Cell uses general predictions learned from PPO self-play, then updates
@@ -64,7 +64,7 @@ Each half also exceeded both targets. The qualification test used all eleven
 scripted styles and all 56 triples from the Phase 16 Champions field. Tied
 winners split first-place credit. The Python simulator reproduced all 160
 sampled games. These are simulated results against the specified pools.
-Cell is available through the research policy adapter.
+Meruem is the default Hard opponent and provides solo Hard hints. The research policy keeps its original ID, `cell-1`.
 
 ## Phase 17 · Kakashi and Kakashi II
 
