@@ -57,3 +57,20 @@ for k in {0..19}; do
 done
 python3.12 -m wizard_ai.cell_report 2 --pack runs/reproduce-2 --replay
 ```
+
+### Independent checks
+
+Run `sh research/ascent/probe.sh` with uv available to compare the
+accelerated simulator with the TypeScript rules and original PPO logits
+over 50 games. The test checks every legal action list, leader, led suit,
+winning card, trick count and void mask. It allows 0.001 absolute error
+in the logits because the simulator uses 32-bit arithmetic.
+`node --experimental-strip-types research/ascent/check.mjs` checks that
+hidden metadata, unrevealed bids and other games cannot change a decision.
+
+[Trial records](../reports/ascent-runs.json) pin the frozen commits, GitHub
+runs and hashes. The [result tests](../tests/test_ascent.py) independently
+recount tie shares from every archived score, check field balance and deal
+separation, and compare the archived independent replays against the
+predetermined sample. Pass `--replay` to the report command to regenerate
+the sample with Python instead of relying on archived replays.

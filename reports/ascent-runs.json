@@ -1,0 +1,14 @@
+[
+  {
+    "candidate": 2,
+    "qualified": false,
+    "run": "https://github.com/DenzelJohnson/wizard-card-game/actions/runs/50647093321",
+    "frozen_commit": "775efe1cd197e237c5b78637895800ef94ea9564",
+    "archive_sha256": "bf356556730048d1ad362d36ecbcf1a54dfe420d04af80957c3cf57839ae3a9c",
+    "replayed_games": 160,
+    "sha256": {
+      "research/ascent/engine.wasm": "638b154022be4b4103d93228d8f76f8cbc2547a06e7f2ef45cc7de9635a9e877",
+      "research/weights/ascent.json": "01cf79fd661743653167ecb95e56afd5659c751af4e6b29e511d04fd48546104"
+    }
+  }
+]
