@@ -1,6 +1,6 @@
 # Training the PPO player
 
-[Results](../reports/phase-3.md) · [Browser actor](../src/ai/engine/ppo.ts) · [Simulator checks](../tests/test_selfplay.py)
+[PPO results](../reports/phase-3.md) · [DQN training](DQN.md) · [Browser actor](../src/ai/engine/ppo.ts) · [Simulator checks](../tests/test_selfplay.py)
 
 The browser and evaluation suite use the released JSON weights directly. Only
 training needs PyTorch and NumPy. The commands below run from the repository root
@@ -61,9 +61,9 @@ advantages within phase and uses three epochs of clipped PPO with minibatches of
 The optimizer is Adam with learning rate decaying from 0.004 to 0.0006. The entropy
 coefficient decays from 0.018 to 0.003. Gradients are clipped to norm 0.5.
 
-## Reproduce the two published tournaments
+## Evaluate PPO in the tournaments
 
-These commands evaluate the actor checked into the repository. To benchmark a new
+These commands evaluate the actor checked into the repository. The current panel includes DQN. The default direct tournament preserves the four original PPO lineups. To benchmark a new
 checkpoint, copy its JSON to `src/ai/engine/ppo-actor.json` in a separate checkout
 and run the same commands there. Validation uses seeds 710000–710039.
 

@@ -1,11 +1,14 @@
 """Check the batched training worker against the independent reference simulator."""
 
 import json
+import struct
 import subprocess
 import unittest
 from pathlib import Path
+from random import Random
 
 from wizard_ai import Simulation
+from wizard_ai.phase25 import Engine
 from wizard_ai.rules import Suit
 from wizard_ai.simulator import Phase
 
@@ -41,9 +44,63 @@ class RolloutTests(unittest.TestCase):
             self.assertEqual(trace["points"], [list(hand.points) for hand in sim.result.hands])
         self.assertEqual(phases, {"trump", "bid", "play"})
 
+    def test_dqn_worker_follows_same_seat_for_three_choices_and_closes_each_hand(self):
+        root = Path(__file__).resolve().parents[1]
+        worker = ["node", "--experimental-strip-types", str(root / "training/rollout.mjs")]
+        # The audit worker deals seed 1 first, including two dealer trump decisions.
+        trace = json.loads(subprocess.check_output([*worker, "--audit"]).splitlines()[0])
+        actor = json.loads((root / "src/ai/engine/dqn-network.json").read_text())
+        request = {"games": 1, "seed": 1, "epsilon": 0, "actor": actor}
+        wire = subprocess.check_output(
+            [*worker, "--dqn"], input=(json.dumps(request) + "\n").encode()
+        )
+        spec, stats, data = wire.split(b"\n", 2)
+        spec = json.loads(spec)
+        rows = list(struct.iter_unpack(f"<{spec['stride']}f", data))
+        self.assertEqual(json.loads(stats)["rows"], len(rows))
+
+        sim = Simulation(first_dealer=trace["dealer"], decks=trace["decks"])
+        chains = {}
+        index = 0
+        with Engine() as engine:
+            policy = engine.factory("dqn", 0)(Random(17))
+            while sim.observations:
+                decisions = {}
+                for view in sim.observations:
+                    actions = view.legal_actions
+                    decisions[view.seat] = policy(view)
+                    if len(actions) == 1:
+                        continue
+                    phase, count, choice = rows[index][:3]
+                    self.assertEqual(spec["phases"][int(phase)], view.phase.value)
+                    self.assertEqual(len(actions), count)
+                    self.assertEqual(actions[int(choice)], decisions[view.seat])
+                    chains.setdefault((view.hand_number, view.seat), []).append(index)
+                    index += 1
+                sim.step(decisions)
+        self.assertEqual(index, len(rows))
+        winners = sim.result.winners
+        for (hand, seat), indices in chains.items():
+            for i, index in enumerate(indices):
+                points, credit, link = rows[index][4:7]
+                self.assertEqual(points, sim.result.hands[hand - 1].points[seat])
+                self.assertAlmostEqual(credit, int(seat in winners) / len(winners))
+                self.assertEqual(link, indices[i + 3] - index if i + 3 < len(indices) else 0)
+
     def test_all_previous_models_face_ppo_directly(self):
         from wizard_ai.panel import CANDIDATES
         from wizard_ai.phase3 import TABLES
 
         self.assertTrue(all(len(group) == 3 for group in TABLES))
-        self.assertCountEqual([p for group in TABLES for p in group], set(CANDIDATES) - {"ppo"})
+        self.assertCountEqual(
+            [p for group in TABLES for p in group], set(CANDIDATES) - {"ppo", "dqn"}
+        )
+
+    def test_dqn_faces_ppo_alongside_every_other_model(self):
+        from wizard_ai.panel import CANDIDATES
+        from wizard_ai.phase3 import DQN_TABLES
+
+        self.assertTrue(all(len(group) == 3 and group[0] == "dqn" for group in DQN_TABLES))
+        self.assertCountEqual(
+            [p for group in DQN_TABLES for p in group[1:]], set(CANDIDATES) - {"ppo", "dqn"}
+        )

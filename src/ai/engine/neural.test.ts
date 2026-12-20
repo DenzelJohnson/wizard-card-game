@@ -1,7 +1,10 @@
 import { expect, it } from 'vitest';
+import { qValues } from './dqn';
+import network from './dqn-network.json' with { type: 'json' };
 import { decide } from './index';
 import actor from './ppo-actor.json' with { type: 'json' };
-import { ACTION, CONTEXT, HIDDEN, INPUT, choices, encode, logits } from './ppo';
+import { ACTION, CONTEXT, INPUT, choices, encode } from './features';
+import { HIDDEN, logits } from './ppo';
 import { J, W, type View } from './rules';
 
 const view: View = {
@@ -27,12 +30,14 @@ it('masks illegal plays, collapses duplicates and supports all bids and trump ch
   ).toEqual([13, 25, J, W]);
 });
 
-it('uses finite trained weights and the highest legal logit for each decision', () => {
-  for (const v of [
-    view,
-    { ...view, phase: 'trump' as const, up: W, trump: -1 },
-    { ...view, phase: 'play' as const, table: [J, 18, 17], bids: [1, 1, 1, 1] },
-  ]) {
+const phases: View[] = [
+  view,
+  { ...view, phase: 'trump', up: W, trump: -1 },
+  { ...view, phase: 'play', table: [J, 18, 17], bids: [1, 1, 1, 1] },
+];
+
+it('uses finite trained PPO weights and the highest legal logit for each decision', () => {
+  for (const v of phases) {
     const weights = actor[v.phase];
     expect(weights.length).toBe((CONTEXT + ACTION + 2) * HIDDEN);
     expect(weights.every(Number.isFinite)).toBe(true);
@@ -46,5 +51,26 @@ it('uses finite trained weights and the highest legal logit for each decision', 
       throw new Error('PPO should not sample deals');
     });
     expect(choice).toBe(moves[y.indexOf(Math.max(...y))]);
+  }
+});
+
+it('matches the released PyTorch Q-values and takes the highest legal value', () => {
+  const reference = {
+    bid: [0.194954, 0.683841, 0.606108, 0.10944, -0.393717, -0.766903, -1.073379, -1.383657],
+    trump: [0.686872, 0.593923, 0.642827, 0.596025],
+    play: [0.462232, 0.479712, 0.41542, 0.076708],
+  };
+  for (const v of phases) {
+    const moves = choices(v);
+    const x = new Float32Array(INPUT);
+    encode(v, moves, x);
+    const values = qValues(network[v.phase], x, moves.length);
+    const expected = reference[v.phase];
+    expect(values.length).toBe(expected.length);
+    expected.forEach((q, i) => expect(values[i]).toBeCloseTo(q, 5));
+    const choice = decide('dqn', v, () => {
+      throw new Error('Evaluation cannot explore');
+    });
+    expect(choice).toBe(moves[expected.indexOf(Math.max(...expected))]);
   }
 });

@@ -81,11 +81,11 @@ describe('HomeScreen', () => {
     const select = screen.getByRole('combobox', { name: 'Opponent model' });
     expect(select).toHaveValue('math');
     expect(screen.getByRole('link', { name: /benchmark rankings/ })).toHaveTextContent(
-      'Rank 1 of 13',
+      'Rank 1 of 14',
     );
     expect(screen.getByText(/55.52% win share/)).toBeInTheDocument();
     expect(screen.getByRole('option', { name: /Purely Self Trained · PPO/ })).toBeEnabled();
-    expect(screen.getByRole('option', { name: /Deep Q-Network/ })).toBeDisabled();
+    expect(screen.getByRole('option', { name: /Purely Self Trained · DQN/ })).toBeEnabled();
     expect(screen.getByRole('option', { name: /Hybrid Mathematical/ })).toBeDisabled();
     fireEvent.change(select, { target: { value: 'statistical' } });
     expect(screen.getByText(/33.04% win share/)).toBeInTheDocument();
@@ -93,17 +93,20 @@ describe('HomeScreen', () => {
     expect(props.onStart).toHaveBeenCalledWith('hard', 'statistical');
   });
 
-  it('shows the trained PPO result and starts the selected policy', () => {
+  it.each([
+    ['ppo', '48.56%', 'Rank 3 of 14'],
+    ['dqn', '47.15%', 'Rank 4 of 14'],
+  ])('shows the trained %s result and starts the selected policy', (model, share, rank) => {
     const props = renderHome();
     fireEvent.click(screen.getByRole('button', { name: 'Hard' }));
-    fireEvent.change(screen.getByRole('combobox'), { target: { value: 'ppo' } });
+    fireEvent.change(screen.getByRole('combobox'), { target: { value: model } });
     expect(screen.getByRole('link', { name: /benchmark rankings/ })).toHaveTextContent(
-      'Rank 3 of 13',
+      rank,
     );
-    expect(screen.getByText(/48.56% win share/)).toBeVisible();
+    expect(screen.getByText(/win share/)).toHaveTextContent(share);
     expect(screen.getByText(/800 games/)).toBeVisible();
     fireEvent.click(screen.getByRole('button', { name: 'Start Hard match' }));
-    expect(props.onStart).toHaveBeenCalledWith('hard', 'ppo');
+    expect(props.onStart).toHaveBeenCalledWith('hard', model);
   });
 
   it('keeps the model selection when confirming a replacement', () => {

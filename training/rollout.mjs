@@ -3,21 +3,17 @@
 import { createInterface } from 'node:readline';
 import { SEVEN_HANDS } from '../src/game/format.ts';
 import { deck, W, J, rng, suit, score, winner } from '../src/ai/engine/rules.ts';
-import {
-  choices,
-  encode,
-  logits,
-  INPUT,
-  HIDDEN,
-  ACTION,
-  MAX_OPTIONS,
-  CONTEXT,
-} from '../src/ai/engine/ppo.ts';
+import { choices, encode, INPUT, ACTION, MAX_OPTIONS, CONTEXT } from '../src/ai/engine/features.ts';
+import { logits, HIDDEN } from '../src/ai/engine/ppo.ts';
+import { qValues, WIDTH, SECOND } from '../src/ai/engine/dqn.ts';
 
 const phases = ['trump', 'bid', 'play'];
-// Per row: phase, legal count, sampled index, old log probability, hand
-// points, and final win credit, followed by padded observation features.
-const stride = INPUT + 6;
+const dqn = process.argv.includes('--dqn');
+// All rows start with phase, legal count, chosen index, old log-probability
+// (PPO) or predicted Q (DQN), hand points and first-place credit. DQN also
+// stores a relative link to the same seat's third subsequent choice, or 0.
+const metadata = dqn ? 7 : 6;
+const stride = INPUT + metadata;
 const maxActions = SEVEN_HANDS.reduce((total, size) => total + 1 + 4 + 4 * size, 0);
 
 function match(deal, decide, audit) {
@@ -78,7 +74,7 @@ function match(deal, decide, audit) {
   return { dealer, decks, points, scores, hits };
 }
 
-function rollout({ games, seed, actor }) {
+function rollout({ games, seed, actor, epsilon }) {
   const data = new Float32Array(games * maxActions * stride);
   let total = 0,
     hits = 0,
@@ -87,14 +83,42 @@ function rollout({ games, seed, actor }) {
     sample = rng(seed ^ 0x92e49125);
   for (let g = 0; g < games; g++) {
     const begin = rows;
+    const chains = dqn ? Array.from({ length: 4 * SEVEN_HANDS.length }, () => []) : null;
     const result = match(
       deal,
       (view) => {
         const actions = choices(view);
         if (actions.length === 1) return actions[0];
         const base = stride * rows++;
-        const x = data.subarray(base + 6, base + stride);
+        const x = data.subarray(base + metadata, base + stride);
         encode(view, actions, x);
+        if (dqn) {
+          const values = qValues(actor[view.phase], x, actions.length);
+          const index =
+            sample() < epsilon
+              ? Math.floor(sample() * actions.length)
+              : values.indexOf(Math.max(...values));
+          data.set(
+            [
+              phases.indexOf(view.phase),
+              actions.length,
+              index,
+              values[index],
+              view.round - 1,
+              view.seat,
+            ],
+            base,
+          );
+          // A player may have forced moves or sit out the trump choice.
+          // Keep the future observation private to this seat and this hand.
+          const chain = chains[(view.round - 1) * 4 + view.seat];
+          if (chain.length >= 3) {
+            const previous = chain[chain.length - 3];
+            data[previous * stride + 6] = rows - 1 - previous;
+          }
+          chain.push(rows - 1);
+          return actions[index];
+        }
         const y = logits(actor[view.phase], x, actions.length);
         const peak = Math.max(...y);
         let sum = 0;
@@ -154,7 +178,8 @@ if (process.argv.includes('--audit')) {
     JSON.stringify({
       phases,
       stride,
-      hidden: HIDDEN,
+      hidden: dqn ? WIDTH : HIDDEN,
+      ...(dqn ? { second: SECOND, steps: 3 } : {}),
       context: CONTEXT,
       action: ACTION,
       options: MAX_OPTIONS,

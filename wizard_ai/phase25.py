@@ -19,11 +19,13 @@ class Engine:
     def __enter__(self) -> Engine:  # noqa: PYI034 - supports Python 3.8 without typing_extensions
         return self
 
-    def __init__(self, *, ppo_checkpoint: Path | None = None) -> None:
+    def __init__(self, *, checkpoint: Path | None = None, model: str = "ppo") -> None:
         tool = Path(__file__).resolve().parents[1] / "tools" / "policy.mjs"
         command = ["node", "--experimental-strip-types", str(tool)]
-        if ppo_checkpoint is not None:
-            command.extend(["--ppo-checkpoint", str(ppo_checkpoint)])
+        if checkpoint is not None:
+            if model not in ("ppo", "dqn"):
+                raise ValueError("unknown checkpoint model")
+            command.extend([f"--{model}-checkpoint", str(checkpoint)])
         self.proc = subprocess.Popen(
             command,
             stdin=subprocess.PIPE,

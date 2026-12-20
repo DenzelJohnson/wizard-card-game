@@ -1,6 +1,6 @@
 # Wizard AI · Progress and evaluation
 
-[Play Hard mode](https://denzeljohnson.github.io/wizard-card-game/) · [Current rankings](reports/phase-3.md)
+[Play Hard mode](https://denzeljohnson.github.io/wizard-card-game/) · [Current rankings](reports/dqn.md)
 
 | Stage | Status | Evidence |
 | --- | --- | --- |
@@ -8,7 +8,7 @@
 | 2 · Benchmarks | Complete | Five opponents in a [20,000-game tournament](reports/phase-2.md) |
 | 2.5 · Mathematical engine | Complete | [24,400 verified games](reports/phase-25.md), 12 playable Hard choices and [browser tests](e2e/wizard.spec.ts) |
 | 3 · Self-play PPO | Complete | [89,600 training matches and 12,000 tournament games](reports/phase-3.md) |
-| Self-play DQN | Planned | Train a deep Q-network independently and compare on the same deals |
+| Self-play DQN | Complete | [89,600 training matches, 11,200 benchmark games and 4,800 direct games](reports/dqn.md) |
 | Hybrid | Planned | Test learned estimates alongside mathematical search |
 | Human evaluation and analysis | Planned | Measure performance against expert players and add decision analysis |
 
@@ -17,15 +17,19 @@ each comparison in this repository. Evaluate future contenders on fresh deals as
 as the fixed reference schedule. Keep training data separate from evaluation deals.
 We have not evaluated against human opponents yet.
 
-## Phase 3 and the learned player
+## Learned players in Hard mode
 
-The [PPO trainer](training/train.py) runs all four seats with one shared policy.
-[Training and reproduction instructions](training/README.md) cover the optional Python
-dependencies, checkpoints, private observations and reward. The browser and tournament
-run the same [actor](src/ai/engine/ppo.ts) and [weights](src/ai/engine/ppo-actor.json).
-The [current panel](reports/phase-3-panel.json) drives the Hard picker. The
-[direct tables](reports/phase-3-direct.json) measure PPO against all previous models.
-The historical Phase 2.5 report and data remain available separately.
+The [DQN trainer](training/dqn.py) and [PPO trainer](training/train.py) start from
+independent weights. Each learns by playing all four seats. They share a
+[private observation encoder](src/ai/engine/features.ts) and a reward schedule.
+The browser and the tournament use the same [DQN network](src/ai/engine/dqn-network.json)
+and [PPO actor](src/ai/engine/ppo-actor.json). Training dependencies are optional.
+See the [DQN instructions](training/DQN.md) and [PPO instructions](training/README.md).
+
+The [current panel](reports/dqn-panel.json) drives the Hard picker. In the
+[direct games](reports/dqn-direct.json), DQN and PPO compete together against
+each of the 12 earlier models. The [original PPO report](reports/phase-3.md)
+and [mathematical report](reports/phase-25.md) preserve the earlier results.
 
 ## Phase 2.5 and Hard mode
 

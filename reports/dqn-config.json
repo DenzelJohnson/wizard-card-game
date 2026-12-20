@@ -1,0 +1,47 @@
+{
+  "out": "runs/dqn1",
+  "seed": 830001,
+  "workers": 2,
+  "threads": 2,
+  "updates": 1400,
+  "games": 64,
+  "sync": 10,
+  "lr": 0.003,
+  "win_weight": 0.35,
+  "save_every": 100,
+  "torch": "2.16.0",
+  "numpy": "2.5.5",
+  "network": {
+    "phases": [
+      "trump",
+      "bid",
+      "play"
+    ],
+    "stride": 183,
+    "hidden": 48,
+    "second": 24,
+    "steps": 3,
+    "context": 48,
+    "action": 16,
+    "options": 8
+  },
+  "capacity": {
+    "trump": 8192,
+    "bid": 65536,
+    "play": 196608
+  },
+  "batches": {
+    "trump": [
+      1,
+      256
+    ],
+    "bid": [
+      5,
+      1024
+    ],
+    "play": [
+      12,
+      1024
+    ]
+  }
+}

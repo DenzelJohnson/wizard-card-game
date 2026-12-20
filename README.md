@@ -16,13 +16,14 @@ Choose **Hard**, select an **Opponent model**, then press **Start Hard match**. 
 opponents use the same strategy with separate hands and independent decisions. The score
 sheet shows your selection. Continuing or restarting keeps it.
 
-Choose **Purely Self Trained · PPO** to face the neural player trained in 89,600 self-play
-matches. The weights ship with the game and run in the browser. No training setup or
-account is required. The 13 playable choices include both classic bots, the five original
-benchmarks, three other simulation budgets, two mathematical models and PPO.
-**Purely Mathematical** remains the default.
+Choose **Purely Self Trained · DQN** or **Purely Self Trained · PPO** to play against
+a neural model. Each learned independently from 89,600 self-play matches. Both run
+in the browser without an account or training setup. The 14 options include both
+classic bots, five research benchmarks, three additional simulation budgets, two
+mathematical models and the two learned players. **Purely Mathematical** remains
+the default.
 
-[Model rankings and methods](reports/phase-3.md) · [AI progress and setup](RESEARCH.md) ·
+[Model rankings and direct matchups](reports/dqn.md) · [AI progress and setup](RESEARCH.md) ·
 [Original benchmark results](reports/phase-2.md)
 
 ## Requirements
@@ -200,8 +201,8 @@ mobile screens, and animation is minimized when the operating system requests re
 | Path | Purpose |
 | --- | --- |
 | `src/game/` | Pure deck, rules, scoring, state-machine, and validation logic |
-| `src/ai/` | Hard model catalog, search, trained PPO weights and browser adapter |
-| `training/` | Self-play workers, PPO training and checkpoint evaluation |
+| `src/ai/` | Hard model catalog, search, trained DQN and PPO weights and browser adapter |
+| `training/` | Self-play workers, DQN and PPO training and checkpoint evaluation |
 | `wizard_ai/` | Python simulator, replay checker, benchmarks and tournament runners |
 | `tools/policy.mjs` | Bridge from Python to the same decision code that runs in Hard |
 | `reports/` | Experiment designs, measured rankings and machine-readable results |

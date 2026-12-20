@@ -54,6 +54,11 @@ export const catalog: Record<Model, { name: string; description: string }> = {
     description:
       'Learned trump choices, secret bids and card play by playing full matches against itself.',
   },
+  dqn: {
+    name: 'Purely Self Trained · DQN',
+    description:
+      'A deep Q-network trained through self-play. It estimates the reward of each legal move and picks the highest.',
+  },
   math: {
     name: 'Purely Mathematical',
     description:
@@ -62,6 +67,5 @@ export const catalog: Record<Model, { name: string; description: string }> = {
 };
 
 export const planned = [
-  'Purely Self Trained · Deep Q-Network',
   'Hybrid Mathematical/Self-Trained',
 ];

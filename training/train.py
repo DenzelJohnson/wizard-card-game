@@ -84,10 +84,10 @@ def update(policy, optimizer, data, args, progress):
             optimizer.step()
 
 
-def collect(workers, games, actor, seeds, spec):
+def collect(workers, games, actor, seeds, spec, **options):
     payload = json.dumps(actor, separators=(",", ":")).encode()
     for worker in workers:
-        header = json.dumps({"games": games, "seed": seeds.getrandbits(32)})[:-1].encode()
+        header = json.dumps({"games": games, "seed": seeds.getrandbits(32), **options})[:-1].encode()
         worker.stdin.write(header + b',"actor":' + payload + b"}\n")
         worker.stdin.flush()
     chunks = []

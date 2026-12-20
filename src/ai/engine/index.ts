@@ -1,3 +1,5 @@
+import network from './dqn-network.json' with { type: 'json' };
+import { chooseDqn } from './dqn.ts';
 import actor from './ppo-actor.json' with { type: 'json' };
 import { greedy } from './ppo.ts';
 import { classicMedium } from './classic.ts';
@@ -20,6 +22,7 @@ export const models = [
   'flat',
   'math',
   'ppo',
+  'dqn',
 ] as const;
 export type Model = (typeof models)[number];
 
@@ -29,6 +32,7 @@ export function decide(
   random: Random,
   samples = model === 'statistical' ? 16 : 64,
 ): number {
+  if (model === 'dqn') return chooseDqn(network, v);
   if (model === 'ppo') return greedy(actor, v);
   if (model === 'stat-4' || model === 'stat-64' || model === 'stat-256') {
     return decide('statistical', v, random, Number(model.slice(5)));
