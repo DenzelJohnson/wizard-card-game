@@ -224,6 +224,31 @@ describe('GameTable', () => {
     expect(container.innerHTML).not.toMatch(/secret-/i);
   });
 
+  it.each([
+    { difficulty: 'medium', mediumModel: 'classic-medium',
+      names: ['Classic Medium #1', 'Classic Medium #2', 'Classic Medium #3'] },
+    { difficulty: 'hard', opponentModels: { ember: 'council-t', rowan: 'darwin-2', mira: 'council-t' },
+      names: ['Hiruzen #1', 'Darwin II', 'Hiruzen #2'] },
+  ] as const)('uses the leaderboard names for $difficulty seats and trick cards', ({ names, ...setup }) => {
+    const state = displayState({
+      ...setup,
+      phase: 'playing',
+      currentTrick: [{ playerId: 'ember', card: humanWizard }],
+    });
+    render(<GameTable state={state} legalActions={[]} onAction={vi.fn()} />);
+
+    for (const [i, name] of names.entries()) {
+      const seat = screen.getByRole('region', { name: name + ' seat' });
+      expect(within(seat).getByRole('heading')).toHaveTextContent(name);
+      const slot = screen.getByRole('listitem', {
+        name: name + (i === 0 ? ' played Wizard' : ' has not played'),
+      });
+      expect(slot).toHaveTextContent(name);
+    }
+    expect(screen.getByRole('region', { name: 'You seat' })).toBeVisible();
+    expect(screen.queryByText(/^(Ember|Rowan|Mira)$/)).not.toBeInTheDocument();
+  });
+
   it('shows all seats without a visible opponent card count or hidden faces and IDs', () => {
     const state = displayState();
     const { container } = render(

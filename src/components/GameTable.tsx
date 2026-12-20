@@ -15,6 +15,7 @@ import { GameMenu } from './GameMenu';
 import { MatchResult } from './MatchResult';
 import { PlayerSeat, type SeatPosition } from './PlayerSeat';
 import { PlayingCard, cardName, suitName } from './PlayingCard';
+import { scorePlayers } from './scorePlayers';
 import { RoundSummary } from './RoundSummary';
 import { StorageWarning } from './StorageWarning';
 import { TrickArea } from './TrickArea';
@@ -66,8 +67,9 @@ export function GameTable({
   const browserSounds = useSounds(soundOptions);
   const activeSounds = sounds ?? browserSounds;
   const previousAudioStateRef = useRef(audioSnapshot(state));
-  const localPlayer = state.players.find((player) => player.id === localPlayerId);
-  const opponents = state.players.filter((player) => player.id !== localPlayerId);
+  const players = scorePlayers(state);
+  const localPlayer = players.find((player) => player.id === localPlayerId);
+  const opponents = players.filter((player) => player.id !== localPlayerId);
   const seatPositions = seatPositionsFor(localPlayerId);
   const activeDecisionPlayerId = isDecisionPhase(state.phase) ? state.activePlayerId : null;
   const trickWinnerId = state.phase === 'trick-result' ? state.activePlayerId : null;
@@ -201,7 +203,7 @@ export function GameTable({
 
       <TrickArea
         plays={state.currentTrick}
-        players={state.players}
+        players={players}
         revealedUpCard={state.revealedUpCard}
         trump={state.trump}
         dealerChoosingTrump={state.phase === 'choose-trump' && state.trump === null}
