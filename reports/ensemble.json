@@ -1,0 +1,135 @@
+{
+  "data": {
+    "experts": [
+      "league-dqn",
+      "ppo",
+      "league-ppo",
+      "belief-dqn"
+    ],
+    "panel": [
+      "league-dqn",
+      "ppo",
+      "league-ppo",
+      "dqn",
+      "advanced"
+    ],
+    "firstId": 6500100,
+    "games": 768,
+    "samples": 16,
+    "width": 20,
+    "channels": 7
+  },
+  "decisions": 46955,
+  "dev_games": 128,
+  "dev_decisions": 7785,
+  "dev_scores": {
+    "8": 10.254996434389577,
+    "32": 10.251319920580409,
+    "128": 10.25191027296368,
+    "512": 10.29518427311449,
+    "2048": 10.278582678386334
+  },
+  "penalty": 512,
+  "test": {
+    "data": {
+      "experts": [
+        "league-dqn",
+        "ppo",
+        "league-ppo",
+        "belief-dqn"
+      ],
+      "panel": [
+        "league-dqn",
+        "ppo",
+        "league-ppo",
+        "dqn",
+        "advanced"
+      ],
+      "firstId": 6600000,
+      "games": 256,
+      "samples": 32,
+      "width": 20,
+      "channels": 7
+    },
+    "decisions": 15428,
+    "scores": {
+      "league-dqn": {
+        "hand_points": 16.556261343012704,
+        "scaled_credit_change": -0.6965423910630121,
+        "utility": 9.61203901671482,
+        "adaptive_gap": {
+          "delta": 0.44606688436901193,
+          "low": 0.22439396121593075,
+          "high": 0.667739807522093
+        },
+        "agrees_with_adaptive": 0.5023334197562873
+      },
+      "ppo": {
+        "hand_points": 17.0534093855328,
+        "scaled_credit_change": -0.4704612918280626,
+        "utility": 10.005824038105686,
+        "adaptive_gap": {
+          "delta": 0.05228186297814412,
+          "low": -0.12977209909615417,
+          "high": 0.23433582505244238
+        },
+        "agrees_with_adaptive": 0.6690432978999222
+      },
+      "league-ppo": {
+        "hand_points": 17.007389162561577,
+        "scaled_credit_change": -0.3722276239118048,
+        "utility": 10.015308622272435,
+        "adaptive_gap": {
+          "delta": 0.04279727881139663,
+          "low": -0.15761720114177344,
+          "high": 0.24321175876456672
+        },
+        "agrees_with_adaptive": 0.6134949442571948
+      },
+      "belief-dqn": {
+        "hand_points": 14.942960850401867,
+        "scaled_credit_change": -0.6750868874816713,
+        "utility": 8.968602786158954,
+        "adaptive_gap": {
+          "delta": 1.0895031149248777,
+          "low": 0.8557124498883387,
+          "high": 1.3232937799614168
+        },
+        "agrees_with_adaptive": 0.43874773139745915
+      },
+      "majority": {
+        "hand_points": 16.869328493647913,
+        "scaled_credit_change": -0.3648375113798564,
+        "utility": 9.928316593610862,
+        "adaptive_gap": {
+          "delta": 0.12978930747296957,
+          "low": -0.054507134868257645,
+          "high": 0.3140857498141968
+        },
+        "agrees_with_adaptive": 0.6355976147264714
+      },
+      "static": {
+        "hand_points": 17.039797770287787,
+        "scaled_credit_change": -0.45140074822419785,
+        "utility": 10.001664269992162,
+        "adaptive_gap": {
+          "delta": 0.05644163109167018,
+          "low": -0.0689794979463141,
+          "high": 0.18186276012965447
+        },
+        "agrees_with_adaptive": 0.8148172154524241
+      },
+      "adaptive": {
+        "hand_points": 17.11174487943998,
+        "scaled_credit_change": -0.3951670017550532,
+        "utility": 10.058105901083833,
+        "adaptive_gap": {
+          "delta": 0.0,
+          "low": 0.0,
+          "high": 0.0
+        },
+        "agrees_with_adaptive": 1.0
+      }
+    }
+  }
+}
