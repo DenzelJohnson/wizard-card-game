@@ -1,0 +1,345 @@
+{
+  "samePanel": {
+    "styles": [
+      "random",
+      "classic-medium",
+      "basic",
+      "intermediate",
+      "advanced",
+      "ppo",
+      "dqn",
+      "league-ppo",
+      "league-dqn",
+      "math"
+    ],
+    "start": 4280000,
+    "games": 256,
+    "counts": {
+      "bid": 738,
+      "play": 13209
+    },
+    "scores": {
+      "nllUniform": 0.6025950855606315,
+      "nllLearned": 0.582288260715025,
+      "brierUniform": 0.29384637633364497,
+      "brierLearned": 0.28921699056202377,
+      "retrievalUniform": 2.7725887222397865,
+      "retrievalHeuristic": 2.2351644536459236,
+      "retrievalLearned": 2.0325779161734943,
+      "ece_uniform": 0.00017588361776507623,
+      "ece_learned": 0.0009499325948507972
+    },
+    "gaps": {
+      "nll": {
+        "delta": -0.02030682484560643,
+        "low": -0.02146413507438669,
+        "high": -0.01914951461682617
+      },
+      "brier": {
+        "delta": -0.00462938577162132,
+        "low": -0.00492963355544662,
+        "high": -0.004329137987796021
+      },
+      "retrieval": {
+        "delta": -0.20258653747242808,
+        "low": -0.22240114456410054,
+        "high": -0.18277193038075562
+      }
+    },
+    "tables": {
+      "uniform": [
+        {
+          "upper": 0.01,
+          "count": 0,
+          "predicted": 0,
+          "observed": 0
+        },
+        {
+          "upper": 0.025,
+          "count": 213963,
+          "predicted": 0.020405315776509652,
+          "observed": 0.020382028668508106
+        },
+        {
+          "upper": 0.05,
+          "count": 397795,
+          "predicted": 0.03714804392105257,
+          "observed": 0.037159843638054774
+        },
+        {
+          "upper": 0.075,
+          "count": 422628,
+          "predicted": 0.062280399050719984,
+          "observed": 0.06230538440425149
+        },
+        {
+          "upper": 0.1,
+          "count": 367056,
+          "predicted": 0.08789727656023466,
+          "observed": 0.08826990976853669
+        },
+        {
+          "upper": 0.15,
+          "count": 322816,
+          "predicted": 0.11929975336525758,
+          "observed": 0.11889125693893735
+        },
+        {
+          "upper": 0.2,
+          "count": 4487,
+          "predicted": 0.158943363363046,
+          "observed": 0.1555605081346111
+        },
+        {
+          "upper": 0.3,
+          "count": 19,
+          "predicted": 0.21052631578947367,
+          "observed": 0.21052631578947367
+        },
+        {
+          "upper": 0.5,
+          "count": 0,
+          "predicted": 0,
+          "observed": 0
+        },
+        {
+          "upper": 1,
+          "count": 0,
+          "predicted": 0,
+          "observed": 0
+        }
+      ],
+      "learned": [
+        {
+          "upper": 0.01,
+          "count": 114389,
+          "predicted": 0.004574641656538743,
+          "observed": 0.004519665352437734
+        },
+        {
+          "upper": 0.025,
+          "count": 231683,
+          "predicted": 0.018154419876500173,
+          "observed": 0.017718175265341005
+        },
+        {
+          "upper": 0.05,
+          "count": 388280,
+          "predicted": 0.03737185772463482,
+          "observed": 0.037689296384052745
+        },
+        {
+          "upper": 0.075,
+          "count": 330493,
+          "predicted": 0.06263734327059818,
+          "observed": 0.0643190627335526
+        },
+        {
+          "upper": 0.1,
+          "count": 268144,
+          "predicted": 0.08765792617752374,
+          "observed": 0.08818769019631242
+        },
+        {
+          "upper": 0.15,
+          "count": 305869,
+          "predicted": 0.12131124653896955,
+          "observed": 0.12027698132206925
+        },
+        {
+          "upper": 0.2,
+          "count": 73028,
+          "predicted": 0.16738488545541505,
+          "observed": 0.1646765624144164
+        },
+        {
+          "upper": 0.3,
+          "count": 14591,
+          "predicted": 0.23290003506267404,
+          "observed": 0.22472757179082997
+        },
+        {
+          "upper": 0.5,
+          "count": 2252,
+          "predicted": 0.33955197541474524,
+          "observed": 0.3046181172291297
+        },
+        {
+          "upper": 1,
+          "count": 35,
+          "predicted": 0.5341985315705985,
+          "observed": 0.4857142857142857
+        }
+      ]
+    }
+  },
+  "newPolicies": {
+    "styles": [
+      "flat",
+      "hybrid-ppo",
+      "hybrid-dqn",
+      "league-hybrid-ppo",
+      "league-hybrid-dqn"
+    ],
+    "start": 4290000,
+    "games": 256,
+    "counts": {
+      "bid": 597,
+      "play": 13285
+    },
+    "scores": {
+      "nllUniform": 0.59868139864354,
+      "nllLearned": 0.5765452955652596,
+      "brierUniform": 0.29208190209360696,
+      "brierLearned": 0.2873970347550504,
+      "retrievalUniform": 2.7725887222397865,
+      "retrievalHeuristic": 2.186971088433005,
+      "retrievalLearned": 1.9592516689178225,
+      "ece_uniform": 0.00016729608640580796,
+      "ece_learned": 0.001652814482083664
+    },
+    "gaps": {
+      "nll": {
+        "delta": -0.022136103078280255,
+        "low": -0.022928883311601096,
+        "high": -0.021343322844959413
+      },
+      "brier": {
+        "delta": -0.004684867338556455,
+        "low": -0.00492307051836267,
+        "high": -0.00444666415875024
+      },
+      "retrieval": {
+        "delta": -0.22771941951518282,
+        "low": -0.2459820585597758,
+        "high": -0.20945678047058983
+      }
+    },
+    "tables": {
+      "uniform": [
+        {
+          "upper": 0.01,
+          "count": 0,
+          "predicted": 0,
+          "observed": 0
+        },
+        {
+          "upper": 0.025,
+          "count": 206602,
+          "predicted": 0.020522313129422154,
+          "observed": 0.020527390828743188
+        },
+        {
+          "upper": 0.05,
+          "count": 397792,
+          "predicted": 0.037265073607326116,
+          "observed": 0.03727827608398359
+        },
+        {
+          "upper": 0.075,
+          "count": 413669,
+          "predicted": 0.06227660545803691,
+          "observed": 0.062431557597982926
+        },
+        {
+          "upper": 0.1,
+          "count": 353777,
+          "predicted": 0.08791971575255904,
+          "observed": 0.08812330931632073
+        },
+        {
+          "upper": 0.15,
+          "count": 324824,
+          "predicted": 0.11890343026178073,
+          "observed": 0.11853496047090116
+        },
+        {
+          "upper": 0.2,
+          "count": 5948,
+          "predicted": 0.16051423806347853,
+          "observed": 0.1566913248150639
+        },
+        {
+          "upper": 0.3,
+          "count": 76,
+          "predicted": 0.22368421052631587,
+          "observed": 0.2236842105263158
+        },
+        {
+          "upper": 0.5,
+          "count": 0,
+          "predicted": 0,
+          "observed": 0
+        },
+        {
+          "upper": 1,
+          "count": 0,
+          "predicted": 0,
+          "observed": 0
+        }
+      ],
+      "learned": [
+        {
+          "upper": 0.01,
+          "count": 118935,
+          "predicted": 0.0045843148523491495,
+          "observed": 0.0027157691175852356
+        },
+        {
+          "upper": 0.025,
+          "count": 227451,
+          "predicted": 0.01803356825170399,
+          "observed": 0.01668051580340381
+        },
+        {
+          "upper": 0.05,
+          "count": 387501,
+          "predicted": 0.0373290176588587,
+          "observed": 0.03887989966477506
+        },
+        {
+          "upper": 0.075,
+          "count": 322474,
+          "predicted": 0.06248503221105289,
+          "observed": 0.06422223186985618
+        },
+        {
+          "upper": 0.1,
+          "count": 253603,
+          "predicted": 0.0875110166619173,
+          "observed": 0.08848081450140574
+        },
+        {
+          "upper": 0.15,
+          "count": 290882,
+          "predicted": 0.1215959442859752,
+          "observed": 0.12157850949869707
+        },
+        {
+          "upper": 0.2,
+          "count": 81393,
+          "predicted": 0.16806958294968286,
+          "observed": 0.16293784477780646
+        },
+        {
+          "upper": 0.3,
+          "count": 18031,
+          "predicted": 0.23259638327455853,
+          "observed": 0.21535133935999112
+        },
+        {
+          "upper": 0.5,
+          "count": 2391,
+          "predicted": 0.3386790418685461,
+          "observed": 0.2797992471769134
+        },
+        {
+          "upper": 1,
+          "count": 27,
+          "predicted": 0.5792246779427376,
+          "observed": 0.48148148148148145
+        }
+      ]
+    }
+  }
+}
