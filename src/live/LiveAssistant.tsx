@@ -5,6 +5,7 @@ import { SEVEN_HANDS } from '../game/format';
 import { SUITS } from '../game/types';
 import { AccessibleDialog } from '../components/AccessibleDialog';
 import { cardName, suitName, suitSymbol } from '../components/PlayingCard';
+import { closeScanner } from './scanner';
 import { advise } from './advice';
 import { CardInput, Label } from './CardInput';
 import {
@@ -458,6 +459,7 @@ function Tracker({ m, save, reset }: Controls & { reset: () => void }) {
 }
 
 export default function LiveAssistant() {
+  useEffect(() => closeScanner, []);
   const [match, setMatch] = useState(restore);
   const [warning, setWarning] = useState(false);
   useEffect(() => {

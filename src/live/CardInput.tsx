@@ -4,7 +4,8 @@ import { cardName, suitName, suitSymbol } from '../components/PlayingCard';
 import { AccessibleDialog } from '../components/AccessibleDialog';
 import { SUITS } from '../game/types';
 import { addCard, face, ranks, table, type Match, type Target } from './game';
-import { recognize, type Detection } from './vision';
+import type { Detection } from './vision';
+import { scan, cancelScan } from './scanner';
 
 export function Label({ code }: { code: number }) {
   return (
@@ -21,13 +22,17 @@ export function Label({ code }: { code: number }) {
 interface Shot {
   image: HTMLCanvasElement;
   found: Detection[];
+  unavailable?: boolean;
 }
 
 function Camera({ review }: { review: (shot: Shot) => void }) {
   const video = useRef<HTMLVideoElement>(null);
   const [error, setError] = useState('');
   const [ready, setReady] = useState(false);
+  const [reading, setReading] = useState(false);
+  const closed = useRef(false);
   useEffect(() => {
+    closed.current = false;
     const preview = video.current!;
     let active = true;
     let stream: MediaStream | undefined;
@@ -61,6 +66,8 @@ function Camera({ review }: { review: (shot: Shot) => void }) {
     document.addEventListener('visibilitychange', pause);
     void start();
     return () => {
+      closed.current = true;
+      cancelScan();
       document.removeEventListener('visibilitychange', pause);
       active = false;
       stop();
@@ -68,9 +75,13 @@ function Camera({ review }: { review: (shot: Shot) => void }) {
     };
   }, []);
 
-  function capture() {
+  async function capture() {
     const v = video.current!;
-    if (!v.videoWidth) return;
+    if (reading) return;
+    if (!v.videoWidth || v.readyState < 2) {
+      setError('Waiting for a clear frame. Try Capture again.');
+      return;
+    }
     try {
       const scale = Math.min(1, 1800 / Math.max(v.videoWidth, v.videoHeight));
       const image = document.createElement('canvas');
@@ -78,23 +89,46 @@ function Camera({ review }: { review: (shot: Shot) => void }) {
       image.height = Math.round(v.videoHeight * scale);
       const ctx = image.getContext('2d')!;
       ctx.drawImage(v, 0, 0, image.width, image.height);
-      review({ image, found: recognize(ctx.getImageData(0, 0, image.width, image.height)) });
+      const pixels = ctx.getImageData(0, 0, image.width, image.height);
+      (v.srcObject as MediaStream)?.getTracks().forEach((track) => track.stop());
+      setReading(true);
+      setError('');
+      let found: Detection[];
+      try {
+        found = await scan(pixels);
+      } catch {
+        if (!closed.current) review({ image, found: [], unavailable: true });
+        return;
+      }
+      if (closed.current) return;
+      review({ image, found });
     } catch {
-      setError('Couldn’t read that frame. Try again or enter cards manually.');
+      setReading(false);
+      setError('Couldn’t read that frame. Reopen the scanner or enter cards manually.');
     }
   }
   return (
     <>
-      <p>
-        Line up the cards upright in good light. Keep every top-left corner visible and fill the
-        frame.
-      </p>
+      <p>Keep every rank and suit visible. Fill the frame and hold still in good light.</p>
       {error && <p role="alert">{error}</p>}
-      <video ref={video} playsInline muted autoPlay onPlaying={() => setReady(true)} />
-      <button className="button--primary" disabled={!ready} onClick={capture}>
+      <video
+        hidden={reading}
+        ref={video}
+        playsInline
+        muted
+        autoPlay
+        onPlaying={() => setReady(true)}
+      />
+      {reading && (
+        <p role="status">Reading cards on this device… The first scan downloads the reader.</p>
+      )}
+      <button className="button--primary" disabled={!ready || reading} onClick={capture}>
         Capture
       </button>
-      <small>Images stay on this device and are discarded when you close the scan.</small>
+      <small>
+        StackyKit reads standard cards on your device. Images stay private. Check Wizards and
+        Jesters separately.
+      </small>
     </>
   );
 }
@@ -209,9 +243,11 @@ export function CardInput({ match, target, camera, cancel, confirm }: InputProps
     setScanning(false);
     setShot(result);
     setManual(!result.found.length || (target === 'hand' && result.found.length < limit));
-    // Only preselect a full, unambiguous hand. Plays always require explicit order.
+    // Leave low-confidence reads unchecked. Plays always require explicit order.
     if (target !== 'play' && result.found.length === limit) {
-      const all = result.found.map(({ code }, index) => ({ code, index }));
+      const all = result.found
+        .map(({ code, uncertain }, index) => ({ code, index, uncertain }))
+        .filter((d) => !d.uncertain);
       if (all.reduce<Match | null>((m, c) => m && addCard(m, target, c.code), match))
         setSelected(all);
     }
@@ -246,16 +282,23 @@ export function CardInput({ match, target, camera, cancel, confirm }: InputProps
             <>
               <canvas ref={preview} aria-label="Captured cards" />
               <p>
-                {!shot.found.length
-                  ? 'No clear cards. Enter them below or retake the photo.'
-                  : target === 'play'
-                    ? 'Tap only new cards in play order. Skip cards already recorded.'
-                    : target === 'hand' && shot.found.length < limit
-                      ? 'Some cards may be missing. Tap the correct detections and add the rest manually.'
-                      : 'Check the cards. Tap to select or remove a detection.'}
+                {shot.unavailable
+                  ? 'Card reader unavailable. Check your connection, retake the photo or enter cards below.'
+                  : !shot.found.length
+                    ? 'No clear cards. Move closer, reduce glare or enter them below.'
+                    : target === 'play'
+                      ? 'Tap only new cards in play order. Skip cards already recorded.'
+                      : target === 'hand' && shot.found.length < limit
+                        ? 'Some cards may be missing. Tap the correct detections and add the rest manually.'
+                        : 'Check the cards. Tap to select or remove a detection.'}
               </p>
+              {shot.found.some((d) => d.uncertain) && (
+                <p>
+                  Check each card marked ? before selecting it. Wizards and Jesters are estimates.
+                </p>
+              )}
               <div className="live-chips">
-                {shot.found.map(({ code }, index) => {
+                {shot.found.map(({ code, uncertain }, index) => {
                   const position = selected.findIndex((c) => c.index === index);
                   return (
                     <button
@@ -271,7 +314,7 @@ export function CardInput({ match, target, camera, cancel, confirm }: InputProps
                       }}
                     >
                       {position >= 0 && '✓ '}
-                      {index + 1}.
+                      {index + 1}.{uncertain && ' ? '}
                       <Label code={code} />
                     </button>
                   );

@@ -17,9 +17,10 @@ four-player game. Enter your name first, then the other players clockwise,
 and choose the first dealer. Isagi uses the 7 → 1 → 7 schedule.
 
 1. Scan your whole hand, then the face-up card. Keep the cards upright in
-   good light with the top-left corners visible. The experimental reader looks
-   for a rank above ♣ ♦ ♥ ♠, a W for Wizard or an unsuited J for Jester.
-   Check the detections and add any missed cards manually before confirming.
+   good light with the rank and suit of every card visible. Check the
+   detections and tap any correct cards marked **?**. Wizard and Jester
+   suggestions use the W and unsuited J markings and always require review.
+   Add any missed cards manually before confirming.
 2. With a Wizard up, record the dealer’s trump choice. Isagi recommends
    a suit if you deal and suggests a bid once trump is known. Record actual bids.
 3. Scan the table during each trick. Tap only new cards in play order, then
@@ -34,6 +35,21 @@ and choose the first dealer. Isagi uses the 7 → 1 → 7 schedule.
 Camera access requires HTTPS or localhost. Capture stops the camera. Frames
 are processed in memory on the device. The browser saves one live match
 locally, separately from solo saves. **New live game** clears that record.
+
+### On-device card recognition
+
+The first scan downloads the [StackyKit v13](https://github.com/tdemers218/StackyKit/releases/tag/model-v13)
+detector, corner check and reader (about 6 MB together), plus ONNX Runtime Web.
+All are served from this site. A worker runs inference locally on each capture,
+then discards duplicate readings of the same suited card. The models cover
+standard red and black cards. Unusual decks, motion blur and glare may lead
+to misses or errors. If the reader is unavailable you can still enter cards manually.
+
+The browser implementation adapts [StackyKit’s Android pipeline](https://github.com/tdemers218/StackyKit/blob/7cb923d6bcf694316fa062012646e3fd945bad66/android/core/src/main/kotlin/com/stacky/Engine.kt).
+It uses a 576 px detector, full-resolution source crops and 8-bit weights.
+To reproduce the model files, download the v13 ONNX zip from the release
+and run `uv run --no-project --with onnx python tools/pack-card-models.py path/to/stacky-v13-onnx.zip`.
+Model and runtime notices are in [public/cards-v13](public/cards-v13).
 
 ## Play against a model
 

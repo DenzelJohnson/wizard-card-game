@@ -1,3 +1,4 @@
+import { readFileSync } from 'node:fs';
 import { expect, test, type Page } from '@playwright/test';
 
 async function openAssistant(page: Page) {
@@ -36,30 +37,36 @@ test('keeps live mode off desktop and recognizes iPad desktop mode', async ({ pa
 
 test('scans a hand, up-card and table, checks order and uses Isagi', async ({ page }, info) => {
   test.skip(info.project.name !== 'mobile-chromium');
+  const photo = (name: string) =>
+    'data:image/jpeg;base64,' +
+    readFileSync('e2e/fixtures/stacky-' + name + '.jpg').toString('base64');
+  const requests: string[] = [];
+  page.on('request', (req) => {
+    if (req.method() !== 'GET') requests.push(req.url());
+  });
   await page.addInitScript(() => {
     const streamList: MediaStream[] = [];
     Object.assign(window, { streamList });
     navigator.mediaDevices.getUserMedia = async () => {
       const canvas = document.createElement('canvas');
-      canvas.width = 1400;
-      canvas.height = 620;
       const ctx = canvas.getContext('2d')!;
-      ctx.fillStyle = '#18432e';
-      ctx.fillRect(0, 0, 1400, 620);
-      const row = (window as any).row ?? ['2♣', '10♦', 'J♥', 'A♠', '8♥', 'W', 'J'];
-      row.forEach((c: string, i: number) => {
-        ctx.save();
-        ctx.translate(80 + 180 * i, 150);
-        ctx.rotate(i % 2 ? 0.09 : -0.08);
+      const source = (window as any).photo;
+      if (source) {
+        const img = new Image();
+        img.src = source;
+        await img.decode();
+        canvas.width = img.width;
+        canvas.height = img.height;
+        ctx.drawImage(img, 0, 0);
+      } else {
+        canvas.width = 600;
+        canvas.height = 410;
         ctx.fillStyle = '#fff8ed';
-        ctx.fillRect(-36, -62, 178, 300);
-        ctx.fillStyle = /♥|♦/.test(c) ? '#aa1820' : '#121212';
-        ctx.textAlign = 'center';
-        ctx.font = 'bold 38px Georgia';
-        ctx.fillText(c.length === 1 ? c : c.slice(0, -1), 0, 0);
-        if (c.length > 1) ctx.fillText(c.slice(-1), 0, 40);
-        ctx.restore();
-      });
+        ctx.fillRect(0, 0, 600, 410);
+        ctx.fillStyle = '#121212';
+        ctx.font = 'bold 44px Georgia';
+        ctx.fillText('W', 80, 80);
+      }
       const stream = canvas.captureStream(10);
       streamList.push(stream);
       return stream;
@@ -67,23 +74,39 @@ test('scans a hand, up-card and table, checks order and uses Isagi', async ({ pa
   });
   await setup(page);
   const button = (name: string | RegExp) => page.getByRole('button', { name, exact: true });
-  async function scan(name: string, cards?: string[]) {
-    await page.evaluate((row) => {
-      (window as any).row = row;
-    }, cards);
+  const dialog = page.getByRole('dialog');
+  async function scan(name: string, file?: string) {
+    await page.evaluate(
+      (src) => {
+        (window as any).photo = src;
+      },
+      file && photo(file),
+    );
     await button(name).click();
     await button('Capture').click({ timeout: 6000 });
-    await expect(page.getByRole('dialog').locator('canvas')).toBeVisible();
+    await expect(dialog.locator('canvas')).toBeVisible({ timeout: 30000 });
     expect(
       await page.evaluate(() => (window as any).streamList.every((s: MediaStream) => !s.active)),
     ).toBe(true);
   }
-  await scan('Scan hand');
+  await scan('Scan hand', 'hand');
   await button('Confirm 7').click({ timeout: 4000 });
-  await expect(button('Remove Jack of Hearts')).toBeVisible();
+  for (const card of [
+    'Ace of Clubs',
+    'Ten of Clubs',
+    'Ace of Diamonds',
+    'Jack of Clubs',
+    'Queen of Clubs',
+    'Two of Diamonds',
+    'King of Clubs',
+  ]) {
+    await expect(button('Remove ' + card)).toBeVisible();
+  }
   await button('Give it your best shot').click();
   await expect(page.getByText(/Best guess/)).toBeVisible();
-  await scan('Scan face-up card', ['W']);
+  await scan('Scan face-up card');
+  await expect(dialog.getByText(/Check each/)).toBeVisible();
+  await dialog.locator('button[aria-pressed]').filter({ hasText: 'Wizard' }).click();
   await button('Confirm 1').click();
   await expect(page.locator('.live-advice strong')).toHaveText(/^Choose /);
   await button('Diamonds').click();
@@ -91,15 +114,17 @@ test('scans a hand, up-card and table, checks order and uses Isagi', async ({ pa
   for (const name of ['Dee', 'Bo', 'Rae', 'Jo'])
     await page.getByLabel(name + ' bid').selectOption('1');
   await button('Start trick 1').click();
-  await scan('Scan table', ['K♦', '4♣', '3♣']);
-  const dialog = page.getByRole('dialog');
-  for (const c of ['4♣', '3♣', 'K♦']) await dialog.getByText(c, { exact: true }).click();
+  await scan('Scan table', 'queen');
+  await expect(dialog.locator('.live-chips button[aria-pressed]')).toHaveCount(1);
+  await button('Add manually').click();
+  await button('Four of Clubs').click();
+  await dialog.getByText('Q♥', { exact: true }).click();
+  await button('Three of Clubs').click();
   await button('Confirm 3').click();
-  await expect(page.locator('.live-advice strong')).toHaveText(
-    /^Play (Two of Clubs|Jester|Wizard)$/,
-  );
-  await expect(button('Play Ace of Spades')).toBeDisabled();
-  await button('Play Wizard').click();
+  await expect(page.locator('.live-advice strong')).toHaveText(/^Play .* of Clubs$/);
+  await expect(button('Play Ace of Diamonds')).toBeDisabled();
+  await button('Play Ace of Clubs').click();
+  expect(requests).toEqual([]);
   await expect(page.getByText('Dee won trick 1.')).toBeVisible();
   await button('Undo last play').click();
   await openAssistant(page);
@@ -151,4 +176,24 @@ test('recovers from denied camera, edits a round and scores, then rotates dealer
   await expect(
     page.getByRole('row').filter({ hasText: 'Dee (you)' }).locator('td').last(),
   ).toHaveText('10');
+});
+
+test('a missing model leaves manual card entry available', async ({ page }, info) => {
+  test.skip(info.project.name !== 'mobile-chromium');
+  await page.route('**/cards-v13/detector.onnx', (route) => route.abort());
+  await setup(page);
+  await page.evaluate(() => {
+    navigator.mediaDevices.getUserMedia = async () => {
+      const frame = document.createElement('canvas');
+      frame.getContext('2d')!.fillRect(0, 0, 300, 150);
+      return frame.captureStream(10);
+    };
+  });
+  await page.getByRole('button', { name: 'Scan hand' }).click();
+  const dialog = page.getByRole('dialog');
+  await dialog.getByText('Capture', { exact: true }).click();
+  await expect(dialog.getByText(/Card reader unavailable/)).toBeVisible({ timeout: 15000 });
+  await dialog.getByRole('button', { name: 'Ace of Clubs' }).click();
+  await dialog.getByText('Confirm 1').click();
+  await expect(page.getByRole('button', { name: 'Remove Ace of Clubs' })).toBeVisible();
 });

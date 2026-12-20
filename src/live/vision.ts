@@ -1,7 +1,4 @@
 import { J, W } from '../ai/engine/rules';
-import { suitSymbol } from '../components/PlayingCard';
-import { SUITS } from '../game/types';
-import { ranks } from './game';
 
 interface Box {
   x: number;
@@ -16,6 +13,8 @@ interface Mask {
 }
 export interface Detection {
   code: number;
+  uncertain: boolean;
+  confidence?: number;
   x: number;
   y: number;
 }
@@ -153,9 +152,7 @@ function sample(mask: Mask, box: Box, angle = 0) {
 }
 
 function templates(symbols: string[]): Template[] {
-  const canvas = document.createElement('canvas');
-  canvas.width = 120;
-  canvas.height = 92;
+  const canvas = new OffscreenCanvas(120, 92);
   const ctx = canvas.getContext('2d', { willReadFrequently: true })!;
   const samples: Template[] = [];
   for (const font of ['Arial', 'Georgia', 'Times New Roman', 'Verdana', 'Courier New', 'Impact']) {
@@ -180,7 +177,7 @@ function closest(shape: ReturnType<typeof sample>, bank: Template[]) {
     error = Infinity;
   for (const t of bank) {
     const ratio = shape.aspect / t.aspect;
-    if (ratio < 0.48 || ratio > 1.85) continue;
+    if (ratio < 0.6 || ratio > 1.55) continue;
     let diff = 0;
     for (let i = 0; i < t.bits.length; i++) diff += t.bits[i] ^ shape.bits[i];
     const distance = diff / t.bits.length + 0.07 * Math.abs(Math.log(ratio));
@@ -192,100 +189,55 @@ function closest(shape: ReturnType<typeof sample>, bank: Template[]) {
   return { code, error };
 }
 
-let letters: Template[], suits: Template[], specials: Template[];
+let specials: Template[];
 const center = (b: Box) => b.x + b.w / 2;
 
-export function recognize(image: ImageData): Detection[] {
-  letters ??= templates([...ranks, 'W']);
-  suits ??= templates(SUITS.map(suitSymbol));
-  specials ??= letters.filter((t) => t.code === 13 || t.code === 9);
+// Stacky reads the 52 ordinary cards. Only propose isolated W/J markings
+// outside those corners. Never silently turn a suited jack into a jester.
+export function recognizeSpecials(image: ImageData, ordinary: Detection[]): Detection[] {
+  specials ??= templates(['W', 'J']);
   const mask = threshold(image);
-  // Limit work on patterned surfaces. A clear view of seven corners needs
-  // fewer than twenty components, even when all the tens are split.
   const boxes = components(mask)
     .sort((a, b) => b.h - a.h)
-    .slice(0, 750);
-  const candidates: (Detection & { error: number; box: Box; pip?: Box })[] = [];
-  // A ten often consists of two separate components. Test their union too.
-  const indices = [...boxes];
-  for (const a of boxes) {
-    if (a.w > 0.83 * a.h) continue;
-    for (const b of boxes) {
-      if (
-        b.x <= a.x + a.w ||
-        b.x > a.x + a.w + a.h * 0.36 ||
-        Math.abs(b.y - a.y) > 0.23 * a.h ||
-        Math.abs(b.h - a.h) > 0.25 * a.h
-      )
-        continue;
-      const y = Math.min(a.y, b.y);
-      indices.push({ x: a.x, y, w: b.x + b.w - a.x, h: Math.max(a.y + a.h, b.y + b.h) - y });
-    }
-  }
-  for (const box of indices) {
+    .slice(0, 500);
+  const found: Detection[] = [];
+  for (const box of boxes) {
+    if (box.h < 13 || box.w / box.h < 0.35) continue;
     const x = center(box),
       y = box.y + box.h / 2;
-    const pos = { x: x / image.width, y: y / image.height, box };
-    let upright = closest(sample(mask, box), specials);
-    if (upright.error > 0.12) {
-      for (const tilt of [-0.18, -0.09, 0.09, 0.18]) {
-        const adjusted = closest(sample(mask, box, tilt), specials);
-        if (adjusted.error < upright.error) upright = adjusted;
-      }
-    }
-    if (upright.error < 0.195)
-      candidates.push({ ...pos, code: upright.code === 13 ? W : J, error: upright.error + 0.24 });
-    for (const pip of boxes) {
-      const gap = pip.y - box.y - box.h,
-        dx = center(pip) - x;
-      if (
-        gap < -0.13 * box.h ||
-        gap > 0.85 * box.h ||
-        Math.abs(dx) > 0.54 * box.h ||
-        pip.h < 0.42 * box.h ||
-        pip.h > 1.5 * box.h ||
-        pip.w < 0.43 * pip.h
-      )
-        continue;
-      const angle = Math.atan2(dx, pip.y + pip.h / 2 - y);
-      const symbol = closest(sample(mask, pip, angle), suits);
-      if (symbol.error > 0.2) continue;
-      const rank = closest(sample(mask, box, angle), letters);
-      if (rank.error > 0.26 || rank.code === 13 || (box.w > 1.48 * box.h && rank.code !== 8))
-        continue;
-      candidates.push({
-        ...pos,
-        code: symbol.code * 13 + rank.code,
-        pip,
-        error: rank.error + symbol.error,
-      });
-    }
-  }
-  const used = new Set<Box>();
-  const found: Detection[] = [];
-  for (const c of candidates.sort((a, b) => a.error - b.error)) {
-    if (used.has(c.box) || (c.pip && used.has(c.pip))) continue;
-    // A merged ten and its individual digits can compete for the same spot.
     if (
-      found.some(
-        (d) =>
-          Math.abs((d.x - c.x) * image.width) < c.box.w * 0.55 &&
-          Math.abs((d.y - c.y) * image.height) < c.box.h * 0.5,
+      ordinary.some(
+        (c) =>
+          Math.abs(c.x * image.width - x) < box.h && Math.abs(c.y * image.height - y) < box.h * 1.5,
       )
     )
       continue;
-    for (const b of boxes) {
-      if (
-        center(b) >= c.box.x &&
-        center(b) <= c.box.x + c.box.w &&
-        b.y + b.h / 2 >= c.box.y &&
-        b.y + b.h / 2 <= c.box.y + c.box.h
+    let best = closest(sample(mask, box), specials);
+    if (best.error > 0.1)
+      for (const tilt of [-0.32, -0.17, -0.08, 0.08, 0.17, 0.32]) {
+        const candidate = closest(sample(mask, box, tilt), specials);
+        if (candidate.error < best.error) best = candidate;
+      }
+    if (best.error > 0.15) continue;
+    if (
+      best.code === 1 &&
+      boxes.some(
+        (pip) =>
+          pip.y > box.y + box.h * 0.7 &&
+          pip.y < box.y + box.h * 2.25 &&
+          Math.abs(center(pip) - x) < box.h * 0.8 &&
+          pip.h > box.h * 0.36 &&
+          pip.h < box.h * 1.6,
       )
-        used.add(b);
-    }
-    if (c.pip) used.add(c.pip);
-    found.push({ x: c.x, y: c.y, code: c.code });
-    if (found.length === 20) break;
+    )
+      continue;
+    found.push({
+      x: x / image.width,
+      y: y / image.height,
+      code: best.code === 0 ? W : J,
+      uncertain: true,
+    });
+    if (found.length === 8) break;
   }
-  return found.sort((a, b) => a.x - b.x);
+  return found;
 }
