@@ -32,6 +32,7 @@
 | 13 · Amazo | Complete | [6,144 matches split between training and evaluation](reports/phase13-training.json), [development games](reports/phase13-games.jsonl) |
 | 14 · Competitive self-play | Complete | [S1](reports/phase14-1.json) and [S2](reports/phase14-2.json), each trained for 1,024 additional games |
 | 15 · Unseen opponents | Complete | [13,192 held-out games with 17 entries](reports/amazo.md) |
+| 16 · Ranking stability | Running | [Frozen competition plan](reports/phase16-protocol.md) and [3.4 million game workflow](https://github.com/DenzelJohnson/wizard-card-game/actions/runs/50609034413) |
 | Expert evaluation | Prepared for later | [Private trial runner and aggregate analysis](reports/human-evaluation.md) |
 
 The non-learning policies set a target for training. Preserve the seeds and results of

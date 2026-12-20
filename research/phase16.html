@@ -1,0 +1,622 @@
+<!doctype html>
+<html lang="en">
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>Wizard • Ranking stability</title>
+  <style>
+    :root {
+      --ink: #122a2c;
+      --sub: #47605d;
+      --line: #d3ddd7;
+      --green: #046850;
+      --rust: #b34224;
+      --paper: #f4f5f0;
+      --pale: #def1e7;
+      font-family: system-ui, sans-serif;
+      color: var(--ink);
+      background: var(--paper);
+      font-variant-numeric: tabular-nums;
+    }
+    * {
+      box-sizing: border-box;
+    }
+    body {
+      margin: 0;
+    }
+    header {
+      background: #112f2d;
+      color: #fffef3;
+    }
+    main,
+    .mast {
+      width: min(1120px, 94%);
+      margin: auto;
+    }
+    .mast {
+      padding: 30px 0 0;
+    }
+    .small,
+    h3 {
+      font-size: 0.73rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.14em;
+    }
+    header .small {
+      color: #f9c875;
+    }
+    h1,
+    h2 {
+      font-family: Georgia, serif;
+      font-weight: 500;
+      letter-spacing: -0.035em;
+    }
+    h1 {
+      font-size: clamp(2rem, 5vw, 3.8rem);
+      margin: 12px 0;
+    }
+    h2 {
+      font-size: 1.75rem;
+      margin: 0 0 10px;
+    }
+    p {
+      font-size: 0.93rem;
+      line-height: 1.55;
+      margin: 6px 0;
+      color: var(--sub);
+    }
+    header p {
+      color: #d8e7df;
+    }
+    nav {
+      display: flex;
+      gap: 5px;
+      overflow: auto;
+      margin-top: 20px;
+    }
+    button,
+    select {
+      font: inherit;
+      cursor: pointer;
+      color: inherit;
+    }
+    nav button {
+      padding: 13px 19px;
+      border: 0;
+      background: transparent;
+      border-bottom: 4px solid transparent;
+      white-space: nowrap;
+      color: #cde1da;
+    }
+    nav button[aria-pressed='true'] {
+      color: #ffda91;
+      border-color: #ffca71;
+    }
+    main {
+      padding: 25px 0 50px;
+    }
+    .summary {
+      display: flex;
+      align-items: baseline;
+      justify-content: space-between;
+      gap: 12px;
+      flex-wrap: wrap;
+      margin-bottom: 14px;
+    }
+    .grid {
+      display: grid;
+      grid-template-columns: 1.1fr 1fr;
+      gap: 16px;
+    }
+    section {
+      background: white;
+      border: 1px solid var(--line);
+      border-radius: 12px;
+      margin: 0 0 18px;
+      padding: 22px;
+      min-width: 0;
+    }
+    h3 {
+      color: var(--green);
+      margin: 0 0 10px;
+    }
+    table {
+      border-collapse: collapse;
+      width: 100%;
+      font-size: 0.88rem;
+    }
+    td,
+    th {
+      text-align: right;
+      padding: 11px 9px;
+      border-bottom: 1px solid #e1e7e2;
+      white-space: nowrap;
+    }
+    th {
+      color: var(--sub);
+      font-size: 0.78rem;
+    }
+    th:first-child,
+    td:first-child,
+    .left {
+      text-align: left;
+    }
+    th button {
+      padding: 0;
+      border: 0;
+      background: white;
+      font-weight: 700;
+    }
+    tr:last-child td {
+      border-bottom: none;
+    }
+    tbody tr:hover {
+      background: #f1f7f3;
+    }
+    .scroll {
+      overflow: auto;
+    }
+    select {
+      padding: 8px 10px;
+      border: 1px solid #afc2ba;
+      border-radius: 6px;
+      max-width: 48%;
+      background: #fff;
+    }
+    select:first-child {
+      color: var(--green);
+    }
+    select + select {
+      color: var(--rust);
+    }
+    .pickers {
+      display: flex;
+      justify-content: space-between;
+      margin: 8px 0 0;
+    }
+    #plot svg {
+      width: 100%;
+      display: block;
+    }
+    text {
+      font-family: system-ui, sans-serif;
+      font-size: 12px;
+    }
+    #ahead {
+      font-weight: 650;
+      color: var(--ink);
+    }
+    .strong {
+      font-size: 1.13rem;
+      color: var(--ink);
+      font-weight: 650;
+      margin-top: 16px;
+    }
+    #ranks tr.cut td {
+      border-bottom: 2px solid #52877c;
+    }
+    .label {
+      font-weight: 600;
+      text-align: left;
+    }
+    .label button {
+      color: var(--green);
+      border: none;
+      background: transparent;
+      padding: 0;
+      text-align: left;
+    }
+    .label button:hover {
+      text-decoration: underline;
+    }
+    .hot {
+      background: var(--pale);
+    }
+    .duel {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 18px;
+    }
+    .duel h3:last-child {
+      color: var(--rust);
+    }
+    .foot {
+      font-size: 0.83rem;
+    }
+    #ranks svg {
+      vertical-align: middle;
+    }
+    .sort {
+      color: var(--green);
+    }
+    .muted {
+      color: var(--sub);
+    }
+    summary {
+      cursor: pointer;
+      color: var(--green);
+      font-weight: 600;
+    }
+    .tag {
+      display: inline-block;
+      font-weight: 600;
+      background: #fff0ce;
+      border-radius: 5px;
+      padding: 4px 7px;
+    }
+    @media (max-width: 900px) {
+      .grid {
+        grid-template-columns: 1fr;
+        gap: 0;
+      }
+      .duel {
+        grid-template-columns: 1fr;
+      }
+      section {
+        padding: 16px;
+      }
+      nav button {
+        padding: 12px 9px;
+        font-size: 0.9rem;
+      }
+      td,
+      th {
+        padding: 9px 6px;
+      }
+      .scroll {
+        font-size: 0.84rem;
+      }
+    }
+  </style>
+  <header>
+    <div class="mast">
+      <div class="small">Wizard AI &nbsp; / &nbsp; Phase 16</div>
+      <h1>How stable are the rankings?</h1>
+      <p id="intro"></p>
+      <nav aria-label="Competition"></nav>
+    </div>
+  </header>
+  <main>
+    <div class="summary">
+      <h2 id="field"></h2>
+      <div id="headline"></div>
+    </div>
+    <div class="grid">
+      <section>
+        <h3>Independent repeats</h3>
+        <h2 id="leaders"></h2>
+        <p id="repeat"></p>
+        <div class="scroll"><table id="stable"></table></div>
+        <p class="foot" id="guide"></p>
+      </section>
+      <section>
+        <h3>Compare two players</h3>
+        <div class="pickers">
+          <select aria-label="First player" id="first"></select
+          ><select aria-label="Second player" id="second"></select>
+        </div>
+        <div id="plot"></div>
+        <p id="ahead"></p>
+        <p id="gap" class="foot"></p>
+      </section>
+    </div>
+    <section>
+      <h2>Full standings</h2>
+      <p id="explain"></p>
+      <div class="scroll"><table id="ranks"></table></div>
+    </section>
+    <section id="detail">
+      <h2 id="more"></h2>
+      <p id="hint"></p>
+      <div class="scroll"><table id="splits"></table></div>
+    </section>
+    <details>
+      <summary>How the results were calculated</summary>
+      <p>
+        Each simulated game has four players and 13 hands. Four games use the same deals with
+        rotating seats. Everyone tied for first gets an equal share. Total points and then model ID
+        break exact ties. The Open top 16 enter Elite. The Elite top eight enter Champions. The
+        separate Gauntlet uses 11 scripted personalities.
+      </p>
+      <p>
+        Ranks in the two halves and ten batches come from separate deals. The chart accumulates
+        results, so consecutive points overlap. Shorter repeats reuse some of the same games as the
+        longer comparisons. Correlation measures similarity of the complete orders. A value of 1
+        means identical ranks. At half length there is only one comparison.
+      </p>
+      <p>
+        Uncertainty estimates group the four rotations and account for shared deals. The gap
+        interval and rank bounds adjust for every pair within this field using Bonferroni correction
+        at 95% confidence. These are approximate bounds on performance against these opponents. A
+        lead may change if the field changes.
+      </p>
+    </details>
+  </main>
+  <script>
+    const data = /*RESULTS*/ null;
+    const $ = (id) => document.getElementById(id),
+      titles = { open: 'Open', elite: 'Elite', champions: 'Champions', gauntlet: 'Gauntlet' };
+    const num = (n) => n.toLocaleString('en-US'),
+      pct = (n) => (100 * n).toFixed(2) + '%',
+      pp = (n) => (n > 0 ? '+' : '') + (n * 100).toFixed(2);
+    const esc = (s) =>
+      String(s).replaceAll('&', '&amp;').replaceAll('<', '&lt;').replaceAll('>', '&gt;');
+    const colors = ['#046850', '#b34224'];
+    let field, board, rows, lookup, sort, desc;
+    function table(id, heads, lines) {
+      $(id).innerHTML =
+        '<thead><tr>' +
+        heads.map((x) => '<th>' + x + '</th>').join('') +
+        '</tr></thead><tbody>' +
+        lines
+          .map((line) => '<tr>' + line.map((x) => '<td>' + x + '</td>').join('') + '</tr>')
+          .join('') +
+        '</tbody>';
+    }
+    function pair(a, b) {
+      const p = board.pairs.find((p) => (a === p.a && b === p.b) || (b === p.a && a === p.b));
+      if (p.a === a) return p;
+      return {
+        ...p,
+        gap: -p.gap,
+        simultaneous: [-p.simultaneous[1], -p.simultaneous[0]],
+        first_a: p.first_b,
+        first_b: p.first_a,
+        higher: p.shared_games - p.higher - p.equal,
+      };
+    }
+    function duel() {
+      const a = lookup[$('first').value],
+        b = lookup[$('second').value];
+      const p = pair(a.name, b.name),
+        [lo, hi] = p.simultaneous;
+      const vals = [...a.shares, ...b.shares],
+        min = Math.floor(Math.min(...vals) * 100 - 0.1),
+        max = Math.ceil(Math.max(...vals) * 100 + 0.1);
+      const X = (i) => 48 + (405 * i) / 9,
+        Y = (v) => 14 + (120 * (max - v * 100)) / (max - min);
+      let svg =
+        '<svg viewBox="0 0 470 178" role="img" aria-label="Cumulative first-place share by games per model">';
+      for (let t of [min, (min + max) / 2, max])
+        svg +=
+          '<path stroke="#d8e0dd" d="M48 ' +
+          Y(t / 100) +
+          'h405"/><text x="41" text-anchor="end" y="' +
+          (Y(t / 100) + 4) +
+          '">' +
+          t +
+          '%</text>';
+      for (let i of [0, 4, 9])
+        svg +=
+          '<text x="' +
+          X(i) +
+          '" y="151" text-anchor="' +
+          (i === 9 ? 'end' : 'middle') +
+          '">' +
+          num(((i + 1) * a.games) / 10) +
+          '</text>';
+      [a, b].forEach((player, j) => {
+        svg +=
+          '<polyline stroke="' +
+          colors[j] +
+          '" stroke-width="2.5" fill="none" points="' +
+          player.shares.map((v, i) => X(i) + ',' + Y(v)).join(' ') +
+          '"/>';
+        player.shares.forEach((v, i) => {
+          svg +=
+            '<circle fill="' +
+            colors[j] +
+            '" cx="' +
+            X(i) +
+            '" cy="' +
+            Y(v) +
+            '" r="3.4"><title>' +
+            esc(player.label) +
+            ' · ' +
+            num(((i + 1) * a.games) / 10) +
+            ' games · ' +
+            pct(v) +
+            ' · #' +
+            player.cumulative[i] +
+            '</title></circle>';
+        });
+      });
+      $('plot').innerHTML =
+        svg + '<text x="248" y="174" text-anchor="middle">Cumulative games per model</text></svg>';
+      $('ahead').textContent =
+        a.label + ' vs ' + b.label + '  ·  ' + pp(p.gap) + ' percentage points';
+      $('gap').textContent =
+        'Adjusted 95% interval from ' +
+        pp(lo) +
+        ' to ' +
+        pp(hi) +
+        ' points. ' +
+        (lo <= 0 && hi >= 0
+          ? 'A tie remains plausible.'
+          : (lo > 0 ? a.label : b.label) + ' has a clear lead in this field.');
+      if (field === 'gauntlet') {
+        $('more').textContent = a.label + ' against individual styles';
+        $('hint').textContent =
+          'Outscored means finishing ahead of the designated opponent, even when someone else wins the table.';
+        table(
+          'splits',
+          ['Style', 'Games', 'First-place share', 'Outscored', 'Tied score', 'Lower score'],
+          Object.entries(a.styles).map(([k, v]) => [
+            k[0].toUpperCase() + k.slice(1),
+            num(v.games),
+            pct(v.first),
+            pct(v.higher / v.games),
+            pct(v.equal / v.games),
+            pct(v.lower / v.games),
+          ]),
+        );
+      } else {
+        $('more').textContent = a.label + ' at shared tables';
+        $('hint').textContent =
+          'Each matchup covers only the games both players entered. Two others also competed for first place.';
+        table(
+          'splits',
+          ['Opponent', 'Games', 'Selected share', 'Rival share', 'Outscored rival', 'Tied score'],
+          rows
+            .filter((x) => x !== a)
+            .map((x) => {
+              const r = pair(a.name, x.name);
+              return [
+                esc(x.label),
+                num(r.shared_games),
+                pct(r.first_a),
+                pct(r.first_b),
+                pct(r.higher / r.shared_games),
+                pct(r.equal / r.shared_games),
+              ];
+            }),
+        );
+      }
+      renderRows();
+    }
+    function renderRows() {
+      const cols = [
+        ['Rank', 'rank'],
+        ['Player', 'label'],
+        ['First-place share', 'first'],
+        ['Mean score', 'mean'],
+        ['Half ranks'],
+        ['Batches won', 'wins'],
+        ['Cumulative rank'],
+        ['Rank bounds'],
+      ];
+      const head = cols.map(([label, key]) =>
+        key
+          ? '<button data-sort="' +
+            key +
+            '" class="' +
+            (sort === key ? 'sort' : '') +
+            '">' +
+            label +
+            (sort === key ? (desc ? ' ↓' : ' ↑') : '') +
+            '</button>'
+          : label,
+      );
+      const view = [...rows].sort(
+        (a, b) =>
+          (desc ? -1 : 1) * (sort === 'label' ? a.label.localeCompare(b.label) : a[sort] - b[sort]),
+      );
+      const cutoff = field === 'open' ? 16 : field === 'elite' ? 8 : 0;
+      table(
+        'ranks',
+        head,
+        view.map((r) => {
+          const spark =
+            '<svg width="92" height="25" viewBox="0 0 92 25" role="img" aria-label="' +
+            r.cumulative.join(', ') +
+            '"><title>' +
+            r.cumulative.join(' → ') +
+            '</title><polyline fill="none" stroke="#236d5e" stroke-width="1.8" points="' +
+            r.cumulative
+              .map((k, i) => 1 + i * 10 + ',' + (2 + ((k - 1) * 21) / (rows.length - 1)))
+              .join(' ') +
+            '"/></svg>';
+          return [
+            r.rank,
+            '<button data-player="' + r.name + '">' + esc(r.label) + '</button>',
+            pct(r.first),
+            r.mean.toFixed(2),
+            r.halves.join(' / '),
+            r.wins + ' / 10',
+            spark,
+            r.rank_range.join('–'),
+          ];
+        }),
+      );
+      document.querySelectorAll('#ranks tbody tr').forEach((tr, i) => {
+        tr.cells[1].className = 'label';
+        if (view[i].name === $('first').value) tr.classList.add('hot');
+        if (sort === 'rank' && !desc && view[i].rank === cutoff) tr.classList.add('cut');
+      });
+    }
+    function change(key) {
+      field = key;
+      board = data[key];
+      rows = board.standings;
+      lookup = Object.fromEntries(rows.map((r) => [r.name, r]));
+      rows.forEach((r) => (r.wins = r.batches.filter((k) => k === 1).length));
+      sort = 'rank';
+      desc = false;
+      document
+        .querySelectorAll('nav button')
+        .forEach((el) => el.setAttribute('aria-pressed', el.dataset.key === field));
+      $('field').textContent = titles[field] + '   /   ' + rows.length + ' entrants';
+      $('headline').innerHTML =
+        '<span class="tag">' +
+        num(rows[0].games) +
+        ' games per entrant</span> &nbsp; ' +
+        num(board.games) +
+        ' full games';
+      const [small, batches, halves] = board.stability;
+      const winners = halves.orders.map((o) => lookup[o[0]].label);
+      $('leaders').textContent =
+        winners[0] === winners[1]
+          ? winners[0] + ' led both halves'
+          : 'Different leaders in each half';
+      $('repeat').textContent =
+        'First half · ' + winners[0] + '     /     Second half · ' + winners[1];
+      table(
+        'stable',
+        ['Games each', 'Runs', 'Correlation', 'Same leader', 'Overlap'],
+        board.stability.map((s) => [
+          num(s.games),
+          s.runs,
+          s.rho.toFixed(3),
+          (s.same_leader * 100).toFixed(1) + '%',
+          s.common.toFixed(2) + ' / ' + s.top,
+        ]),
+      );
+      $('guide').textContent =
+        'Each row averages all pairs of runs. Overlap counts the names appearing in both top ' +
+        halves.top +
+        ' groups. The last row compares two halves only.';
+      $('explain').textContent =
+        'Choose a player to update the comparison. ' +
+        (field === 'open' || field === 'elite'
+          ? 'The line marks the qualification cutoff in rank order. '
+          : '') +
+        'Each sparkline tracks rank as more games count.';
+      for (const [i, k] of ['first', 'second'].entries()) {
+        $(k).innerHTML = rows
+          .map((r) => '<option value="' + r.name + '">' + esc(r.label) + '</option>')
+          .join('');
+        $(k).selectedIndex = i;
+      }
+      duel();
+    }
+    function select(id, val) {
+      const other = id === 'first' ? 'second' : 'first';
+      if ($(other).value === val) $(other).value = rows.find((r) => r.name !== val).name;
+      $(id).value = val;
+      duel();
+    }
+    for (const k of ['first', 'second']) $(k).onchange = () => select(k, $(k).value);
+    document.querySelector('nav').innerHTML = Object.keys(titles)
+      .map((k) => '<button data-key="' + k + '">' + titles[k] + '</button>')
+      .join('');
+    document.querySelector('nav').onclick = (e) => {
+      if (e.target.dataset.key) change(e.target.dataset.key);
+    };
+    $('ranks').onclick = (e) => {
+      const { player, sort: key } = e.target.dataset;
+      if (player) {
+        select('first', player);
+        $('plot').scrollIntoView({ block: 'center' });
+      }
+      if (key) {
+        desc = key === sort ? !desc : !['rank', 'label'].includes(key);
+        sort = key;
+        renderRows();
+      }
+    };
+    $('intro').textContent =
+      num(Object.values(data).reduce((s, x) => s + x.games, 0)) +
+      ' simulated games  ·  Four seats  ·  Thirteen hands';
+    change('champions');
+  </script>
+</html>

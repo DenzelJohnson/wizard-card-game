@@ -44,3 +44,31 @@ The [manual workflow](../.github/workflows/phase16.yml) runs independent
 shards. Each stores one signed byte per score in units of ten points, ordered
 by schedule row, rotation, then player index in that row. Each companion
 JSON records the game count and hashes of the schedule and score sheet.
+
+## Reproduction and uncertainty
+
+The [original benchmark run](https://github.com/DenzelJohnson/wizard-card-game/actions/runs/50609034413)
+uses the frozen model code at `daf00a7`. The [separate replay](../wizard_ai/phase16_verify.py)
+recreates the decks and decision seeds in Python and calls the two historical
+policy adapters. The replay sample uses one table chosen by a fixed random
+stream per competition and shard. In total this checks 880 games against the
+separate Python simulation in addition to the per-game audit.
+
+After retrieving the shards into one directory, run
+`python3.12 -m wizard_ai.phase16_report --pack <directory>`. The report derives
+the qualifiers from the score sheets and verifies each schedule hash before
+using the next set of scores. Run the same module without arguments to verify
+the archived report.
+
+For each model let X be the fraction of first-place credit earned on one
+deal set, averaged across the four rotations. With n deal sets per model,
+the estimated variance of its mean is the sum of squared deviations from
+the model's mean divided by n(n−1). For the covariance of two means, sum
+products of those deviations only for shared deal sets and divide by the
+same denominator. All Gauntlet deal sets are shared. Apply a two-sided
+normal interval to each gap, using a Bonferroni adjustment across all
+pairs within a competition for simultaneous comparisons. A model's best
+plausible rank is one plus the count of models clearly ahead of it. Its
+worst is the field size minus the count clearly behind it. This is a
+conservative range conditional on this field. No extra rounds are used
+to separate statistical ties.
