@@ -1,0 +1,79 @@
+{
+  "games": [
+    3072,
+    512,
+    512
+  ],
+  "teacher": "cell-4",
+  "samples": 8,
+  "bid": {
+    "examples": [
+      39936,
+      6656,
+      6656
+    ],
+    "epoch": 30,
+    "validation_loss": 0.26303330063819885,
+    "test_loss": 0.2787873446941376,
+    "all": {
+      "decisions": 6656,
+      "initial_correct": 5799,
+      "fitted_correct": 5865,
+      "initial": 0.8712440133094788,
+      "fitted": 0.8811598420143127
+    },
+    "change_interval": [
+      0.003451772965490818,
+      0.016376201063394547
+    ],
+    "leader": {
+      "decisions": 1678,
+      "initial_correct": 1444,
+      "fitted_correct": 1460,
+      "initial": 0.8605482578277588,
+      "fitted": 0.8700834512710571
+    },
+    "full_hand": {
+      "decisions": 1024,
+      "initial_correct": 752,
+      "fitted_correct": 774,
+      "initial": 0.734375,
+      "fitted": 0.755859375
+    }
+  },
+  "play": {
+    "examples": [
+      112468,
+      18742,
+      18791
+    ],
+    "epoch": 30,
+    "validation_loss": 0.6396132707595825,
+    "test_loss": 0.6501895785331726,
+    "all": {
+      "decisions": 18791,
+      "initial_correct": 13801,
+      "fitted_correct": 13802,
+      "initial": 0.7344473600387573,
+      "fitted": 0.7345005869865417
+    },
+    "change_interval": [
+      -0.004404719453305006,
+      0.004313340410590172
+    ],
+    "leader": {
+      "decisions": 5335,
+      "initial_correct": 3368,
+      "fitted_correct": 3429,
+      "initial": 0.6313027143478394,
+      "fitted": 0.6427366733551025
+    },
+    "full_hand": {
+      "decisions": 939,
+      "initial_correct": 499,
+      "fitted_correct": 511,
+      "initial": 0.5314164161682129,
+      "fitted": 0.5441959500312805
+    }
+  }
+}

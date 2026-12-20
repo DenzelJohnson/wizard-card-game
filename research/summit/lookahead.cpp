@@ -170,10 +170,16 @@ void calibrate(Objective &obj, const Public &p, Profile *players) {
 #endif
 #ifdef CONTRACT
 #include "contract.h"
+#elif defined(INFERENCE)
+#include "inference.h"
 #endif
 extern "C" int choose() {
-#ifdef CONTRACT
+#if defined(CONTRACT) || defined(INFERENCE)
+#ifdef INFERENCE
+  Belief preferences[4];
+#else
   Preferences preferences[4];
+#endif
   for (auto &model : preferences)
     model.reset();
 #endif
@@ -192,7 +198,7 @@ extern "C" int choose() {
     for (int s = 0; s < 4; s++)
       if (s != me) {
         seats[s].observe(trace, s);
-#ifdef CONTRACT
+#if defined(CONTRACT) || defined(INFERENCE)
         preferences[s].update(trace, s);
 #endif
       }
@@ -250,7 +256,7 @@ extern "C" int choose() {
     for (int s = 0; s < 4; s++)
       if (s != me)
         deck.prepare(trace, seats[s], s, rand, min(B, 3 * count));
-#ifdef CONTRACT
+#if defined(CONTRACT) || defined(INFERENCE)
   if (!bid)
     for (int s = 0; s < 4; s++)
       if (s != me)
@@ -278,7 +284,7 @@ extern "C" int choose() {
             remaining = -1;
             break;
           }
-#ifdef CONTRACT
+#if defined(CONTRACT) || defined(INFERENCE)
           w.bids[s] = preferences[s].bid(p, h, s, seats[s], rand);
 #else
           w.bids[s] = seats[s].bid(forecast(p, h, s), p.size, rand);

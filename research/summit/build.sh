@@ -11,3 +11,4 @@ build_search lookahead.cpp -o lookahead.wasm
 build_search lookahead.cpp -DCONTRACT -Wl,--export=parameters -Wl,--export=fitHeads -o contract.wasm
 build_search defense.cpp -o defense.wasm
 build_search lookahead.cpp -DTREE -o tree.wasm
+build_search lookahead.cpp -DTREE -DINFERENCE -Wl,--export=parameters -Wl,--export=fitHeads -Wl,--export=forecastSize -o inference.wasm

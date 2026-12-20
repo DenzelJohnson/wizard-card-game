@@ -148,3 +148,56 @@ last hand, with extra simulations inside each sample. The tree uses a
 fixed-size table with space for the maximum number of visits. It receives
 no experience from previous real matches. The limited depth prevents
 an exact solution to the game.
+
+## Candidate 8
+
+[Training games](summit-decisions.mjs) · [Fitting](summit_distill.py) ·
+[Accuracy](../reports/summit-distill.json) · [Bidding model](../research/summit/inference.h)
+
+Candidate 8 combines the search from candidate 7 with a learned estimate
+of how likely each bid would be under a possible hand. A rotating seat
+in 4,096 new practice games used the candidate 4 planner at reduced cost
+(8 base samples). The remaining seats used general rollout policies with
+randomized mistakes. Neither the test lineups nor any of the evaluation
+score sheets were training data. Each training example uses only the
+player's own observation and their decision.
+
+Two small networks learned to imitate that planner. They started from
+the existing bidding and rollout weights. We used 3,072 games for training,
+512 for validation and 512 to check prediction accuracy. Validation loss
+selected the epoch. Only the bid network is used in the challenger.
+
+| Prediction on the last 512 games | Original | After fitting | Change, 95% interval |
+|---|---:|---:|---:|
+| Bids | 5,799 / 6,656 | 5,865 / 6,656 | +0.35 to +1.64 percentage points |
+| Card choices with multiple options | 13,801 / 18,791 | 13,802 / 18,791 | −0.44 to +0.43 percentage points |
+
+The intervals resample the same complete games for both predictors.
+The new card network got one additional choice right overall. Both
+sets of fitted weights are preserved. These numbers measure imitation
+and cannot establish a change in tournament performance.
+
+Each opponent starts with the same mixture over six tendencies including
+conservative, aggressive and erratic bidding. Completed public hands from
+this game update the mixture. When considering a secret bid, the planner
+draws simulated rival bids from those distributions and the original
+estimate. After the reveal, it reweights possible hands using the actual
+bid exactly once. The original estimate retains 22% weight. Observed cards,
+void suits and trump choice still constrain the sample. No opponent
+identity or data from earlier matches is available at decision time.
+
+To reproduce the practice data and diagnostic from the repo root, use
+a fresh directory and the Node and Python environments described above.
+
+```sh
+mkdir -p runs/summit/decisions
+for k in 0 1 2 3; do
+  node --experimental-strip-types training/summit-decisions.mjs runs/summit/decisions "$k" &
+done
+wait
+python -m training.summit_distill runs/summit/decisions
+```
+
+The script writes both networks to `runs/summit/decisions/forecast.json`.
+The frozen trial loads the bid weights from
+[the archived networks](../research/weights/summit-forecast.json).

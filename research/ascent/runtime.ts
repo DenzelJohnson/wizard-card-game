@@ -18,6 +18,7 @@ interface Exports {
   estimate?(): number;
   parameters?(): number;
   fitHeads?(): void;
+  forecastSize?(): number;
 }
 type Simulator = { frame: Int32Array; choose: () => number; estimate?: () => number };
 const simulators = new Map<Version, Simulator>();
@@ -63,8 +64,9 @@ export function loadSimulator(binary: Uint8Array<ArrayBuffer>, extra?: number[])
   });
   wasm.init();
   if (extra) {
-    if (!wasm.parameters || !wasm.fitHeads || extra.length !== 2144)
-      throw Error('Incompatible contract model');
+    const expected = wasm.forecastSize?.() ?? 2144;
+    if (!wasm.parameters || !wasm.fitHeads || extra.length !== expected)
+      throw Error('Incompatible bidding network');
     new Float32Array(wasm.memory.buffer, wasm.parameters(), extra.length).set(extra);
     wasm.fitHeads();
   }
