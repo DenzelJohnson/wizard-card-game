@@ -1,5 +1,6 @@
 // Research checkpoints stay outside the web client and its asset graph.
 import { pathToFileURL } from 'node:url';
+import { kakashi } from './kakashi.ts';
 import { specialist } from './roles.ts';
 import { selectMove } from './selector.ts';
 import { belief } from './belief.ts';
@@ -21,6 +22,7 @@ function guide(kind, step) {
   return guides.get(path);
 }
 export function move({ model, view, seed, samples }) {
+  if (model === 'kakashi' || model === 'kakashi-2') return kakashi(model, view, seed, samples);
   const random = rng(seed);
   if (models.includes(model)) return decide(model, view, random, samples);
   if (model.startsWith('roles-') || model.startsWith('council-')) {

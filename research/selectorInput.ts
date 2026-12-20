@@ -31,6 +31,11 @@ export function alternatives(v: View, seed: number | Random, samples = 64) {
   const a = decide('ensemble', view, first, samples);
   const b = decide('league-hybrid-dqn', view, second, samples);
   if (a === b) return { a, b };
+  return { a, b, features: comparisonFeatures(view, moves, a, b) };
+}
+
+// Share the same ordered pair representation across the learned move selectors.
+export function comparisonFeatures(view: View, moves: number[], a: number, b: number) {
   const i = moves.indexOf(a),
     j = moves.indexOf(b);
   if (i < 0 || j < 0) throw Error('Invalid proposal');
@@ -63,5 +68,5 @@ export function alternatives(v: View, seed: number | Random, samples = 64) {
   const history = view.results?.slice(0, Math.max(0, (view.round ?? 1) - 1)) ?? [];
   const ratings = [1, 2, 3].map((d) => opponentStrength(history, (view.seat + d) % 4));
   features.push(...ratings, Math.min(...ratings), Math.max(...ratings));
-  return { a, b, features };
+  return features;
 }
