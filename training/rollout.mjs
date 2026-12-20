@@ -11,6 +11,7 @@ import { qValues, WIDTH, SECOND } from '../src/ai/engine/dqn.ts';
 
 const phases = ['trump', 'bid', 'play'];
 const dqn = process.argv.includes('--dqn');
+const scale = process.argv.includes('--scale');
 // All rows start with phase, legal count, chosen index, old log-probability
 // (PPO) or predicted Q (DQN), hand points and first-place credit. DQN also
 // stores a relative link to the same seat's third subsequent choice, or 0.
@@ -20,7 +21,7 @@ const maxActions = SEVEN_HANDS.reduce((total, size) => total + 1 + 4 + 4 * size,
 
 // Each group of 16 games covers every combination of learner seat and
 // omitted rival. Shuffle the three fixed rivals independently of the deal.
-const rivals = process.argv.includes('--scale')
+const rivals = scale
   ? ['league-ppo', 'league-dqn', 'advanced', 'intermediate']
   : ['math', 'flat', 'hybrid-ppo', 'hybrid-dqn'];
 function lineup(game, random) {
@@ -169,6 +170,7 @@ if (process.argv.includes('--audit')) {
     JSON.stringify({
       phases,
       stride,
+      ...(scale ? { rivals } : {}),
       hidden: dqn ? WIDTH : HIDDEN,
       ...(dqn ? { second: SECOND, steps: 3 } : {}),
       context: CONTEXT,

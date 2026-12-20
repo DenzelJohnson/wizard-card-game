@@ -1,0 +1,135 @@
+{
+  "metric_scope": "Cumulative training, including exploration and earlier policies",
+  "runs": [
+    {
+      "config": {
+        "learner": "dqn",
+        "seed": 4500301,
+        "rivals": [
+          "league-ppo",
+          "league-dqn",
+          "advanced",
+          "intermediate"
+        ],
+        "reward": "2 * (split first-place credit - 0.25)",
+        "workers": 3,
+        "games": 384,
+        "network": {
+          "phases": [
+            "trump",
+            "bid",
+            "play"
+          ],
+          "stride": 183,
+          "hidden": 48,
+          "second": 24,
+          "steps": 3,
+          "context": 48,
+          "action": 16,
+          "options": 8
+        },
+        "lr": 9e-05,
+        "torch": "2.16.0",
+        "numpy": "2.5.5",
+        "inputs": {
+          "dqn": "03224c2c317ed998f36484ea021ce86462c1d63442258856a682399669dd645c",
+          "ppo": "ce7bb068bb6b32734978d1a8565fcd2ce53f2033576e844556ff06bbaa9551cb"
+        },
+        "capacity": {
+          "trump": 4096,
+          "bid": 32768,
+          "play": 98304
+        },
+        "batches": {
+          "trump": [
+            1,
+            128
+          ],
+          "bid": [
+            4,
+            1024
+          ],
+          "play": [
+            8,
+            1024
+          ]
+        },
+        "sync": 10
+      },
+      "checkpoints": [
+        {
+          "file": "dqn-8192.json",
+          "step": 22,
+          "matches": 8192,
+          "decisions": 408518,
+          "points": 196.7786,
+          "exact": 0.679443,
+          "win_share": 0.248494,
+          "seconds": 13.12,
+          "sha256": "0291b09a6459a66a8cd49542d629cb9aa1138abc092ca720698e3fd4afe6aef8"
+        },
+        {
+          "file": "dqn-250000.json",
+          "step": 652,
+          "matches": 250000,
+          "decisions": 12347479,
+          "points": 161.5107,
+          "exact": 0.614785,
+          "win_share": 0.20038,
+          "seconds": 321.27,
+          "sha256": "1ad4f4884e0c3c4dbb6fee925688dcf446ca4601a3cdccfbc6e87c718b266baa"
+        }
+      ]
+    },
+    {
+      "config": {
+        "learner": "ppo",
+        "seed": 4500302,
+        "rivals": [
+          "league-ppo",
+          "league-dqn",
+          "advanced",
+          "intermediate"
+        ],
+        "reward": "2 * (split first-place credit - 0.25)",
+        "workers": 3,
+        "games": 384,
+        "network": {
+          "phases": [
+            "trump",
+            "bid",
+            "play"
+          ],
+          "stride": 182,
+          "hidden": 32,
+          "context": 48,
+          "action": 16,
+          "options": 8
+        },
+        "lr": 0.00019,
+        "torch": "2.16.0",
+        "numpy": "2.5.5",
+        "inputs": {
+          "dqn": "03224c2c317ed998f36484ea021ce86462c1d63442258856a682399669dd645c",
+          "ppo": "ce7bb068bb6b32734978d1a8565fcd2ce53f2033576e844556ff06bbaa9551cb"
+        },
+        "epochs": 2,
+        "minibatch": 2048,
+        "temperature": 1.5
+      },
+      "checkpoints": [
+        {
+          "file": "ppo-8192.json",
+          "step": 22,
+          "matches": 8192,
+          "decisions": 410088,
+          "points": 222.3767,
+          "exact": 0.703914,
+          "win_share": 0.331696,
+          "seconds": 16.27,
+          "sha256": "40f5d84cea79144ae4b1d18714582ccf56e02627e36d24110766f2a21cde393d"
+        }
+      ]
+    }
+  ]
+}
