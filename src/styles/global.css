@@ -344,13 +344,6 @@ legend {
   opacity: 0.9;
 }
 
-.home-hero__subtitle {
-  max-inline-size: 39rem;
-  margin: var(--space-4) auto 0;
-  color: #f4dfbd;
-  font-size: clamp(0.98rem, 2.5vw, 1.15rem);
-}
-
 .mode-selector {
   padding: clamp(var(--space-4), 3vw, var(--space-5));
   border: 1px solid rgb(240 203 114 / 28%);
@@ -815,7 +808,6 @@ button.mode-card--hard:focus-visible { transform: translateY(-0.25rem); }
     margin-block: var(--space-5);
   }
   .home-actions .button { min-block-size: 3.65rem; }
-  .home-hero__subtitle { margin-top: var(--space-2); }
   .home-hero__eyebrow { font-size: 0.67rem; letter-spacing: 0.12em; }
   .round-format__note { font-size: 0.82rem; }
 
