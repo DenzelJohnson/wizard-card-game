@@ -1,3 +1,4 @@
+import type { Computers, WizardRoom } from './types';
 import { PLAYERS, PLAYER_IDS, type GameAction, type GameState, type PlayerId } from '../game/types';
 
 export interface RoomMember {
@@ -15,6 +16,17 @@ const POSITION_ORDER: readonly SeatPosition[] = ['bottom', 'left', 'top', 'right
 export function botSeatsForHumanCount(humanSeatCount: number): PlayerId[] {
   const boundedCount = Math.max(2, Math.min(4, Math.trunc(humanSeatCount)));
   return PLAYER_IDS.slice(boundedCount);
+}
+
+export function roomComputers(room: Pick<WizardRoom, 'computers' | 'difficulty' | 'human_seat_count'>): Computers {
+  if (room.computers) return room.computers;
+  // Legacy rooms reserved the last seats for identical computers.
+  const model = room.difficulty === 'medium' ? 'classic-medium' : 'classic-easy';
+  return Object.fromEntries(botSeatsForHumanCount(room.human_seat_count).map(id => [id, model]));
+}
+
+export function computerName(player: typeof PLAYERS[number]): string {
+  return player.id === 'human' ? 'Sage' : player.name;
 }
 
 export function normalizeRoomCode(value: string): string {
@@ -75,7 +87,7 @@ export function stateWithRoomMembers(
     ...state,
     players: PLAYERS.map((player) => ({
       ...player,
-      name: names.get(player.id) ?? player.name,
+      name: names.get(player.id) ?? computerName(player),
       isHuman: names.has(player.id),
     })),
   };

@@ -1,7 +1,11 @@
+import type { HardModel, MediumModel } from '../ai/catalog';
 import type { Difficulty, GameAction, GameState, PlayerId } from '../game/types';
 import type { RoomMember } from './model';
 
 export type RoomStatus = 'lobby' | 'playing' | 'finished';
+
+export type ComputerModel = 'classic-easy' | MediumModel | HardModel;
+export type Computers = Readonly<Partial<Record<PlayerId, ComputerModel>>>;
 
 export interface WizardRoom {
   readonly id: string;
@@ -9,6 +13,7 @@ export interface WizardRoom {
   readonly host_user_id: string;
   readonly status: RoomStatus;
   readonly difficulty: Difficulty;
+  readonly computers?: Computers | null;
   readonly human_seat_count: number;
   readonly revision: number;
   readonly created_at: string;
@@ -23,8 +28,7 @@ export interface JoinedRoom {
 
 export interface CreateRoomInput {
   readonly displayName: string;
-  readonly difficulty: Difficulty;
-  readonly humanSeatCount: number;
+  readonly computers: Computers;
 }
 
 export interface JoinRoomInput {

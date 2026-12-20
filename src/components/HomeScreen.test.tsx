@@ -2,27 +2,26 @@ import { fireEvent, render, screen } from '@testing-library/react';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 
 import { ROUND_FORMAT_KEY } from '../storage/roundFormat';
-import { HomeScreen } from './HomeScreen';
+import { AISetup } from './HomeScreen';
 
-function renderHome(overrides: Partial<React.ComponentProps<typeof HomeScreen>> = {}) {
-  const props: React.ComponentProps<typeof HomeScreen> = {
+function renderSetup(overrides: Partial<React.ComponentProps<typeof AISetup>> = {}) {
+  const props: React.ComponentProps<typeof AISetup> = {
     hasSavedGame: false,
     storageWarning: false,
     onStart: vi.fn(),
     onContinue: vi.fn(),
-    onOnline: vi.fn(),
     ...overrides,
   };
 
-  render(<HomeScreen {...props} />);
+  render(<AISetup {...props} />);
   return props;
 }
 
-describe('HomeScreen', () => {
+describe('AISetup', () => {
   afterEach(() => localStorage.removeItem(ROUND_FORMAT_KEY));
 
   it('remembers a shared Easy and Medium setting and never applies it to Hard', () => {
-    const props = renderHome();
+    const props = renderSetup();
     expect(screen.getByRole('radio', { name: '7 → 1 → 7' })).toBeChecked();
     fireEvent.click(screen.getByRole('radio', { name: '1 → 15' }));
     fireEvent.click(screen.getByRole('button', { name: 'Easy' }));
@@ -38,7 +37,7 @@ describe('HomeScreen', () => {
 
   it('applies the selected format only after confirming a new solo game', () => {
     localStorage.setItem(ROUND_FORMAT_KEY, 'classic');
-    const props = renderHome({ hasSavedGame: true });
+    const props = renderSetup({ hasSavedGame: true });
     expect(screen.getByRole('radio', { name: '1 → 15' })).toBeChecked();
     fireEvent.click(screen.getByRole('button', { name: 'Medium' }));
     fireEvent.change(screen.getByRole('combobox'), { target: { value: 'stat-256' } });
@@ -48,14 +47,8 @@ describe('HomeScreen', () => {
     expect(props.onStart).toHaveBeenCalledWith('medium', 'stat-256', 'classic');
   });
 
-  it('opens online multiplayer from the home screen', () => {
-    const props = renderHome();
-    fireEvent.click(screen.getByRole('button', { name: 'Play Online' }));
-    expect(props.onOnline).toHaveBeenCalledOnce();
-  });
-
   it('starts Easy mode immediately when no saved game exists', () => {
-    const props = renderHome();
+    const props = renderSetup();
     const easyButton = screen.getByRole('button', { name: 'Easy' });
 
     expect(easyButton).not.toHaveAttribute('aria-label');
@@ -67,7 +60,7 @@ describe('HomeScreen', () => {
   });
 
   it('keeps Medium in the original order and defaults to Classic Medium', () => {
-    const props = renderHome();
+    const props = renderSetup();
     fireEvent.click(screen.getByRole('button', { name: 'Medium' }));
     expect(props.onStart).not.toHaveBeenCalled();
     expect(screen.getByRole('combobox', { name: 'Opponent model' })).toHaveValue('classic-medium');
@@ -86,7 +79,7 @@ describe('HomeScreen', () => {
   });
 
   it('keeps selections separate and restores focus to the correct mode button', () => {
-    const props = renderHome();
+    const props = renderSetup();
     const medium = screen.getByRole('button', { name: 'Medium' });
     fireEvent.click(medium);
     fireEvent.change(screen.getByRole('combobox'), { target: { value: 'statistical' } });
@@ -106,7 +99,7 @@ describe('HomeScreen', () => {
   });
 
   it('lists the twelve Hard models in benchmark order with their flame counts', () => {
-    const props = renderHome();
+    const props = renderSetup();
     fireEvent.click(screen.getByRole('button', { name: 'Hard' }));
     const select = screen.getByRole('combobox', { name: 'Opponent model' });
     expect(select).toHaveValue('math');
@@ -144,7 +137,7 @@ describe('HomeScreen', () => {
     ['league-ppo', '47.85%', 'Rank 11 of 22'],
     ['dqn', '47.15%', 'Rank 12 of 22'],
   ])('shows the trained %s result and starts the selected policy', (model, share, rank) => {
-    const props = renderHome();
+    const props = renderSetup();
     fireEvent.click(screen.getByRole('button', { name: 'Hard' }));
     fireEvent.change(screen.getByRole('combobox'), { target: { value: model } });
     expect(screen.getByRole('link', { name: /benchmark rankings/ })).toHaveTextContent(
@@ -157,7 +150,7 @@ describe('HomeScreen', () => {
   });
 
   it('keeps the model selection when confirming a replacement', () => {
-    const props = renderHome({ hasSavedGame: true });
+    const props = renderSetup({ hasSavedGame: true });
     fireEvent.click(screen.getByRole('button', { name: 'Hard' }));
     fireEvent.change(screen.getByRole('combobox'), { target: { value: 'flat' } });
     fireEvent.click(screen.getByRole('button', { name: 'Start Hard match' }));
@@ -167,18 +160,18 @@ describe('HomeScreen', () => {
   });
 
   it('shows Continue Game only for a saved match and invokes it', () => {
-    const withoutSave = renderHome();
+    const withoutSave = renderSetup();
     expect(screen.queryByRole('button', { name: 'Continue Game' })).not.toBeInTheDocument();
     expect(withoutSave.onContinue).not.toHaveBeenCalled();
 
-    const withSave = renderHome({ hasSavedGame: true });
+    const withSave = renderSetup({ hasSavedGame: true });
     fireEvent.click(screen.getByRole('button', { name: 'Continue Game' }));
 
     expect(withSave.onContinue).toHaveBeenCalledOnce();
   });
 
   it('requires confirmation before replacing a saved match', () => {
-    const props = renderHome({ hasSavedGame: true });
+    const props = renderSetup({ hasSavedGame: true });
 
     fireEvent.click(screen.getByRole('button', { name: 'Easy' }));
 
@@ -194,7 +187,7 @@ describe('HomeScreen', () => {
   });
 
   it('cancels new-game confirmation and restores focus to Easy', () => {
-    const props = renderHome({ hasSavedGame: true });
+    const props = renderSetup({ hasSavedGame: true });
     const easyButton = screen.getByRole('button', { name: 'Easy' });
 
     fireEvent.click(easyButton);
@@ -206,7 +199,7 @@ describe('HomeScreen', () => {
   });
 
   it('closes new-game confirmation with Escape', () => {
-    renderHome({ hasSavedGame: true });
+    renderSetup({ hasSavedGame: true });
     const easyButton = screen.getByRole('button', { name: 'Easy' });
 
     fireEvent.click(easyButton);
@@ -217,7 +210,7 @@ describe('HomeScreen', () => {
   });
 
   it('keeps confirmation modal by making the background inert and containing focus', () => {
-    renderHome({ hasSavedGame: true });
+    renderSetup({ hasSavedGame: true });
     const easyButton = screen.getByRole('button', { name: 'Easy' });
 
     fireEvent.click(easyButton);
@@ -240,27 +233,10 @@ describe('HomeScreen', () => {
   });
 
   it('shows a nonblocking storage warning', () => {
-    renderHome({ storageWarning: true });
+    renderSetup({ storageWarning: true });
 
     expect(screen.getByRole('status')).toHaveTextContent(
       /this match can continue, but resume may be unavailable/i,
     );
-  });
-
-  it('opens the rules from home, closes with Escape, and restores focus', async () => {
-    renderHome();
-    const rulesButton = screen.getByRole('button', { name: 'Rules' });
-
-    fireEvent.click(rulesButton);
-    expect(screen.getByRole('dialog', { name: 'How to play Wizard' })).toHaveTextContent(
-      /60-card deck/i,
-    );
-
-    fireEvent.keyDown(screen.getByRole('dialog', { name: 'How to play Wizard' }), {
-      key: 'Escape',
-    });
-
-    expect(screen.queryByRole('dialog', { name: 'How to play Wizard' })).not.toBeInTheDocument();
-    expect(rulesButton).toHaveFocus();
   });
 });

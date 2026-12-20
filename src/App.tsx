@@ -1,14 +1,34 @@
+import { useState } from 'react';
+import { SiteMenu, type Destination } from './components/SiteMenu';
 import type { Difficulty, RoundFormat } from './game/types';
 import type { Model } from './ai/engine';
 import { useWizardGame } from './app/useWizardGame';
 import { useOnlineGame } from './app/useOnlineGame';
 import { GameTable } from './components/GameTable';
-import { HomeScreen } from './components/HomeScreen';
+import { AISetup, HomeScreen } from './components/HomeScreen';
 import { OnlineLobby } from './components/OnlineLobby';
 
 export function App() {
   const game = useWizardGame();
   const online = useOnlineGame();
+  const [showAI, setShowAI] = useState(false);
+  const phase = online.state?.phase ?? game.state?.phase;
+  const navigate = (page: Destination) => {
+    if (online.status === 'entry' && page === 'friends') return;
+    if (
+      online.status === 'lobby' &&
+      !window.confirm(
+        online.room?.host_user_id === online.userId ? 'Close this room for everyone?' : 'Leave this room?',
+      )
+    )
+      return;
+    if (phase === 'round-result' && !window.confirm('Abandon this match?')) return;
+    if (online.status !== 'closed') online.leave();
+    if (game.screen === 'game') game.abandonGame();
+    setShowAI(page === 'ai');
+    if (page === 'friends') online.open();
+  };
+  const live = phase && phase !== 'match-result' && phase !== 'round-result';
   const developmentSeed = developmentSeedForSearch(
     typeof window === 'undefined' ? '' : window.location.search,
     import.meta.env.DEV,
@@ -18,8 +38,9 @@ export function App() {
     game.startGame(difficulty, developmentSeed, model, roundFormat);
   };
 
+  let screen;
   if (online.status === 'game' && online.state !== null && online.localPlayerId !== null) {
-    return (
+    screen = (
       <GameTable
         state={online.state}
         legalActions={online.legalActions}
@@ -33,10 +54,8 @@ export function App() {
         canRestartMatch={false}
       />
     );
-  }
-
-  if (online.status === 'entry' || online.status === 'lobby') {
-    return (
+  } else if (online.status === 'entry' || online.status === 'lobby') {
+    screen = (
       <OnlineLobby
         status={online.status}
         loading={online.loading}
@@ -50,10 +69,8 @@ export function App() {
         onLeave={online.leave}
       />
     );
-  }
-
-  if (game.screen === 'game' && game.state !== null) {
-    return (
+  } else if (game.screen === 'game' && game.state !== null) {
+    screen = (
       <GameTable
         state={game.state}
         allowHints
@@ -61,31 +78,41 @@ export function App() {
         onAction={game.dispatchHuman}
         storageWarning={game.storageWarning}
         onContinueRound={game.acknowledgeRound}
-        onRestart={() => start(
-          game.state?.difficulty ?? 'easy',
-          game.state?.hardModel ?? game.state?.mediumModel,
-          game.state?.roundFormat,
-        )}
-        onHome={game.abandonGame}
+        onRestart={() =>
+          start(
+            game.state?.difficulty ?? 'easy',
+            game.state?.hardModel ?? game.state?.mediumModel,
+            game.state?.roundFormat,
+          )
+        }
+        onHome={() => {
+          setShowAI(false);
+          game.abandonGame();
+        }}
       />
     );
+  } else if (showAI) {
+    screen = (
+      <AISetup
+        hasSavedGame={game.hasSavedGame}
+        storageWarning={game.storageWarning}
+        onStart={start}
+        onContinue={game.continueGame}
+      />
+    );
+  } else {
+    screen = <HomeScreen navigate={navigate} />;
   }
 
   return (
-    <HomeScreen
-      hasSavedGame={game.hasSavedGame}
-      storageWarning={game.storageWarning}
-      onStart={start}
-      onContinue={game.continueGame}
-      onOnline={online.open}
-    />
+    <>
+      {!live && <SiteMenu navigate={navigate} />}
+      {screen}
+    </>
   );
 }
 
-export function developmentSeedForSearch(
-  search: string,
-  enabled: boolean,
-): number | undefined {
+export function developmentSeedForSearch(search: string, enabled: boolean): number | undefined {
   if (!enabled) {
     return undefined;
   }

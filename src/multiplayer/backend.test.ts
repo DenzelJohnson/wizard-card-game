@@ -32,12 +32,11 @@ describe('Supabase online backend', () => {
     const client = fakeClient();
     const backend = createSupabaseBackend(client as never);
     await expect(backend.createRoom({
-      displayName: 'Denzel', difficulty: 'medium', humanSeatCount: 3,
+      displayName: 'Denzel', computers: { ember: 'advanced', rowan: 'math' },
     })).resolves.toEqual({ roomId: 'room-1', roomCode: 'ABC123', seatId: 'human' });
-    expect(client.rpc).toHaveBeenCalledWith('create_wizard_room', {
+    expect(client.rpc).toHaveBeenCalledWith('create_configured_wizard_room', {
       p_display_name: 'Denzel',
-      p_difficulty: 'medium',
-      p_human_seat_count: 3,
+      p_computers: { ember: 'advanced', rowan: 'math' },
     });
   });
 

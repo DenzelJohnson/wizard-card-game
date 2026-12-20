@@ -42,18 +42,14 @@ function accessibleTableState(overrides: Partial<GameState> = {}): GameState {
 describe('screen accessibility contracts', () => {
   it('keeps the home screen to one main landmark with ordered headings and named actions', () => {
     const { container } = render(
-      <HomeScreen
-        hasSavedGame
-        storageWarning={false}
-        onStart={vi.fn()}
-        onContinue={vi.fn()}
-      />,
+      <HomeScreen navigate={vi.fn()} />,
     );
 
     expect(screen.getAllByRole('main')).toHaveLength(1);
     expect(screen.getByRole('heading', { level: 1, name: 'Wizard' })).toBeInTheDocument();
-    expect(screen.getByRole('heading', { level: 2, name: 'Choose a mode' })).toBeInTheDocument();
-    expect(screen.getByRole('button', { name: 'Hard' })).toBeEnabled();
+    expect(screen.getAllByRole('button')).toHaveLength(2);
+    expect(screen.getByRole('button', { name: 'Play vs AI' })).toBeEnabled();
+    expect(screen.getByRole('button', { name: 'Play vs Friends' })).toBeEnabled();
     for (const action of screen.getAllByRole('button')) {
       expect(action).toHaveAccessibleName();
     }

@@ -2,7 +2,7 @@
 
 Play solo against three computer opponents or open a private room for up to four people.
 Every mode starts with the same **7 → 1 → 7** schedule used in our AI tournaments.
-On the home screen, **Easy & Medium rounds** lets you switch those two solo modes
+Under **Play vs AI**, **Easy & Medium rounds** lets you switch those two solo modes
 to **1 → 15**. The browser remembers your preference for new matches. Resuming
 or restarting a match keeps that match’s original schedule. Hard and online
 rooms always use 7 → 1 → 7 for new games.
@@ -18,6 +18,7 @@ rooms always use 7 → 1 → 7 for new games.
 | **Medium** | Choose from eight models, from Classic Medium through Simulates Possible Outcomes · 256 samples. | Classic Medium |
 | **Hard** | Choose from twelve models in fixed-benchmark order, highest first. One to four 🔥 indicate the strength group. | Purely Mathematical |
 
+Choose **Play vs AI** to continue a saved game or choose a difficulty.
 In Medium and Hard, select an **Opponent model** and start the match. The three
 opponents use the same strategy with separate hands and independent decisions.
 The score sheet shows your selection. Continuing or restarting keeps it.
@@ -172,10 +173,15 @@ a winner.
 
 ## Online multiplayer
 
-Choose **Play Online**, enter a display name, and either create a room or join one with its
-six-character code. A host selects two, three, or four human seats plus Easy or Medium computers;
-the game can start when every human seat is occupied. Each player sees the shared table with their
+Choose **Play vs Friends**, enter a display name, and either create a room or join one with its
+six-character code. Set each seat to Person or Computer, keeping at least two people.
+The first Person seat belongs to the host. Each computer has its own Easy, Medium or Hard
+setting, with the same Medium and Hard models as solo play. The host can start when all
+people have joined. Each player sees the shared table with their
 own seat at the bottom and only their own hand.
+
+Before deploying this client, apply the [room computers migration](supabase/migrations/20261220062536_room_computers.sql)
+to enable configured room creation. Older rooms keep their original settings.
 
 Online rooms use anonymous Supabase identities, PostgreSQL row-level security, and private
 Realtime channels. The host browser validates actions with the game engine and advances computer

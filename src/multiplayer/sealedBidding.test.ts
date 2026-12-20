@@ -1,8 +1,10 @@
 import { describe, expect, it } from 'vitest';
 
-import { createMatch, reduceGame } from '../game/state';
+import { modelAction } from '../ai/modelAction';
+import { createMatch, legalActions, reduceGame } from '../game/state';
 import type { GameAction, GameState } from '../game/types';
 import type { RoomMember } from './model';
+import { computerAction } from './computerAction';
 import { sealedBidState } from './sealedBidding';
 
 const members: readonly RoomMember[] = [
@@ -36,6 +38,34 @@ describe('sealed online bidding', () => {
       { playerId: 'human', bid: 1 },
       { playerId: 'ember', bid: 0 },
     ]));
+  });
+
+  it('runs separate hard and medium policies for interleaved computer seats', () => {
+    // This opening puts a Wizard up with the first seat as dealer.
+    const dealt = reduceGame(createMatch(56), { type: 'DEAL_ROUND' });
+    expect(dealt.phase).toBe('choose-trump');
+    const trump = computerAction(dealt, 'ppo')!.action;
+    expect(trump).toEqual(modelAction(dealt, 'ppo'));
+    const state = reduceGame(dealt, trump);
+    const people = [
+      { ...members[0], seat_id: 'ember' as const },
+      { ...members[1], seat_id: 'mira' as const },
+    ];
+    const playing = sealedBidState(state, [
+      { type: 'PLACE_BID', playerId: 'ember', bid: 1 },
+      { type: 'PLACE_BID', playerId: 'mira', bid: 2 },
+    ], people, { human: 'ppo', rowan: 'advanced' })!;
+    expect(playing.phase).toBe('playing');
+    expect(playing.rng).toEqual(state.rng);
+    for (const [playerId, model] of [['human', 'ppo'], ['rowan', 'advanced']] as const) {
+      const expected = modelAction({ ...state, activePlayerId: playerId }, model);
+      expect(playing.bids).toContainEqual(expect.objectContaining({ playerId, bid: 'bid' in expected && expected.bid }));
+    }
+    const second = reduceGame(playing, legalActions(playing)[0]);
+    expect(second.activePlayerId).toBe('rowan');
+    expect(computerAction(second, 'advanced')?.action).toEqual(modelAction(second, 'advanced'));
+    expect(second.hardModel).toBeUndefined();
+    expect(second.mediumModel).toBeUndefined();
   });
 
   it('rejects a duplicate or non-member bid submission', () => {

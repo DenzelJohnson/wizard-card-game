@@ -1,23 +1,34 @@
 import { handSize } from '../game/format';
-import { estimateMediumBid } from '../ai/medium';
-import { nextRandom } from '../game/deck';
+import { computerAction } from './computerAction';
+import type { Computers } from './types';
 import { nextPlayerId, reduceGame } from '../game/state';
-import type { GameAction, GameState, PlayerId, RngState } from '../game/types';
-import { botSeatsForHumanCount, type RoomMember } from './model';
+import { PLAYER_IDS, type GameAction, type GameState, type PlayerId } from '../game/types';
+import { roomComputers, type RoomMember } from './model';
 
 export function sealedBidState(
   state: GameState,
   submissions: readonly GameAction[],
   members: readonly RoomMember[],
+  computers: Computers = roomComputers({ difficulty: state.difficulty, human_seat_count: members.length }),
 ): GameState | null {
   if (state.phase !== 'bidding' || state.activePlayerId === null) return null;
 
   const humanBids = humanBidValues(state, submissions, members);
   if (humanBids === null) return null;
 
-  const botBids = botBidValues(state, botSeatsForHumanCount(members.length));
-  const bids = { ...humanBids, ...botBids.bids };
-  let next: GameState = { ...state, rng: botBids.rng };
+  // All computers bid from the same snapshot, before any bids are applied.
+  let rng = state.rng;
+  const bids = { ...humanBids };
+  for (const playerId of PLAYER_IDS) {
+    const model = computers[playerId];
+    if (!model) continue;
+    if (bids[playerId] !== undefined) return null;
+    const choice = computerAction({ ...state, activePlayerId: playerId, rng }, model);
+    if (choice?.action.type !== 'PLACE_BID') return null;
+    bids[playerId] = choice.action.bid;
+    rng = choice.rng;
+  }
+  let next: GameState = { ...state, rng };
   let playerId = state.activePlayerId;
 
   for (let count = 0; count < 4; count += 1) {
@@ -56,25 +67,4 @@ function humanBidValues(
   }
 
   return [...humanSeatIds].every((playerId) => bids[playerId] !== undefined) ? bids : null;
-}
-
-function botBidValues(
-  state: GameState,
-  botSeatIds: readonly PlayerId[],
-): { readonly bids: Partial<Record<PlayerId, number>>; readonly rng: RngState } {
-  const bids: Partial<Record<PlayerId, number>> = {};
-  let rng = state.rng;
-
-  for (const playerId of botSeatIds) {
-    if (state.difficulty === 'medium') {
-      bids[playerId] = estimateMediumBid(state.hands[playerId], state.trump, handSize(state));
-      continue;
-    }
-
-    const next = nextRandom(rng);
-    bids[playerId] = Math.floor(next.value * (handSize(state) + 1));
-    rng = next.state;
-  }
-
-  return { bids, rng };
 }

@@ -52,12 +52,35 @@ describe('App', () => {
     window.history.replaceState({}, '', '/');
   });
 
+  it('shows the four menu actions and restores focus after reading the rules', () => {
+    useWizardGameMock.mockReturnValue(controller());
+    render(<App />);
+    const menu = screen.getByRole('button', { name: 'Menu' });
+    expect(screen.queryByText('Read the Rules')).toBeNull();
+    fireEvent.click(menu);
+    const nav = within(screen.getByRole('navigation'));
+    expect(nav.getAllByRole('button').slice(1).map(b => b.textContent))
+      .toEqual(['Home', 'Play vs AI', 'Play vs Friends', 'Read the Rules']);
+    fireEvent.click(nav.getByText('Read the Rules'));
+    const rules = screen.getByRole('dialog', { name: 'How to play Wizard' });
+    expect(rules).toHaveTextContent(/60-card deck/i);
+    fireEvent.keyDown(rules, { key: 'Escape' });
+    expect(menu).toHaveFocus();
+    expect(menu).toHaveAttribute('aria-expanded', 'false');
+    fireEvent.click(menu);
+    fireEvent.click(nav.getByText('Play vs AI'));
+    expect(screen.getByRole('heading', { name: 'Play vs AI' })).toBeInTheDocument();
+    fireEvent.click(menu);
+    fireEvent.click(nav.getByText('Home'));
+    expect(screen.getByRole('heading', { name: 'Wizard' })).toBeInTheDocument();
+  });
+
   it('opens the online room flow from home', () => {
     const online = onlineController();
     useOnlineGameMock.mockReturnValue(online);
     useWizardGameMock.mockReturnValue(controller());
     render(<App />);
-    fireEvent.click(screen.getByRole('button', { name: 'Play Online' }));
+    fireEvent.click(screen.getByRole('button', { name: 'Play vs Friends' }));
     expect(online.open).toHaveBeenCalledOnce();
   });
 
@@ -67,6 +90,7 @@ describe('App', () => {
     render(<App />);
 
     expect(screen.getByRole('heading', { name: 'Wizard' })).toBeInTheDocument();
+    fireEvent.click(screen.getByRole('button', { name: 'Play vs AI' }));
     fireEvent.click(screen.getByRole('button', { name: 'Easy' }));
     expect(startGame).toHaveBeenCalledWith('easy', undefined, undefined, 'seven');
   });
@@ -76,6 +100,7 @@ describe('App', () => {
     useWizardGameMock.mockReturnValue(controller({ startGame }));
     render(<App />);
 
+    fireEvent.click(screen.getByRole('button', { name: 'Play vs AI' }));
     fireEvent.click(screen.getByRole('button', { name: 'Medium' }));
 
     expect(startGame).not.toHaveBeenCalled();
@@ -90,6 +115,7 @@ describe('App', () => {
     useWizardGameMock.mockReturnValue(controller({ startGame }));
     render(<App />);
 
+    fireEvent.click(screen.getByRole('button', { name: 'Play vs AI' }));
     fireEvent.click(screen.getByRole('button', { name: 'Easy' }));
 
     expect(startGame).toHaveBeenCalledWith('easy', 42, undefined, 'seven');
@@ -101,6 +127,7 @@ describe('App', () => {
     useWizardGameMock.mockReturnValue(controller({ startGame }));
     render(<App />);
 
+    fireEvent.click(screen.getByRole('button', { name: 'Play vs AI' }));
     fireEvent.click(screen.getByRole('button', { name: 'Easy' }));
 
     expect(startGame).toHaveBeenCalledWith('easy', -1, undefined, 'seven');
@@ -114,6 +141,7 @@ describe('App', () => {
       useWizardGameMock.mockReturnValue(controller({ startGame }));
       render(<App />);
 
+      fireEvent.click(screen.getByRole('button', { name: 'Play vs AI' }));
       fireEvent.click(screen.getByRole('button', { name: 'Easy' }));
 
       expect(startGame).toHaveBeenCalledWith('easy', undefined, undefined, 'seven');
@@ -131,6 +159,7 @@ describe('App', () => {
     );
 
     render(<App />);
+    fireEvent.click(screen.getByRole('button', { name: 'Play vs AI' }));
     fireEvent.click(screen.getByRole('button', { name: 'Continue Game' }));
 
     expect(continueGame).toHaveBeenCalledOnce();
@@ -142,6 +171,7 @@ describe('App', () => {
 
     render(<App />);
 
+    expect(screen.queryByRole('navigation')).toBeNull();
     expect(screen.getByRole('heading', { name: 'Wizard game table' })).toBeInTheDocument();
     expect(screen.getByTestId('game-state')).toHaveAttribute('data-round', '1');
     expect(screen.queryByText('Round 1 of 15')).not.toBeInTheDocument();

@@ -54,20 +54,27 @@ test('creates a private room, joins from another browser, and starts a shared ga
 
   try {
     await host.goto(baseUrl);
+    await openAISetup(host);
     await host.getByRole('radio', { name: '1 → 15' }).check();
-    await host.getByRole('button', { name: 'Play Online' }).click();
+    await host.getByRole('button', { name: 'Menu' }).click();
+    await host.getByRole('button', { name: 'Play vs Friends' }).click();
     await host.getByLabel('Your name').fill('Denzel');
+    await host.getByLabel('Player 3 difficulty').selectOption('medium');
+    await host.getByLabel('Player 3 opponent model').selectOption('advanced');
+    await host.getByLabel('Player 4 difficulty').selectOption('hard');
+    await host.getByLabel('Player 4 opponent model').selectOption('ppo');
     await host.getByRole('button', { name: 'Create Room' }).click();
     const heading = host.getByRole('heading', { name: /^Room [A-Z0-9]{6}$/ });
     await expect(heading).toBeVisible({ timeout: 20_000 });
     const code = (await heading.textContent())?.replace('Room ', '') ?? '';
 
     await guest.goto(baseUrl);
-    await guest.getByRole('button', { name: 'Play Online' }).click();
+    await guest.getByRole('button', { name: 'Play vs Friends' }).click();
     await guest.getByLabel('Your name').fill('Alex');
     await guest.getByLabel('Room code').fill(code);
     await guest.getByRole('button', { name: 'Join Room' }).click();
     await expect(guest.getByRole('heading', { name: `Room ${code}` })).toBeVisible({ timeout: 20_000 });
+    await expect(guest.getByText(/Computer · hard · Purely Self Trained · PPO/i)).toBeVisible();
     await expect(host.getByText('2 of 2 people joined')).toBeVisible({ timeout: 20_000 });
 
     await host.getByRole('button', { name: 'Start Game' }).click();
@@ -150,6 +157,30 @@ test('creates a private room, joins from another browser, and starts a shared ga
   }
 });
 
+test('navigates the two play modes and configures independent seats', async ({ page }) => {
+  await page.goto('/');
+  await expect(page.getByRole('main').getByRole('button')).toHaveCount(2);
+  await page.getByRole('button', { name: 'Play vs Friends' }).click();
+  await expect(page.getByRole('heading', { name: 'Play with friends' })).toBeVisible();
+  await page.getByLabel('Player 4 type').selectOption('person');
+  await page.getByLabel('Player 1 type').selectOption('computer');
+  await page.getByLabel('Player 1 difficulty').selectOption('hard');
+  await page.getByLabel('Player 3 difficulty').selectOption('medium');
+  await expect(page.getByLabel('Player 1 opponent model').locator('option')).toHaveCount(12);
+  await expect(page.getByLabel('Player 3 opponent model').locator('option')).toHaveCount(8);
+  await expectNoDocumentOverflow(page);
+  const menu = page.getByRole('button', { name: 'Menu' });
+  await menu.click();
+  await page.keyboard.press('Escape');
+  await expect(menu).toBeFocused();
+  await menu.click();
+  await page.getByRole('button', { name: 'Home' }).click();
+  await openAISetup(page);
+  await page.getByRole('button', { name: 'Easy' }).click();
+  await expect(page.getByRole('heading', { name: 'Wizard game table' })).toBeVisible();
+  await expect(menu).toHaveCount(0);
+});
+
 test('defaults to seven and saves the Easy and Medium setting separately from the match', async ({ page }) => {
   await openFresh(page, SEED_PATH);
   const standard = page.getByRole('radio', { name: '7 → 1 → 7' });
@@ -169,8 +200,10 @@ test('defaults to seven and saves the Easy and Medium setting separately from th
   await expect(page.locator('.human-hand [data-card-id]')).toHaveCount(7);
   await expect(page.locator('.bid-panel button')).toHaveCount(8);
   await page.reload();
+  await openAISetup(page);
   await classic.check();
   await page.reload();
+  await openAISetup(page);
   await expect(classic).toBeChecked();
   await page.getByRole('button', { name: 'Continue Game' }).click();
   await reachHumanPhase(page, 'bidding');
@@ -186,6 +219,7 @@ test('defaults to seven and saves the Easy and Medium setting separately from th
   await page.getByRole('button', { name: 'Score Sheet' }).click();
   await expect(page.getByText('Medium · Tracks played cards, opponent bids, and missing suits')).toBeVisible();
   await page.reload();
+  await openAISetup(page);
   await page.getByRole('button', { name: 'Easy' }).click();
   await page.getByRole('button', { name: 'Start New Game' }).click();
   await reachHumanPhase(page, 'bidding');
@@ -208,6 +242,7 @@ for (const [model, label] of [
   test(`plays a hand with the released ${model} model and resumes its score sheet`, async ({ page }, testInfo) => {
     const base = String(testInfo.project.use.baseURL);
     await page.goto(base);
+    await openAISetup(page);
     await page.getByRole('button', { name: 'Hard', exact: true }).click();
     const picker = page.getByRole('combobox', { name: 'Opponent model' });
     await picker.selectOption(model);
@@ -220,6 +255,7 @@ for (const [model, label] of [
     await page.getByRole('button', { name: 'Bid 2', exact: true }).click();
     await driveUntilPhase(page, 'round-result');
     await page.reload();
+    await openAISetup(page);
     await page.getByRole('button', { name: 'Continue Game' }).click();
     await page.getByRole('button', { name: 'Score Sheet' }).click();
     await expect(page.getByText(`Hard · ${label}`)).toBeVisible();
@@ -287,6 +323,7 @@ test('selects a Hard model, resumes a seven-card deal and reveals bids together'
   await expect(page.locator('.bid-panel button')).toHaveCount(8);
   await expect(page.locator('.opponent-seats .seat-table-stats small').filter({hasText:'Bid'})).toHaveCount(0);
   await page.reload();
+  await openAISetup(page);
   await page.getByRole('button',{name:'Continue Game'}).click();
   await reachHumanPhase(page,'playing');
   await expect(page.locator('.opponent-seats .seat-table-stats small').filter({hasText:'Bid'})).toHaveCount(3);
@@ -535,6 +572,7 @@ test.describe('normal-motion resume flows', () => {
     const saved = await captureAuthoritativeView(page);
 
     await page.reload();
+    await openAISetup(page);
     await expect(page.getByRole('button', { name: 'Continue Game' })).toBeVisible();
     await page.getByRole('button', { name: 'Continue Game' }).click();
 
@@ -561,6 +599,7 @@ test.describe('normal-motion resume flows', () => {
     const saved = await captureAuthoritativeView(page);
 
     await page.reload();
+    await openAISetup(page);
     await expect(page.getByRole('button', { name: 'Continue Game' })).toBeVisible();
     await page.getByRole('button', { name: 'Continue Game' }).click();
 
@@ -578,8 +617,9 @@ test('uses native modal dialogs with focus containment, restoration, and describ
   test.skip(testInfo.project.name !== 'desktop-chromium', 'desktop dialog coverage');
 
   await openFresh(page, SEED_PATH);
-  const rulesButton = page.getByRole('button', { name: 'Rules' });
-  await rulesButton.click();
+  const menu = page.getByRole('button', { name: 'Menu' });
+  await menu.click();
+  await page.getByRole('button', { name: 'Read the Rules' }).click();
   const rulesDialog = page.getByRole('dialog', { name: 'How to play Wizard' });
   await expectNativeModal(rulesDialog);
   await expect(page.getByRole('button', { name: 'Close rules' })).toBeFocused();
@@ -587,11 +627,12 @@ test('uses native modal dialogs with focus containment, restoration, and describ
   await expect(page.getByRole('button', { name: 'Close rules' })).toBeFocused();
   await page.keyboard.press('Escape');
   await expect(rulesDialog).toBeHidden();
-  await expect(rulesButton).toBeFocused();
+  await expect(menu).toBeFocused();
 
   await page.getByRole('button', { name: 'Easy' }).click();
   await waitForHumanDecision(page);
   await page.reload();
+  await openAISetup(page);
   await expect(page.getByRole('button', { name: 'Continue Game' })).toBeVisible();
 
   const easyButton = page.getByRole('button', { name: 'Easy' });
@@ -770,6 +811,12 @@ async function openFresh(page: Page, pathName: string): Promise<void> {
   await page.evaluate(() => window.localStorage.clear());
   await page.goto(pathName);
   await expect(page.getByRole('heading', { name: 'Wizard' })).toBeVisible();
+  await openAISetup(page);
+}
+
+async function openAISetup(page: Page): Promise<void> {
+  await page.getByRole('button', { name: 'Play vs AI' }).click();
+  await expect(page.getByRole('heading', { name: 'Play vs AI' })).toBeVisible();
 }
 
 function gameState(page: Page): Locator {

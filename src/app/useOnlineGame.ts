@@ -1,14 +1,13 @@
 import { handSize } from '../game/format';
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 
-import { chooseEasyAction } from '../ai/easy';
-import { chooseMediumAction } from '../ai/medium';
+import { computerAction } from '../multiplayer/computerAction';
 import { createMatch, legalActions as engineLegalActions, reduceGame } from '../game/state';
 import type { GameAction, GameState, PlayerId } from '../game/types';
 import { createSupabaseBackend, multiplayerErrorMessage, type OnlineBackend } from '../multiplayer/backend';
 import {
   actionBelongsToSeat,
-  botSeatsForHumanCount,
+  roomComputers,
   playerStatePayloads,
   stateWithRoomMembers,
   type RoomMember,
@@ -263,7 +262,9 @@ export function useOnlineGame(options: OnlineGameOptions = {}): OnlineGameContro
         action.type !== 'PLACE_BID' &&
         engineLegalActions(authoritative).some((candidate) => actionsEqual(candidate, action)),
       );
-      const sealed = sealedBidState(authoritative, pending.map(({ action }) => action), membersRef.current);
+      const sealed = sealedBidState(
+        authoritative, pending.map(({ action }) => action), membersRef.current, roomComputers(nextRoom),
+      );
       if (sealed !== null) {
         void commitHostState(authoritative, sealed);
         return;
@@ -439,12 +440,10 @@ export function useOnlineGame(options: OnlineGameOptions = {}): OnlineGameContro
       return () => clearTimeout(timer);
     }
 
-    const bots = botSeatsForHumanCount(currentRoom.human_seat_count);
-    if (current.activePlayerId !== null && bots.includes(current.activePlayerId) && ['choose-trump', 'playing'].includes(current.phase)) {
+    const model = current.activePlayerId && roomComputers(currentRoom)[current.activePlayerId];
+    if (model && ['choose-trump', 'playing'].includes(current.phase)) {
       const timer = setTimeout(() => {
-        const choice = current.difficulty === 'medium'
-          ? chooseMediumAction(current, bots)
-          : chooseEasyAction(current, bots);
+        const choice = computerAction(current, model);
         if (choice === null || authoritativeStateRef.current !== current) return;
         const consumed = { ...current, rng: choice.rng };
         authoritativeStateRef.current = consumed;

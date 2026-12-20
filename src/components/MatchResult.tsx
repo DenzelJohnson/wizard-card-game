@@ -52,7 +52,7 @@ export function MatchResult({ state, onNewMatch, onHome, showNewMatch = true }: 
       </h1>
       <p className="match-result__announcement" role="status" aria-live="polite">
         {winners.length === 1
-          ? `${winners[0]} win${winnerIds[0] === 'human' ? '' : 's'} with ${formatNumber(winningScore)} points!`
+          ? `${winners[0]} win${winners[0] === 'You' ? '' : 's'} with ${formatNumber(winningScore)} points!`
           : `${joinNames(winners)} share the win with ${formatNumber(winningScore)} points!`}
       </p>
       <ol className="match-result__standings" aria-label="Final standings">

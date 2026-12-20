@@ -52,7 +52,7 @@ describe('useOnlineGame', () => {
     const { result } = renderHook(() => useOnlineGame({ backend: onlineBackend }));
 
     act(() => result.current.open());
-    act(() => result.current.createRoom({ displayName: 'Denzel', difficulty: 'easy', humanSeatCount: 2 }));
+    act(() => result.current.createRoom({ displayName: 'Denzel', computers: { rowan: 'classic-easy', mira: 'classic-easy' } }));
     await waitFor(() => expect(result.current.status).toBe('lobby'));
     act(() => handlers?.onMembersChanged());
     act(() => result.current.leave());
@@ -78,7 +78,7 @@ describe('useOnlineGame', () => {
     const { result } = renderHook(() => useOnlineGame({ backend: onlineBackend }));
 
     act(() => result.current.open());
-    act(() => result.current.createRoom({ displayName: 'Denzel', difficulty: 'easy', humanSeatCount: 2 }));
+    act(() => result.current.createRoom({ displayName: 'Denzel', computers: { rowan: 'classic-easy', mira: 'classic-easy' } }));
     await waitFor(() => expect(result.current.members).toHaveLength(1));
     expect(handlers).toBeDefined();
 
@@ -96,7 +96,7 @@ describe('useOnlineGame', () => {
       const onlineBackend = backend({ loadMembers });
       const { result } = renderHook(() => useOnlineGame({ backend: onlineBackend }));
 
-      await act(async () => result.current.createRoom({ displayName: 'Denzel', difficulty: 'easy', humanSeatCount: 2 }));
+      await act(async () => result.current.createRoom({ displayName: 'Denzel', computers: { rowan: 'classic-easy', mira: 'classic-easy' } }));
       expect(result.current.members).toHaveLength(1);
       await act(async () => { await vi.advanceTimersByTimeAsync(4_000); });
       expect(result.current.members).toEqual(members);
@@ -139,7 +139,7 @@ describe('useOnlineGame', () => {
     const { result } = renderHook(() => useOnlineGame({ backend: onlineBackend, seedFactory: () => 42 }));
 
     act(() => result.current.open());
-    act(() => result.current.createRoom({ displayName: 'Denzel', difficulty: 'easy', humanSeatCount: 2 }));
+    act(() => result.current.createRoom({ displayName: 'Denzel', computers: { rowan: 'classic-easy', mira: 'classic-easy' } }));
     await waitFor(() => expect(result.current.status).toBe('lobby'));
     act(() => result.current.startGame());
 
@@ -159,7 +159,7 @@ describe('useOnlineGame', () => {
     const { result } = renderHook(() => useOnlineGame({ backend: onlineBackend, seedFactory: () => 42 }));
 
     act(() => result.current.open());
-    act(() => result.current.createRoom({ displayName: 'Denzel', difficulty: 'easy', humanSeatCount: 2 }));
+    act(() => result.current.createRoom({ displayName: 'Denzel', computers: { rowan: 'classic-easy', mira: 'classic-easy' } }));
     await waitFor(() => expect(result.current.status).toBe('lobby'));
     act(() => result.current.startGame());
     await waitFor(() => expect(onlineBackend.commitState).toHaveBeenCalledOnce());
@@ -305,7 +305,7 @@ describe('useOnlineGame', () => {
     const { result } = renderHook(() => useOnlineGame({ backend: onlineBackend, seedFactory: () => 42 }));
 
     act(() => result.current.open());
-    act(() => result.current.createRoom({ displayName: 'Denzel', difficulty: 'easy', humanSeatCount: 2 }));
+    act(() => result.current.createRoom({ displayName: 'Denzel', computers: { rowan: 'classic-easy', mira: 'classic-easy' } }));
     await waitFor(() => expect(result.current.status).toBe('lobby'));
     act(() => result.current.startGame());
     await waitFor(() => expect(result.current.status).toBe('game'));
@@ -339,7 +339,7 @@ describe('useOnlineGame', () => {
     }));
 
     act(() => result.current.open());
-    act(() => result.current.createRoom({ displayName: 'Denzel', difficulty: 'easy', humanSeatCount: 2 }));
+    act(() => result.current.createRoom({ displayName: 'Denzel', computers: { rowan: 'classic-easy', mira: 'classic-easy' } }));
     await waitFor(() => expect(result.current.status).toBe('lobby'));
     act(() => result.current.startGame());
     await waitFor(() => expect(commitState).toHaveBeenCalledTimes(2));
@@ -382,7 +382,7 @@ describe('useOnlineGame', () => {
     }));
 
     act(() => result.current.open());
-    act(() => result.current.createRoom({ displayName: 'Denzel', difficulty: 'easy', humanSeatCount: 2 }));
+    act(() => result.current.createRoom({ displayName: 'Denzel', computers: { rowan: 'classic-easy', mira: 'classic-easy' } }));
     await waitFor(() => expect(result.current.status).toBe('lobby'));
     act(() => result.current.startGame());
     await waitFor(() => expect(commitState).toHaveBeenCalledTimes(2));

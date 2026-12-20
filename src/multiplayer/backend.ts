@@ -53,7 +53,7 @@ export function createSupabaseBackend(client: SupabaseClient = supabase): Online
     return created.data.user.id;
   };
 
-  const roomRpc = async (name: 'create_wizard_room' | 'join_wizard_room', args: Record<string, unknown>): Promise<JoinedRoom> => {
+  const roomRpc = async (name: 'create_configured_wizard_room' | 'join_wizard_room', args: Record<string, unknown>): Promise<JoinedRoom> => {
     await ensureUser();
     const result = await client.rpc(name, args);
     if (result.error !== null) throw result.error;
@@ -64,10 +64,9 @@ export function createSupabaseBackend(client: SupabaseClient = supabase): Online
 
   return {
     ensureUser,
-    createRoom: (input) => roomRpc('create_wizard_room', {
+    createRoom: (input) => roomRpc('create_configured_wizard_room', {
       p_display_name: input.displayName,
-      p_difficulty: input.difficulty,
-      p_human_seat_count: input.humanSeatCount,
+      p_computers: input.computers,
     }),
     joinRoom: (input) => roomRpc('join_wizard_room', {
       p_room_code: input.roomCode,

@@ -51,7 +51,7 @@ export function RulesDialog({ open, onClose, returnFocusRef }: RulesDialogProps)
           <p>
             The 60-card deck has 52 suited cards, four Wizards, and four Jesters. Start with seven
             cards each, drop to one and return to seven. For solo Easy or Medium, choose 1 → 15 on
-            the home screen to start with one card and add one each round. The dealer moves
+            the Play vs AI screen to start with one card and add one each round. The dealer moves
             clockwise after each round.
           </p>
         </section>

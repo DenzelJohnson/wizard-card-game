@@ -1,41 +1,72 @@
 import { standings } from '../../reports/phase7-panel.json';
-import { catalog, hardFlames, isHardModel, mediumModels } from '../ai/catalog';
+import { catalog, mediumModels } from '../ai/catalog';
 import type { Model } from '../ai/engine';
 import { useRef, useState } from 'react';
 import { AccessibleDialog } from './AccessibleDialog';
-import { RulesDialog } from './RulesDialog';
+import { ModelOptions, flames, hardModels } from './ModelOptions';
+import type { Destination } from './SiteMenu';
 import { StorageWarning } from './StorageWarning';
 import type { Difficulty, RoundFormat } from '../game/types';
 import { readRoundFormat, saveRoundFormat } from '../storage/roundFormat';
 
-export interface HomeScreenProps {
+export interface AISetupProps {
   readonly hasSavedGame: boolean;
   readonly storageWarning: boolean;
   readonly onStart: (difficulty: Difficulty, model?: Model, roundFormat?: RoundFormat) => void;
   readonly onContinue: () => void;
-  readonly onOnline?: () => void;
 }
 
-const hardModels = standings.map((row) => row.name).filter(isHardModel);
 const modeNames = { medium: 'Medium', hard: 'Hard' } as const;
 type ModelMode = keyof typeof modeNames;
-
-function flames(model: Model) {
-  return isHardModel(model) ? ' ' + '🔥'.repeat(hardFlames[model]) : '';
-}
 
 const EASY_MODE_TITLE_ID = 'easy-mode-title';
 const NEW_GAME_DIALOG_TITLE_ID = 'new-game-dialog-title';
 const NEW_GAME_DIALOG_DESCRIPTION_ID = 'new-game-dialog-description';
 
-export function HomeScreen({
+export function HomeScreen({ navigate }: { navigate: (page: Destination) => void }) {
+  return (
+    <main className="home-screen" aria-labelledby="wizard-title">
+      <div className="home-screen__panel home-screen__panel--welcome">
+        <header className="home-hero">
+          <p className="home-hero__eyebrow">A candlelit game of bids &amp; tricks</p>
+          <h1 id="wizard-title" className="wizard-wordmark">
+            <span aria-hidden="true">✦</span> Wizard <span aria-hidden="true">✦</span>
+          </h1>
+          <p className="home-hero__subtitle">
+            Predict your tricks and outscore three rival spellcasters.
+          </p>
+        </header>
+
+        <div className="home-actions">
+          <button className="button button--primary" type="button" onClick={() => navigate('ai')}>
+            <svg viewBox="0 0 24 24" aria-hidden="true">
+              <path d="m3 18 12-12 3 3L6 21H3zM12 9l3 3M6 2v6M3 5h6M19 14v6M16 17h6M20 2v3M18.5 3.5h3" />
+            </svg>
+            Play vs AI
+          </button>
+          <button className="button button--online" type="button" onClick={() => navigate('friends')}>
+            <svg viewBox="0 0 24 24" aria-hidden="true">
+              <circle cx="9" cy="8" r="4" />
+              <path d="M2 20a7 7 0 0 1 14 0M16 4a4 4 0 0 1 0 8M18 14q4 1 4 6" />
+            </svg>
+            Play vs Friends
+          </button>
+        </div>
+        <p className="fan-notice">
+          An unofficial, fan-made browser game; not affiliated with the game’s publisher.
+        </p>
+      </div>
+    </main>
+  );
+}
+
+export function AISetup({
   hasSavedGame,
   storageWarning,
   onStart,
   onContinue,
-  onOnline = doNothing,
-}: HomeScreenProps) {
-  const [openDialog, setOpenDialog] = useState<ModelMode | 'new-game' | 'rules' | null>(null);
+}: AISetupProps) {
+  const [openDialog, setOpenDialog] = useState<ModelMode | 'new-game' | null>(null);
   const modelTriggerRef = useRef<HTMLButtonElement>(null);
   const selectRef = useRef<HTMLSelectElement>(null);
   const [roundFormat, setRoundFormat] = useState(readRoundFormat);
@@ -49,7 +80,6 @@ export function HomeScreen({
   const result = standings.find((row) => row.name === model);
   const rank = result && standings.findIndex((row) => row.win_share === result.win_share) + 1;
   const newGameTriggerRef = useRef<HTMLButtonElement>(null);
-  const rulesButtonRef = useRef<HTMLButtonElement>(null);
   const cancelButtonRef = useRef<HTMLButtonElement>(null);
   const [pendingDifficulty, setPendingDifficulty] = useState<Difficulty>('easy');
 
@@ -82,13 +112,8 @@ export function HomeScreen({
         aria-hidden={openDialog !== null || undefined}
       >
         <header className="home-hero">
-          <p className="home-hero__eyebrow">A candlelit game of bids &amp; tricks</p>
-          <h1 id="wizard-title" className="wizard-wordmark">
-            <span aria-hidden="true">✦</span> Wizard <span aria-hidden="true">✦</span>
-          </h1>
-          <p className="home-hero__subtitle">
-            Predict your tricks and outscore three rival spellcasters.
-          </p>
+          <p className="home-hero__eyebrow">Wizard</p>
+          <h1 id="wizard-title" className="setup-title">Play vs AI</h1>
         </header>
 
         {storageWarning ? <StorageWarning /> : null}
@@ -100,7 +125,7 @@ export function HomeScreen({
         ) : null}
 
         <section className="mode-selector" aria-labelledby="choose-mode-heading">
-          <h2 id="choose-mode-heading">Choose a mode</h2>
+          <h2 id="choose-mode-heading">Choose a difficulty</h2>
           <fieldset className="round-format">
             <legend>Easy &amp; Medium rounds</legend>
             <div className="round-format__options">
@@ -149,25 +174,8 @@ export function HomeScreen({
               </button>
             ))}
           </div>
-          <p className="round-format__note">Hard and online always use 7 → 1 → 7.</p>
+          <p className="round-format__note">Hard matches always use 7 → 1 → 7.</p>
         </section>
-        <div className="home-screen__secondary-actions">
-          <button className="button button--online" type="button" onClick={onOnline}>
-            Play Online
-          </button>
-          <button
-            ref={rulesButtonRef}
-            className="button button--secondary"
-            type="button"
-            aria-label="Rules"
-            onClick={() => setOpenDialog('rules')}
-          >
-            Read the Rules
-          </button>
-        </div>
-        <p className="fan-notice">
-          An unofficial, fan-made browser game; not affiliated with the game’s publisher.
-        </p>
       </div>
 
       <AccessibleDialog
@@ -199,11 +207,7 @@ export function HomeScreen({
             if (id) setSelected({ ...selected, [mode]: id });
           }}
         >
-          {options.map((id) => (
-            <option key={id} value={id}>
-              {catalog[id].name}{flames(id)}
-            </option>
-          ))}
+          <ModelOptions mode={mode} />
         </select>
         <div id="opponent-details" aria-live="polite">
           <strong>
@@ -281,13 +285,6 @@ export function HomeScreen({
           </button>
         </div>
       </AccessibleDialog>
-      <RulesDialog
-        open={openDialog === 'rules'}
-        onClose={() => setOpenDialog(null)}
-        returnFocusRef={rulesButtonRef}
-      />
     </main>
   );
 }
-
-function doNothing(): void {}

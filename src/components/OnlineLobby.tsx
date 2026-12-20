@@ -1,9 +1,23 @@
 import { useState, type FormEvent } from 'react';
 
-import type { Difficulty } from '../game/types';
+import { catalog, isHardModel, isMediumModel } from '../ai/catalog';
+import { ModelOptions, flames } from './ModelOptions';
 import { PLAYERS } from '../game/types';
-import { botSeatsForHumanCount, normalizeRoomCode, type RoomMember } from '../multiplayer/model';
-import type { CreateRoomInput, JoinRoomInput, WizardRoom } from '../multiplayer/types';
+import { computerName, roomComputers, normalizeRoomCode, type RoomMember } from '../multiplayer/model';
+import type {
+  ComputerModel,
+  Computers,
+  CreateRoomInput,
+  JoinRoomInput,
+  WizardRoom,
+} from '../multiplayer/types';
+
+const defaults: Computers = { rowan: 'classic-easy', mira: 'classic-easy' };
+
+function difficultyOf(model: ComputerModel) {
+  if (model === 'classic-easy') return 'easy';
+  return isMediumModel(model) ? 'medium' : 'hard';
+}
 
 export interface OnlineLobbyProps {
   readonly status: 'entry' | 'lobby';
@@ -32,41 +46,58 @@ export function OnlineLobby({
 }: OnlineLobbyProps) {
   const [displayName, setDisplayName] = useState('');
   const [roomCode, setRoomCode] = useState('');
-  const [humanSeatCount, setHumanSeatCount] = useState(2);
-  const [difficulty, setDifficulty] = useState<Difficulty>('easy');
+  const [computers, setComputers] = useState<Computers>(defaults);
+  const full = Object.keys(computers).length >= 2;
+  const host = PLAYERS.find((player) => !computers[player.id]);
   const cleanName = displayName.trim();
 
   if (status === 'lobby' && room !== null) {
     const isHost = room.host_user_id === userId;
     const ready = members.length === room.human_seat_count;
     const memberBySeat = new Map(members.map((member) => [member.seat_id, member]));
-    const botSeats = new Set(botSeatsForHumanCount(room.human_seat_count));
+    const bots = roomComputers(room);
 
     return (
       <main className="online-screen" aria-labelledby="online-lobby-title">
         <section className="online-panel online-panel--lobby">
           <p className="online-kicker">13 rounds · 7 → 1 → 7</p>
           <h1 id="online-lobby-title">Room {room.room_code}</h1>
-          <p className="online-room-count">{members.length} of {room.human_seat_count} people joined</p>
+          <p className="online-room-count">
+            {members.length} of {room.human_seat_count} people joined
+          </p>
           <ul className="online-roster" aria-label="Room players">
             {PLAYERS.map((player) => {
               const member = memberBySeat.get(player.id);
-              const label = member?.display_name ?? (botSeats.has(player.id) ? player.name : 'Waiting…');
+              const bot = bots[player.id];
+              const role = member?.user_id === room.host_user_id ? 'Host' : 'Player';
+              const modelName = bot && bot !== 'classic-easy' ? ' · ' + catalog[bot].name : '';
+              const label = member?.display_name ?? (bot ? computerName(player) : 'Waiting…');
               return (
                 <li key={player.id}>
                   <span>{label}</span>
-                  <small>{member?.user_id === room.host_user_id ? 'Host' : botSeats.has(player.id) ? 'Computer' : 'Player'}</small>
+                  <small>{bot ? `Computer · ${difficultyOf(bot)}${modelName}` : role}</small>
                 </li>
               );
             })}
           </ul>
-          {error ? <p className="online-error" role="alert">{error}</p> : null}
+          {error ? (
+            <p className="online-error" role="alert">
+              {error}
+            </p>
+          ) : null}
           {isHost ? (
-            <button className="button button--primary" type="button" disabled={!ready || loading} onClick={onStart}>
+            <button
+              className="button button--primary"
+              type="button"
+              disabled={!ready || loading}
+              onClick={onStart}
+            >
               {loading ? 'Starting…' : 'Start Game'}
             </button>
           ) : (
-            <p className="online-waiting" role="status">Waiting for the host to start…</p>
+            <p className="online-waiting" role="status">
+              Waiting for the host to start…
+            </p>
           )}
           <button className="button button--secondary" type="button" disabled={loading} onClick={onLeave}>
             Leave Room
@@ -79,7 +110,7 @@ export function OnlineLobby({
   const create = (event: FormEvent): void => {
     event.preventDefault();
     if (cleanName === '') return;
-    onCreate({ displayName: cleanName, difficulty, humanSeatCount });
+    onCreate({ displayName: cleanName, computers });
   };
 
   const join = (event: FormEvent): void => {
@@ -93,49 +124,140 @@ export function OnlineLobby({
     <main className="online-screen" aria-labelledby="online-entry-title">
       <section className="online-panel">
         <p className="online-kicker">13 rounds · 7 → 1 → 7</p>
-        <h1 id="online-entry-title">Play Online</h1>
+        <h1 id="online-entry-title">Play with friends</h1>
         <label className="online-field">
           <span>Your name</span>
-          <input maxLength={20} value={displayName} onChange={(event) => setDisplayName(event.target.value)} autoComplete="nickname" />
+          <input
+            maxLength={20}
+            value={displayName}
+            onChange={(event) => setDisplayName(event.target.value)}
+            autoComplete="nickname"
+          />
         </label>
         <div className="online-entry-grid">
           <form onSubmit={create} className="online-entry-card">
             <h2>Create a room</h2>
-            <label className="online-field">
-              <span>People</span>
-              <select value={humanSeatCount} onChange={(event) => setHumanSeatCount(Number(event.target.value))}>
-                <option value={2}>2 people + 2 computers</option>
-                <option value={3}>3 people + 1 computer</option>
-                <option value={4}>4 people</option>
-              </select>
-            </label>
-            <fieldset className="online-difficulty">
-              <legend>Computer difficulty</legend>
-              <label><input type="radio" name="online-difficulty" checked={difficulty === 'easy'} onChange={() => setDifficulty('easy')} /> Easy</label>
-              <label><input type="radio" name="online-difficulty" checked={difficulty === 'medium'} onChange={() => setDifficulty('medium')} /> Medium</label>
-            </fieldset>
-            <button className="button button--primary" type="submit" disabled={loading || cleanName === ''}>Create Room</button>
+            <p className="seat-help">Choose at least two people, including yourself.</p>
+            <div className="seat-grid">
+              {PLAYERS.map(({ id }, index) => (
+                <SeatSettings
+                  key={id}
+                  label={`Player ${index + 1}`}
+                  isHost={id === host?.id}
+                  model={computers[id]}
+                  limitReached={full}
+                  onChange={(model) => {
+                    const next = { ...computers };
+                    if (model) next[id] = model;
+                    else delete next[id];
+                    setComputers(next);
+                  }}
+                />
+              ))}
+            </div>
+            <button className="button button--primary" type="submit" disabled={loading || cleanName === ''}>
+              Create Room
+            </button>
           </form>
-          <form onSubmit={join} className="online-entry-card">
+          <form onSubmit={join} className="online-entry-card join-room">
             <h2>Join a room</h2>
             <label className="online-field">
-              <span>Room code</span>
+              <span className="sr-only">Room code</span>
               <input
                 value={roomCode}
                 onChange={(event) => setRoomCode(normalizeRoomCode(event.target.value))}
                 maxLength={6}
                 autoCapitalize="characters"
                 autoComplete="off"
-                placeholder="ABC123"
+                placeholder="Room code"
               />
             </label>
-            <button className="button button--primary" type="submit" disabled={loading || cleanName === '' || roomCode.length !== 6}>Join Room</button>
+            <button
+              className="button button--primary"
+              type="submit"
+              disabled={loading || cleanName === '' || roomCode.length !== 6}
+            >
+              Join Room
+            </button>
           </form>
         </div>
-        {error ? <p className="online-error" role="alert">{error}</p> : null}
-        {loading ? <p className="online-waiting" role="status">Connecting to the tavern…</p> : null}
-        <button className="button button--secondary" type="button" disabled={loading} onClick={onLeave}>Return Home</button>
+        {error ? (
+          <p className="online-error" role="alert">
+            {error}
+          </p>
+        ) : null}
+        {loading ? (
+          <p className="online-waiting" role="status">
+            Connecting to the tavern…
+          </p>
+        ) : null}
       </section>
     </main>
+  );
+}
+
+interface SeatSettingsProps {
+  label: string;
+  isHost: boolean;
+  model?: ComputerModel;
+  limitReached: boolean;
+  onChange: (model?: ComputerModel) => void;
+}
+
+function SeatSettings({ label, isHost, model, limitReached, onChange }: SeatSettingsProps) {
+  const difficulty = model && difficultyOf(model);
+  return (
+    <fieldset className="seat-settings">
+      <legend>
+        {label} {isHost && <span>· You</span>}
+      </legend>
+      <div className="seat-fields">
+        <select
+          aria-label={`${label} type`}
+          value={model ? 'computer' : 'person'}
+          onChange={(event) => {
+            if (event.target.value === 'person') onChange();
+            else if (!limitReached) onChange('classic-easy');
+          }}
+        >
+          <option value="person">Person</option>
+          <option value="computer" disabled={limitReached && !model}>
+            Computer
+          </option>
+        </select>
+        {model && (
+          <select
+            aria-label={`${label} difficulty`}
+            value={difficulty}
+            onChange={(event) => {
+              const level = event.target.value;
+              onChange(level === 'hard' ? 'math' : level === 'medium' ? 'classic-medium' : 'classic-easy');
+            }}
+          >
+            <option value="easy">Easy</option>
+            <option value="medium">Medium</option>
+            <option value="hard">Hard</option>
+          </select>
+        )}
+        {model && (difficulty === 'medium' || difficulty === 'hard') && (
+          <div className="seat-model">
+            <span aria-hidden="true">
+              {catalog[model].name}
+              {flames(model)}
+            </span>
+            <select
+              aria-label={`${label} opponent model`}
+              value={model}
+              onChange={(event) => {
+                const value = event.target.value;
+                if (isHardModel(value) || isMediumModel(value)) onChange(value);
+              }}
+            >
+              <ModelOptions mode={difficulty} />
+            </select>
+          </div>
+        )}
+      </div>
+    </fieldset>
   );
 }

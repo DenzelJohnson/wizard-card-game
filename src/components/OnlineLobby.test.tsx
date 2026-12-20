@@ -22,14 +22,23 @@ describe('OnlineLobby', () => {
     );
 
     fireEvent.change(screen.getByLabelText('Your name'), { target: { value: 'Denzel' } });
-    fireEvent.change(screen.getByLabelText('People'), { target: { value: '3' } });
-    fireEvent.click(screen.getByRole('radio', { name: 'Medium' }));
+    const change = (label: string, value: string) =>
+      fireEvent.change(screen.getByLabelText(label), { target: { value } });
+    expect(screen.getAllByRole('group')).toHaveLength(4);
+    expect(screen.getAllByRole('option', { name: 'Computer' }).filter(option => option.hasAttribute('disabled'))).toHaveLength(2);
+    change('Player 3 type', 'person');
+    expect(screen.queryByLabelText('Player 3 difficulty')).toBeNull();
+    change('Player 1 type', 'computer');
+    expect(screen.getByRole('group', { name: 'Player 2 · You' })).toBeVisible();
+    change('Player 1 difficulty', 'hard');
+    change('Player 1 opponent model', 'opponent-adaptive');
+    change('Player 4 difficulty', 'medium');
+    change('Player 4 opponent model', 'stat-64');
     fireEvent.click(screen.getByRole('button', { name: 'Create Room' }));
 
     expect(onCreate).toHaveBeenCalledWith({
       displayName: 'Denzel',
-      difficulty: 'medium',
-      humanSeatCount: 3,
+      computers: { human: 'opponent-adaptive', mira: 'stat-64' },
     });
   });
 
