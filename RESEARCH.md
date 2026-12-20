@@ -1,6 +1,6 @@
 # Wizard AI · Progress and evaluation
 
-[Play Hard mode](https://denzeljohnson.github.io/wizard-card-game/) · [Current rankings](reports/league-hybrids.md)
+[Play Hard mode](https://denzeljohnson.github.io/wizard-card-game/) · [Research tournament](reports/elite-results.md) · [Released players](reports/league-hybrids.md)
 
 | Stage | Status | Evidence |
 | --- | --- | --- |
@@ -13,12 +13,53 @@
 | League training | Complete | [16,384 training matches and 24,000 verified evaluation games](reports/league.md) |
 | League hybrids | Complete | [16,000 benchmark games and 7,200 direct games](reports/league-hybrids.md) |
 | Solo Hard hints | Complete | [League Hybrid Mathematical/DQN suggestions](src/ai/hard.ts) for trump, bids and plays |
+| 4.0 · Elite League | Complete | [1,680 verified games among the eight leaders](reports/elite-season.json) and [paired evaluation protocol](reports/elite-protocol.md) |
+| 4.1 · Match-win hybrids | Complete | [Frozen search controls and retraining](training/MATCH-WIN.md) |
+| 4.2 · Hidden cards | Complete | [Seat and stock predictions on held-out players](reports/belief.md) |
+| 4.3 · Belief-guided search | Complete | [DQN](reports/screen/belief-dqn.json) and [PPO](reports/screen/belief-ppo.json) results |
+| 4.4 · Adaptive ensemble | Complete | [Learning to combine legal moves](reports/ensemble.md) |
+| 4.5 · Training scale | Complete | [One million additional matches per algorithm](reports/scale-training.json) and [training commands](training/SCALE.md) |
+| 5.0 · Transformer | Complete | [Imitation and first-place predictions](reports/transformer.md) and [tournament](reports/screen/transformer.json) |
+| 6.0 · Policy, value and belief search | Complete | [4,608 self-play matches across three generations](training/ZERO.md) and [controlled comparisons](reports/elite-results.md#controlled-changes) |
 | Human evaluation and analysis | Planned | Measure performance against expert players and add decision analysis |
 
 The non-learning policies set a target for training. Preserve the seeds and results of
 each comparison in this repository. Evaluate future contenders on fresh deals as well
 as the fixed reference schedule. Keep training data separate from evaluation deals.
 We have not evaluated against human opponents yet.
+
+## Research results and reproduction
+
+The adaptive ensemble gained 8.83 percentage points of first-place credit in direct
+play and 7.48 against elite opponents on fresh deals. It lost 7.37 points against
+the fixed benchmark trio. The [promotion rule](reports/elite-protocol.md) keeps the
+released hint provider unchanged. See the [complete standings](reports/elite-results.md).
+The selection protocol was committed before the confirmation test.
+The original website rankings come from a different field. All newer checkpoints
+live under [research/weights](research/weights/) and run through an isolated
+[research adapter](research/policy.mjs). Only the browser models ship in the game.
+The [overview of the experiments](reports/field-guide.md) explains what changed
+and why the results differ between fields.
+
+To audit the checked-in standings, run `python3.12 -m wizard_ai.research`.
+To regenerate the tournament from the committed policies use Node 24 and Python 3.12
+in a fresh checkout. These commands write a new copy under `runs`. The script
+selects the finalist from the regenerated development results. Each tournament
+process verifies every replay. The scripts refuse to overwrite previous runs.
+
+```sh
+mkdir -p runs/reproduction
+python3.12 -m wizard_ai.elite --workers 3 --out runs/reproduction/elite-season.json
+players=$(python3.12 -c 'from wizard_ai.research import REQUIRED, CHAMPION; print(" ".join([CHAMPION, *sorted(REQUIRED - {CHAMPION})]))')
+printf '%s\n' "$players" | xargs python3.12 -m wizard_ai.challenge --workers 3 --out runs/reproduction/screen
+finalist=$(python3.12 -c 'from wizard_ai.research import load, rank, Path; print(rank(load(Path("runs/reproduction/screen")))[0])')
+python3.12 -m wizard_ai.challenge league-hybrid-dqn "$finalist" --stage confirm --blocks 210 --workers 3 --out runs/reproduction/confirm
+python3.12 -m wizard_ai.research --root runs/reproduction
+```
+
+Rebuilding the learned policies also requires [PyTorch and NumPy](training/requirements.txt).
+Follow the individual training guides linked in the table. Floating-point differences
+between machines may change learned exports and decisions in close positions.
 
 ## Learned players in Hard mode
 
@@ -44,7 +85,7 @@ See also the [DQN](reports/dqn.md), [PPO](reports/phase-3.md) and
 
 ## Model catalog and solo menus
 
-The [full catalog](reports/league-hybrids.md#model-rankings) records each model’s
+The [browser catalog](reports/league-hybrids.md#model-rankings) records each released model’s
 ID, measured results and current solo mode. Random remains in the benchmark
 roster. Easy always uses Classic Easy. Medium has eight choices in their original
 order and supports both schedules. Hard lists ten models by descending win share,

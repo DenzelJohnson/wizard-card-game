@@ -22,8 +22,8 @@ In Medium and Hard, select an **Opponent model** and start the match. The three
 opponents use the same strategy with separate hands and independent decisions.
 The score sheet shows your selection. Continuing or restarting keeps it.
 
-The [complete catalog and rankings](reports/league-hybrids.md#model-rankings)
-track all 20 models, including **Random** for benchmarking. Existing saves
+The [browser catalog and rankings](reports/league-hybrids.md#model-rankings)
+track all 20 browser policies, including **Random** for benchmarking. Existing saves
 keep their original opponents, even if those opponents moved to another menu.
 
 Choose **Hybrid · Mathematical/PPO** or **Hybrid · Mathematical/DQN** to play
@@ -48,7 +48,12 @@ The models run in the browser without an account or training setup.
 Each selection shows its rank and share of first place against the same
 three benchmark opponents on the 7 → 1 → 7 schedule.
 
-[Model rankings and direct matchups](reports/league-hybrids.md) · [AI progress and setup](RESEARCH.md) ·
+The [research tournament](reports/elite-results.md) compares 28 players across
+four fields, including a Transformer, an adaptive ensemble and three generations
+of self-play search. Research checkpoints are available in the repository.
+The menus, saved model IDs and hint provider retain their released settings.
+
+[Browser model rankings](reports/league-hybrids.md) · [AI progress and setup](RESEARCH.md) ·
 [Original benchmark results](reports/phase-2.md)
 
 ## Requirements

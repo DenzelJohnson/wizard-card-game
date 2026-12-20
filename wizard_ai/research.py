@@ -56,7 +56,13 @@ def validate(reports, stage, count):
             else:
                 ref = reports[CHAMPION]["panels"][field]["blocks"]
             for k, v in paired(shares, ref).items():
-                if p[k] != v:
+                if k == "ci95":
+                    ok = len(p[k]) == 2 and all(
+                        isclose(a, b, abs_tol=1e-12) for a, b in zip(v, p[k])
+                    )
+                else:
+                    ok = isclose(p[k], v, abs_tol=1e-12)
+                if not ok:
                     raise ValueError(f"invalid paired {k} for {name} {field}")
 
 

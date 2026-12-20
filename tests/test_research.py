@@ -1,6 +1,9 @@
+import hashlib
+import json
 import unittest
+from pathlib import Path
 
-from wizard_ai.research import extend, promotion, rank
+from wizard_ai.research import extend, promotion, rank, write_report
 
 
 def report(elite, direct, mixed):
@@ -33,3 +36,33 @@ class DecisionRules(unittest.TestCase):
             self.assertFalse(promotion({**panels, field: {"ci95": [-0.01, 0.2]}}))
         for field in ("mixed", "fixed"):
             self.assertFalse(promotion({**panels, field: {"gap": -0.04}}))
+
+
+ROOT = Path(__file__).resolve().parents[1]
+
+
+class ArchivedExperiment(unittest.TestCase):
+    def test_validation_and_checkpoint_hashes(self):
+        def read(name):
+            return json.loads((ROOT / "reports" / f"{name}.json").read_text())
+
+        def check(name, expected):
+            data = (ROOT / "research" / "weights" / name).read_bytes()
+            self.assertEqual(hashlib.sha256(data).hexdigest(), expected, name)
+
+        check("transformer.json", read("transformer-validation")["weights_sha256"])
+        for i in (1, 2, 3):
+            check(f"zero-{i}.json", read(f"zero-{i}")["sha256"])
+        runs = read("scale-training")["runs"]
+        self.assertEqual({r["config"]["learner"] for r in runs}, {"dqn", "ppo"})
+        for run in runs:
+            self.assertEqual(
+                [c["matches"] for c in run["checkpoints"]][:4], [8192, 250000, 500000, 1000000]
+            )
+            for c in run["checkpoints"]:
+                check(c["file"], c["sha256"])
+
+    def test_standings_recomputed_from_rotated_deals(self):
+        self.assertEqual(
+            write_report(ROOT / "reports"), (ROOT / "reports" / "elite-results.md").read_text()
+        )
