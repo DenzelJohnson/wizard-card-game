@@ -15,7 +15,9 @@ export function isOpponentModels(value: unknown, difficulty: Difficulty): value 
   const models = value as Record<string, unknown>;
   return Object.keys(models).length === opponents.length && opponents.every(({ id }) => {
     const model = models[id];
-    return typeof model === 'string' && (difficulty === 'hard' ? isHardModel(model) : isMediumModel(model));
+    // Saved lineups can still contain Darwin after its removal from the menu.
+    if (difficulty === 'hard') return typeof model === 'string' && (isHardModel(model) || model === 'move-selector');
+    return isMediumModel(model);
   });
 }
 

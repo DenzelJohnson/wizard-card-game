@@ -176,7 +176,7 @@ test('navigates the two play modes and configures independent seats', async ({ p
   await page.getByLabel('Player 1 type').selectOption('computer');
   await page.getByLabel('Player 1 difficulty').selectOption('hard');
   await page.getByLabel('Player 3 difficulty').selectOption('medium');
-  await expect(page.getByLabel('Player 1 opponent model').locator('option')).toHaveCount(10);
+  await expect(page.getByLabel('Player 1 opponent model').locator('option')).toHaveCount(9);
   await expect(page.getByLabel('Player 3 opponent model').locator('option')).toHaveCount(8);
   await expectNoDocumentOverflow(page);
   const menu = page.getByRole('button', { name: 'Menu' });
@@ -363,12 +363,14 @@ test('selects a Hard model, resumes a seven-card deal and reveals bids together'
   await page.getByRole('button',{name:'Hard',exact:true}).click();
   const picker=page.getByRole('combobox',{name:'Opponent model'});
   await expect(picker).toHaveValue(leaders[0].name);
-  await expect(picker.locator('option')).toHaveCount(10);
+  await expect(picker.locator('option')).toHaveCount(9);
   await expect(picker.locator('option').first()).toHaveText('Meruem 🔥🔥🔥🔥🔥');
-  await picker.selectOption(leaders[1].name);
+  await expect(picker.locator('option').nth(1)).toHaveText('Darwin II 🔥🔥🔥🔥');
+  await expect(picker.locator('option').nth(2)).toHaveText('Hiruzen 🔥🔥🔥🔥');
+  await picker.selectOption('council-t');
   await expectNoDocumentOverflow(page);
   await screenshot(page, 'hard-model-'+testInfo.project.name+'.png');
-  await picker.selectOption(leaders[9].name);
+  await picker.selectOption(leaders.at(-1)!.name);
   await page.getByRole('button',{name:'Start Hard match'}).click();
   await reachHumanPhase(page,'bidding');
   await expect(page.locator('.human-hand [data-card-id]')).toHaveCount(7);
@@ -380,7 +382,7 @@ test('selects a Hard model, resumes a seven-card deal and reveals bids together'
   await reachHumanPhase(page,'playing');
   await expect(page.locator('.opponent-seats .seat-table-stats small').filter({hasText:'Bid'})).toHaveCount(3);
   await page.getByRole('button',{name:'Score Sheet'}).click();
-  await expect(page.getByText('Hard · ' + leaders[9].label)).toBeVisible();
+  await expect(page.getByText('Hard · ' + leaders.at(-1)!.label)).toBeVisible();
 });
 
 

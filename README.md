@@ -16,7 +16,7 @@ rooms always use 7 → 1 → 7 for new games.
 | --- | --- | --- |
 | **Easy** | Start immediately with the original Easy opponents. | Classic Easy |
 | **Medium** | Choose from eight models, from Classic Medium through Simulates Possible Outcomes · 256 samples. | Classic Medium |
-| **Hard** | Choose from ten named opponents. | Meruem |
+| **Hard** | Choose from nine named opponents. | Meruem |
 
 Choose **Play vs AI** to continue a saved game or choose a difficulty.
 In Medium and Hard, choose **Same model** to face three copies of one opponent,
@@ -25,17 +25,16 @@ You can repeat a model or choose three different ones. Use the info button next
 to a seat to see its model profile. The score sheet shows your selections,
 and continuing or restarting a match keeps them.
 
-Solo and friend rooms share the same ten Hard choices. Select a name to see how
+Solo and friend rooms share the same nine Hard choices. Select a name to see how
 that opponent plays, along with strengths and league finishes where available.
 Existing saves keep their original opponents.
 
 | Hard opponent | Rating |
 | --- | --- |
 | Meruem | 🔥🔥🔥🔥🔥 |
-| Darwin II | 🔥🔥🔥🔥🔥 |
-| Darwin | 🔥🔥🔥🔥 |
+| Darwin II | 🔥🔥🔥🔥 |
+| Hiruzen | 🔥🔥🔥🔥 |
 | Amazo S2 | 🔥🔥🔥🔥 |
-| Hiruzen | 🔥🔥🔥 |
 | Doctor Strange | 🔥🔥🔥 |
 | Blackbeard | 🔥🔥🔥 |
 | The Penguin | 🔥🔥 |

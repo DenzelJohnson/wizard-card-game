@@ -36,7 +36,7 @@ describe('OnlineLobby', () => {
     expect(picker.value).toBe('cell-1');
     expect(Array.from(picker.options, (option) => option.value)).toEqual(hardModels);
     expect(Array.from(picker.options, (option) => option.text.split('🔥').length - 1))
-      .toEqual([5, 5, 4, 4, 3, 3, 3, 2, 2, 1]);
+      .toEqual([5, 4, 4, 4, 3, 3, 2, 2, 1]);
     change('Player 1 opponent model', 'council-t');
     fireEvent.click(screen.getByText('Model details'));
     expect(screen.getByText(/Against other AIs/)).toBeVisible();

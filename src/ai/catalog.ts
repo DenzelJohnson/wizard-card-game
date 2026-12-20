@@ -38,29 +38,21 @@ const hardProfiles = {
   },
   'darwin-2': {
     name: 'Darwin II',
-    flames: 5,
+    flames: 4,
     strength: 'Against different styles of humans',
     description: 'Compares moves proposed by seven experts and picks the one it expects to work best in the current hand.',
   },
-  'move-selector': {
-    name: 'Darwin',
+  'council-t': {
+    name: 'Hiruzen',
     flames: 4,
-    specialty: 'Move Selector · Move Scout',
-    strength: 'Against different styles of humans',
-    accolades: ['#4', '#2', '#2'],
-    description: 'When the Council of Wells and League Hybrid DQN disagree, Darwin chooses between their moves.',
+    strength: 'Against other AIs',
+    description: 'A specialist chooses trump, then the Council of Wells handles bidding and card play.',
   },
   'amazo-2': {
     name: 'Amazo S2',
     flames: 4,
     strength: 'All Around Balanced',
     description: 'Combines expert recommendations with what it learns from each opponent’s bids and card play.',
-  },
-  'council-t': {
-    name: 'Hiruzen',
-    flames: 3,
-    strength: 'Against other AIs',
-    description: 'A specialist chooses trump, then the Council of Wells handles bidding and card play.',
   },
   'zero-2': {
     name: 'Doctor Strange',
@@ -107,6 +99,13 @@ export function isHardModel(id: string): id is SelectableHardModel {
 
 export const catalog: Record<Model, ModelProfile & { flames?: number }> = {
   ...hardProfiles,
+  'move-selector': {
+    name: 'Darwin',
+    specialty: 'Move Selector · Move Scout',
+    strength: 'Against different styles of humans',
+    accolades: ['#4', '#2', '#2'],
+    description: 'When the Council of Wells and League Hybrid DQN disagree, Darwin chooses between their moves.',
+  },
   'roles-t': {
     name: 'Trump Specialist · Ensemble Play',
     description: 'A trump specialist compares all four suits when a Wizard turns up. League Hybrid DQN bids and Adaptive Ensemble plays.',
