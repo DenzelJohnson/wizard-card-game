@@ -13,6 +13,7 @@ from .phase17 import CHAMPIONS
 
 SHARDS = 20
 THRESHOLDS = {"champions": 26, "gauntlet": 50}
+ASCENT_TARGETS = {"champions": 35, "gauntlet": 60}
 GAMES = {"champions": 8960, "gauntlet": 7040}
 
 
@@ -82,9 +83,13 @@ def records(root, candidate, shard):
         )
 
 
-def qualifies(units):
+def targets(candidate):
+    return THRESHOLDS if candidate == 1 else ASCENT_TARGETS
+
+
+def qualifies(units, candidate=1):
     # No rounding to the displayed percentage. Each game awards 12 units.
-    return all(100 * units[k] >= THRESHOLDS[k] * 12 * GAMES[k] for k in THRESHOLDS)
+    return all(100 * units[k] >= goal * 12 * GAMES[k] for k, goal in targets(candidate).items())
 
 
 def main():

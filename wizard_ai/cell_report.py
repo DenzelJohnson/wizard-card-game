@@ -10,7 +10,7 @@ from random import Random
 from statistics import mean, stdev
 from zipfile import ZIP_DEFLATED, ZipFile, ZipInfo
 
-from .cell import GAMES, SHARDS, THRESHOLDS, qualifies, records, schedule, stem
+from .cell import GAMES, SHARDS, qualifies, records, schedule, stem, targets
 from .phase9_report import credits
 from .phase16 import ROOT
 from .phase16_report import sheets
@@ -79,7 +79,7 @@ def results(root, candidate):
     summary = {f: stats(rows) for f, rows in fields.items()}
     if {f: r["games"] for f, r in summary.items()} != GAMES:
         raise ValueError("Incomplete attempt")
-    passed = qualifies({f: r["units"] for f, r in summary.items()})
+    passed = qualifies({f: r["units"] for f, r in summary.items()}, candidate)
     return {
         "candidate": candidate,
         "qualified": passed,
@@ -99,12 +99,13 @@ def pack(root, path, candidate):
 
 def render(data):
     i = data["candidate"]
+    name = "cell" if i == 1 else "ascent"
     lines = [
         f"# Project Cell · Candidate {i}",
         "",
         "**Both targets met.**" if data["qualified"] else "**Did not meet both targets.**",
         "",
-        f"[Protocol](cell-protocol.md) · [Model and training](../training/CELL.md) · [Data by lineup](cell-{i}.json) · [All scores](cell-{i}-scores.zip)",
+        f"[Protocol]({name}-protocol.md) · [Model and training](../training/{name.upper()}.md) · [Data by lineup]({name}-{i}.json) · [All scores]({name}-{i}-scores.zip)",
         "",
         "## First-place share",
         "",
@@ -117,7 +118,7 @@ def render(data):
         a, b = row["ci95"]
         x, y = row["halves"]
         lines.append(
-            f"| {k.title()} | {row['games']:,} | {THRESHOLDS[k]}% | **{row['first']:.3%}** | {a:.2%} to {b:.2%} | {x:.2%} | {y:.2%} | {row['mean_points']:.2f} |"
+            f"| {k.title()} | {row['games']:,} | {targets(i)[k]}% | **{row['first']:.3%}** | {a:.2%} to {b:.2%} | {x:.2%} | {y:.2%} | {row['mean_points']:.2f} |"
         )
     lines += [
         "",
@@ -173,7 +174,8 @@ def main():
     p.add_argument("--replay", action="store_true")
     args = p.parse_args()
     n = args.candidate
-    archive = REPORTS / f"cell-{n}-scores.zip"
+    name = "cell" if n == 1 else "ascent"
+    archive = REPORTS / f"{name}-{n}-scores.zip"
     if args.pack:
         results(args.pack, n)
         pack(args.pack, archive, n)
@@ -181,8 +183,8 @@ def main():
         data = results(root, n)
         if args.replay:
             verify(root, n, replay_games(n))
-    (REPORTS / f"cell-{n}.json").write_text(json.dumps(data, indent=2, allow_nan=False) + "\n")
-    (REPORTS / f"cell-{n}.md").write_text(render(data))
+    (REPORTS / f"{name}-{n}.json").write_text(json.dumps(data, indent=2, allow_nan=False) + "\n")
+    (REPORTS / f"{name}-{n}.md").write_text(render(data))
     print("\n".join(render(data).splitlines()[:23]))
 
 

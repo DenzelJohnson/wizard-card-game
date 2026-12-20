@@ -1,5 +1,6 @@
 // Research checkpoints stay outside the web client and its asset graph.
 import { pathToFileURL } from 'node:url';
+import { ascent } from './ascent/index.mjs';
 import { cell } from './cell.ts';
 import { kakashi } from './kakashi.ts';
 import { specialist } from './roles.ts';
@@ -23,6 +24,7 @@ function guide(kind, step) {
   return guides.get(path);
 }
 export function move({ model, view, seed, samples }) {
+  if (model === 'cell-2') return ascent(view, seed, samples);
   if (model === 'cell-1') return cell(view, seed, samples);
   if (model === 'kakashi' || model === 'kakashi-2') return kakashi(model, view, seed, samples);
   const random = rng(seed);
