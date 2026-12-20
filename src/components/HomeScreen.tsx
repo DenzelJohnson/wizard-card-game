@@ -28,13 +28,9 @@ export function HomeScreen({ navigate }: { navigate: (page: Destination) => void
     <main className="home-screen" aria-labelledby="wizard-title">
       <div className="home-screen__panel home-screen__panel--welcome">
         <header className="home-hero">
-          <p className="home-hero__eyebrow">A candlelit game of bids &amp; tricks</p>
           <h1 id="wizard-title" className="wizard-wordmark">
             <span aria-hidden="true">✦</span> Wizard <span aria-hidden="true">✦</span>
           </h1>
-          <p className="home-hero__subtitle">
-            Predict your tricks and outscore three rival spellcasters.
-          </p>
         </header>
 
         <div className="home-actions">
