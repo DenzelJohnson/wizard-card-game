@@ -73,6 +73,7 @@ test('creates a private room, joins from another browser, and starts a shared ga
         method: 'POST',
         body: { p_display_name: 'Test', p_computers: { mira: 'not-a-policy' } },
       });
+      expect(invalid.status).toBe(400);
       expect(invalid.data).toMatchObject({ message: 'Invalid computer seats' });
     }
     const code = (await heading.textContent())?.replace('Room ', '') ?? '';
@@ -1044,30 +1045,27 @@ async function supabaseRequest(
   pathName: string,
   init: { readonly method: 'POST' | 'PATCH'; readonly body: unknown } | undefined = undefined,
 ): Promise<{ readonly status: number; readonly data: unknown }> {
-  return page.evaluate(async ({ url, publishableKey, path, request }) => {
+  // API assertions include intentional rejections. Keep them out of the browser
+  // console so any error from the application itself still fails the test.
+  const accessToken = await page.evaluate(() => {
     const authKey = Object.keys(localStorage).find((key) => key.startsWith('sb-') && key.endsWith('-auth-token'));
     const storedSession = authKey === undefined ? null : localStorage.getItem(authKey);
-    const accessToken = storedSession === null
+    return storedSession === null
       ? null
       : (JSON.parse(storedSession) as { access_token?: string }).access_token;
-    if (accessToken === null || accessToken === undefined) throw new Error('No Supabase player session was found.');
-    const response = await fetch(`${url}${path}`, {
-      method: request?.method ?? 'GET',
-      headers: {
-        apikey: publishableKey,
-        Authorization: `Bearer ${accessToken}`,
-        'Content-Type': 'application/json',
-      },
-      body: request === undefined ? undefined : JSON.stringify(request.body),
-    });
-    const text = await response.text();
-    return { status: response.status, data: text === '' ? null : JSON.parse(text) };
-  }, {
-    url: process.env.VITE_TEST_SUPABASE_URL || SUPABASE_URL,
-    publishableKey: process.env.VITE_TEST_SUPABASE_KEY || SUPABASE_PUBLISHABLE_KEY,
-    path: pathName,
-    request: init,
   });
+  if (!accessToken) throw new Error('No Supabase player session was found.');
+  const url = process.env.VITE_TEST_SUPABASE_URL || SUPABASE_URL;
+  const response = await page.request.fetch(`${url}${pathName}`, {
+    method: init?.method ?? 'GET',
+    headers: {
+      apikey: process.env.VITE_TEST_SUPABASE_KEY || SUPABASE_PUBLISHABLE_KEY,
+      Authorization: `Bearer ${accessToken}`,
+    },
+    data: init?.body,
+  });
+  const text = await response.text();
+  return { status: response.status(), data: text === '' ? null : JSON.parse(text) };
 }
 
 function cssDurationMilliseconds(duration: string): number {
