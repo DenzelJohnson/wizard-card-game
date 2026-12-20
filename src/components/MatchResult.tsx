@@ -3,6 +3,7 @@ import { useEffect, useRef, useState } from 'react';
 
 import { matchWinners } from '../game/state';
 import type { GameState } from '../game/types';
+import { scorePlayers } from './scorePlayers';
 import { formatNumber } from './ScoreSheet';
 import { ScoreSheet } from './ScoreSheet';
 
@@ -17,12 +18,13 @@ export function MatchResult({ state, onNewMatch, onHome, showNewMatch = true }: 
   const [scoreSheetOpen, setScoreSheetOpen] = useState(false);
   const headingRef = useRef<HTMLHeadingElement>(null);
   const scoreSheetButtonRef = useRef<HTMLButtonElement>(null);
+  const players = scorePlayers(state);
   const winnerIds = matchWinners(state);
   const winners = winnerIds.map(
-    (winnerId) => state.players.find(({ id }) => id === winnerId)?.name ?? winnerId,
+    (winnerId) => players.find(({ id }) => id === winnerId)?.name ?? winnerId,
   );
   const winningScore = winnerIds[0] === undefined ? 0 : state.scores[winnerIds[0]];
-  const standings = state.players
+  const standings = players
     .map((player, seatIndex) => ({ player, seatIndex, score: state.scores[player.id] }))
     .sort((left, right) => right.score - left.score || left.seatIndex - right.seatIndex)
     .map((standing, index, ordered) => ({
@@ -89,7 +91,7 @@ export function MatchResult({ state, onNewMatch, onHome, showNewMatch = true }: 
         open={scoreSheetOpen}
         difficulty={state.difficulty}
         model={opponentSelection(state)}
-        players={state.players}
+        players={players}
         roundScores={state.roundScores}
         onClose={() => setScoreSheetOpen(false)}
         returnFocusRef={scoreSheetButtonRef}

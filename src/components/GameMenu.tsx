@@ -2,6 +2,7 @@ import { opponentSelection } from '../game/opponents';
 import { useRef, useState } from 'react';
 
 import type { GameState } from '../game/types';
+import { scorePlayers } from './scorePlayers';
 import { AccessibleDialog } from './AccessibleDialog';
 import { RulesDialog } from './RulesDialog';
 import { ScoreSheet } from './ScoreSheet';
@@ -94,7 +95,7 @@ export function GameMenu({
         open={openPanel === 'scores'}
         difficulty={state.difficulty}
         model={opponentSelection(state)}
-        players={state.players}
+        players={scorePlayers(state)}
         roundScores={state.roundScores}
         onClose={() => setOpenPanel(null)}
         returnFocusRef={scoreSheetButtonRef}

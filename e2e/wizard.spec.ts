@@ -279,6 +279,13 @@ for (const [mode, models] of [
       await expectNoDocumentOverflow(page);
       await page.getByRole('button', { name: 'Close score sheet' }).click();
     }
+    await driveUntilPhase(page, 'round-result');
+    const scores = page.getByRole('list', { name: 'Round 1 scores' });
+    for (const model of models) {
+      await expect(scores.getByRole('heading', { name: catalog[model].name, exact: true })).toBeVisible();
+    }
+    await expectNoDocumentOverflow(page);
+    await screenshot(page, `scores-${mode}-${testInfo.project.name}.png`);
   });
 }
 

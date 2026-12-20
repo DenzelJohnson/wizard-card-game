@@ -59,7 +59,7 @@ export function ScoreSheet({
             {opponents.map(({ id, name }) => (
               <div key={id}>
                 <dt>{name}</dt>
-                <dd>{catalog[model[id]].name}</dd>
+                <dd>{players.find((player) => player.id === id)?.name}</dd>
               </div>
             ))}
           </dl>

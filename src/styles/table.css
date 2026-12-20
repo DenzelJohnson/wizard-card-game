@@ -501,10 +501,20 @@
 
 .round-summary__player h2,
 .round-summary__player p { margin: 0; }
-.round-summary__player h2 { color: var(--color-wood-deep); }
-.round-summary__player-score { display: flex; min-inline-size: 0; align-items: baseline; gap: var(--space-2); }
-.round-summary__change { font-size: 1.15rem; font-weight: 850; }
-.round-summary__total { font-size: clamp(1.45rem, 3vw, 2.1rem); font-weight: 850; }
+.round-summary__player h2 {
+  color: var(--color-wood-deep);
+  overflow-wrap: anywhere;
+  font-size: clamp(1.05rem, 3.4vw, 1.5rem);
+}
+.round-summary__player-score {
+  display: flex;
+  flex-wrap: wrap;
+  min-inline-size: 0;
+  align-items: baseline;
+  gap: 0 var(--space-2);
+}
+.round-summary__change { white-space: nowrap; font-size: 1.15rem; font-weight: 850; }
+.round-summary__total { white-space: nowrap; font-size: clamp(1.45rem, 3vw, 2.1rem); font-weight: 850; }
 .round-summary__continue { display: flex; margin-inline: auto; }
 
 .round-summary__continue:focus {
@@ -525,6 +535,9 @@
   color: var(--color-gold-dark);
   letter-spacing: 0.4em;
 }
+
+.match-result__announcement,
+.match-result__standings li { overflow-wrap: anywhere; }
 
 .match-result__announcement {
   color: var(--color-burgundy-dark);
