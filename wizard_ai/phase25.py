@@ -19,8 +19,10 @@ class Engine:
     def __enter__(self) -> Engine:  # noqa: PYI034 - supports Python 3.8 without typing_extensions
         return self
 
-    def __init__(self, *, checkpoint: Path | None = None, model: str = "ppo") -> None:
-        tool = Path(__file__).resolve().parents[1] / "tools" / "policy.mjs"
+    def __init__(
+        self, *, checkpoint: Path | None = None, model: str = "ppo", tool: Path | None = None
+    ) -> None:
+        tool = tool or Path(__file__).resolve().parents[1] / "tools" / "policy.mjs"
         command = ["node", "--experimental-strip-types", str(tool)]
         if checkpoint is not None:
             if model not in ("ppo", "dqn"):
