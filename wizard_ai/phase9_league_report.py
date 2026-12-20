@@ -216,7 +216,8 @@ def render(board, leagues):
 def outputs(root=REPORTS):
     board = open_board(root)
     leagues = {}
-    for league in FIELDS:
+    # The original comparison uses only the two Open-qualified tournaments.
+    for league in ("elite", "champions"):
         lines = (root / f"phase9-{league}.jsonl").read_text().splitlines()
         leagues[league] = evaluate(league, board, lines)
     return {

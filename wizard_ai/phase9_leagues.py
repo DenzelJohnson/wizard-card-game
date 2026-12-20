@@ -1,4 +1,4 @@
-"""Run all four-player combinations of the Phase 9 Open top 16 and top eight."""
+"""Run all four-player combinations of the Phase 9 Open or Elite qualifiers."""
 
 from __future__ import annotations
 
@@ -15,8 +15,12 @@ from .phase25 import Engine
 from .tournament import play_block
 
 REPORTS = ROOT / "reports"
-# Open cutoff, full passes over every lineup, first seed.
-FIELDS = {"elite": (16, 1, 13_000_000), "champions": (8, 13, 14_000_000)}
+# Qualifying cutoff, full passes over every lineup, first seed.
+FIELDS = {
+    "elite": (16, 1, 13_000_000),
+    "champions": (8, 13, 14_000_000),
+    "elite-champions": (8, 13, 15_000_000),
+}
 
 
 def open_board(root=REPORTS):
@@ -26,6 +30,13 @@ def open_board(root=REPORTS):
     if detail["budgets"] != json.loads((root / "phase9-credit.json").read_text())["budgets"]:
         raise ValueError("Open search budgets changed")
     return board
+
+
+def qualifying_board(league, root=REPORTS):
+    board = open_board(root)
+    if league != "elite-champions":
+        return board
+    return json.loads((root / "phase9-leagues.json").read_text())["elite"]
 
 
 def schedule(league, board):
@@ -62,7 +73,7 @@ def main():
     args = parser.parse_args()
     if args.out.exists():
         parser.error("choose a fresh output path")
-    tasks = schedule(args.league, open_board())
+    tasks = schedule(args.league, qualifying_board(args.league))
     # Spread the more expensive opponents across workers without changing any seed.
     Random("phase9-work").shuffle(tasks)
     rows = parallel(_batch, 0, len(tasks), args.workers, tasks)
