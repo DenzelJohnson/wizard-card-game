@@ -7,5 +7,14 @@
     "url": "https://github.com/DenzelJohnson/wizard-card-game/actions/runs/50650347592",
     "archive_sha256": "a769580b6864ea70d0364ae9da50d18864b378108648fe485840035973fc9d9b",
     "replay_sha256": "4961739e51cca7708a265df7161ea16fcc3ab9ee77fd482618a8f075a9e44009"
+  },
+  {
+    "candidate": 5,
+    "trial": 50651883940,
+    "qualified": false,
+    "commit": "41bbd5d1005705049db81ea3d5f1ae66e987326e",
+    "url": "https://github.com/DenzelJohnson/wizard-card-game/actions/runs/50651883940",
+    "archive_sha256": "7a6947c044e4c1e13cbe30bf062e4eee84f59c3a7e9de0637918c6d0a371c0b6",
+    "replay_sha256": "8a3c6a1ad7ec5b9f3d64699c83ecaa3c37a3b42cf9f354e50db3a8cc67cb2705"
   }
 ]
