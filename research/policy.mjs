@@ -17,7 +17,7 @@ function guide(kind, step) {
 async function move({ model, view, seed, samples }) {
   const random = rng(seed);
   if (models.includes(model)) return decide(model, view, random, samples);
-  if (model.startsWith('roles-')) {
+  if (model.startsWith('roles-') || model.startsWith('council-')) {
     const { specialist } = await import('./roles.ts');
     return specialist(model, view, random, samples);
   }

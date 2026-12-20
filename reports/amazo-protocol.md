@@ -9,8 +9,8 @@ There is no automatic change to the live Hard menu or hints.
 ## Development
 
 * [Phase 10](../training/GAUNTLET.md) uses the nine named models and two new
-  combinations. Trump + Council and Bid + Council replace only the corresponding
-  decision in Council of Wells with a Phase 9 specialist. Seeds 16,000,000 through
+  combinations. Hiruzen replaces Council of Wells’ trump selection with a Phase 9
+  specialist. Kabuto replaces only the bidding decision. Seeds 16,000,000 through
   16,000,109 test 11 target styles, each at full and 55% intensity with a different
   accompanying style at 80% and one League PPO or DQN player. The next 22 seeds
   use League PPO, League DQN and League Hybrid DQN together. Each player faces

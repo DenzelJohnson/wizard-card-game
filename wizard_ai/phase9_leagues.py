@@ -9,12 +9,14 @@ from pathlib import Path
 from random import Random
 
 from .elite import ROOT, parallel
+from .gauntlet import COUNCIL_VARIANTS
 from .phase9 import BUDGETS
 from .phase9_report import results
 from .phase25 import Engine
 from .tournament import play_block
 
 REPORTS = ROOT / "reports"
+LEAGUE_BUDGETS = {**BUDGETS, **dict.fromkeys(COUNCIL_VARIANTS, 64)}
 # Qualifying cutoff, full passes over every lineup, first seed.
 FIELDS = {
     "elite": (16, 1, 13_000_000),
@@ -47,7 +49,7 @@ def schedule(league, board):
 
 
 def simulate(seed, group, engine):
-    factories = {name: engine.factory(name, BUDGETS[name]) for name in group}
+    factories = {name: engine.factory(name, LEAGUE_BUDGETS[name]) for name in group}
     block = play_block(seed, factories)
     scores = [[g.scores[g.players.index(n)] for n in group] for g in block]
     return [seed, list(group), scores]

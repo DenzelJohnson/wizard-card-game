@@ -15,13 +15,16 @@ export const combinations = [
   'roles-tbp',
   'roles-th',
 ] as const;
-export type Combination = (typeof combinations)[number];
+// Keep the original eight Phase 9 combinations separate for historical replays.
+export type Combination = (typeof combinations)[number] | 'council-t' | 'council-b';
 
 export function value(phase: View['phase'], inputs: number[]) {
   return predictValue(weights[phase], inputs);
 }
 
 export function route(model: Combination, phase: View['phase']) {
+  if (model === 'council-t') return phase === 'trump' ? 'specialist' : 'ensemble';
+  if (model === 'council-b') return phase === 'bid' ? 'specialist' : 'ensemble';
   if (!combinations.includes(model)) throw Error('Unknown combination');
   const flags = model.slice('roles-'.length);
   if (flags.includes(phase[0])) return 'specialist';

@@ -12,6 +12,7 @@ from .phase25 import Engine
 from .simulator import Simulation
 from .validation import verify
 
+COUNCIL_VARIANTS = {"council-t": "Hiruzen", "council-b": "Kabuto"}
 NAMES = {
     "ensemble": "Council of Wells",
     "roles-bp": "Shikamaru",
@@ -22,8 +23,7 @@ NAMES = {
     "roles-b": "The Penguin",
     "roles-tb": "Blackbeard",
     "ppo": "Naruto",
-    "council-t": "Trump + Council",
-    "council-b": "Bid + Council",
+    **COUNCIL_VARIANTS,
 }
 STYLES = [
     "gambler",

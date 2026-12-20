@@ -9,12 +9,8 @@ import { personality, styles } from './gauntlet.ts';
 export function baseline(model, view, random, samples = 64) {
   const [style, intensity] = model.split(':');
   if (styles.includes(style)) return personality(style, view, random, Number(intensity ?? 1));
-  if (model === 'roles-bp') return specialist(model, view, random, samples);
-  if (model === 'council-t' || model === 'council-b') {
-    if (view.phase[0] === model.at(-1))
-      return specialist('roles-' + model.at(-1), view, random, samples);
-    return decide('ensemble', view, random, samples);
-  }
+  if (model === 'roles-bp' || model.startsWith('council-'))
+    return specialist(model, view, random, samples);
   if (!models.includes(model)) throw Error('Unknown player: ' + model);
   return decide(model, view, random, samples);
 }

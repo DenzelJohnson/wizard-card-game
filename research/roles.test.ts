@@ -45,6 +45,15 @@ test('seven replacements and one isolated trump control use the intended players
   ]);
 });
 
+test('Hiruzen and Kabuto replace exactly one of the Council’s three decisions', () => {
+  expect(phases.map((phase) => route('council-t', phase))).toEqual([
+    'specialist', 'ensemble', 'ensemble',
+  ]);
+  expect(phases.map((phase) => route('council-b', phase))).toEqual([
+    'ensemble', 'specialist', 'ensemble',
+  ]);
+});
+
 test('all combinations keep bids private and only return legal options', () => {
   for (const phase of phases) {
     const view = {
@@ -62,7 +71,7 @@ test('all combinations keep bids private and only return legal options', () => {
     };
     expect(roleInput(view, rng(8))).toEqual(roleInput(hidden, rng(8)));
     expect(roleInput(view, rng(8)).moves).toEqual(choices(view));
-    for (const model of combinations) {
+    for (const model of [...combinations, 'council-t', 'council-b'] as const) {
       const action = specialist(model, view, rng(11));
       expect(choices(view)).toContain(action);
       expect(specialist(model, hidden, rng(11))).toBe(action);

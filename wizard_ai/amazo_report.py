@@ -7,7 +7,7 @@ import hashlib
 import json
 from pathlib import Path
 
-from .amazo_league import CONTROLS, FINAL, HIDDEN, PANELS, plan
+from .amazo_league import FINAL, HIDDEN, PANELS, ROSTERS, plan
 from .elite import ROOT
 from .gauntlet import STYLES
 from .phase9_report import credits
@@ -30,8 +30,8 @@ PAIRS = [
 def records(panel, root):
     tasks = [
         (seed, field, list(rivals), name)
-        for seed, field, rivals in plan("phase15" if panel == "memory" else panel)
-        for name in (CONTROLS if panel == "memory" else PANELS[panel])
+        for seed, field, rivals in plan(panel)
+        for name in ROSTERS[panel]
     ]
     lines = (root / f"{panel}-games.jsonl").read_text().splitlines()
     if len(lines) != len(tasks):
@@ -251,7 +251,8 @@ def render(dev, final, memory):
             (
                 "These 440 Gauntlet games per model informed the self-play curriculum. Every player also faced the same three "
                 "fixed league opponents in 88 reference games. The reference field is small and uses different players than Champions. "
-                "Trump + Council and Bid + Council replace only the named decision in Council of Wells with a Phase 9 specialist."
+                "Hiruzen uses a specialist for trump and Kabuto uses one for bidding. "
+                "Council of Wells handles each player’s other two decisions."
             ),
             "",
             "| Model | Gauntlet first-place share | Outscored target | Reference first-place share |",

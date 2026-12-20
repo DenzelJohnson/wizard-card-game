@@ -19,7 +19,7 @@
         },
         {
           "name": "council-b",
-          "label": "Bid + Council",
+          "label": "Kabuto",
           "games": 440,
           "win_share": 0.44393939393939397,
           "mean_score": 211.0,
@@ -214,7 +214,7 @@
         },
         {
           "name": "council-t",
-          "label": "Trump + Council",
+          "label": "Hiruzen",
           "games": 440,
           "win_share": 0.41325757575757577,
           "mean_score": 226.63636363636363,
@@ -352,7 +352,7 @@
         },
         {
           "name": "council-t",
-          "label": "Trump + Council",
+          "label": "Hiruzen",
           "games": 88,
           "win_share": 0.32575757575757575,
           "mean_score": 234.4318181818182,
@@ -442,7 +442,7 @@
         },
         {
           "name": "council-b",
-          "label": "Bid + Council",
+          "label": "Kabuto",
           "games": 88,
           "win_share": 0.3106060606060606,
           "mean_score": 200.0,
@@ -775,7 +775,7 @@
         },
         {
           "name": "council-b",
-          "label": "Bid + Council",
+          "label": "Kabuto",
           "games": 40,
           "win_share": 0.5125,
           "mean_score": 214.5,
@@ -805,7 +805,7 @@
         },
         {
           "name": "council-t",
-          "label": "Trump + Council",
+          "label": "Hiruzen",
           "games": 40,
           "win_share": 0.4875,
           "mean_score": 236.75,
@@ -1078,7 +1078,7 @@
         },
         {
           "name": "council-b",
-          "label": "Bid + Council",
+          "label": "Kabuto",
           "games": 40,
           "win_share": 0.475,
           "mean_score": 192.25,
@@ -1153,7 +1153,7 @@
         },
         {
           "name": "council-t",
-          "label": "Trump + Council",
+          "label": "Hiruzen",
           "games": 40,
           "win_share": 0.4,
           "mean_score": 202.75,
@@ -1411,7 +1411,7 @@
         },
         {
           "name": "council-b",
-          "label": "Bid + Council",
+          "label": "Kabuto",
           "games": 40,
           "win_share": 0.4625,
           "mean_score": 211.5,
@@ -1516,7 +1516,7 @@
         },
         {
           "name": "council-t",
-          "label": "Trump + Council",
+          "label": "Hiruzen",
           "games": 40,
           "win_share": 0.4375,
           "mean_score": 217.5,
@@ -1729,7 +1729,7 @@
         },
         {
           "name": "council-b",
-          "label": "Bid + Council",
+          "label": "Kabuto",
           "games": 40,
           "win_share": 0.49583333333333335,
           "mean_score": 214.0,
@@ -1759,7 +1759,7 @@
         },
         {
           "name": "council-t",
-          "label": "Trump + Council",
+          "label": "Hiruzen",
           "games": 40,
           "win_share": 0.4875,
           "mean_score": 228.0,
@@ -2032,7 +2032,7 @@
         },
         {
           "name": "council-b",
-          "label": "Bid + Council",
+          "label": "Kabuto",
           "games": 40,
           "win_share": 0.4375,
           "mean_score": 195.5,
@@ -2062,7 +2062,7 @@
         },
         {
           "name": "council-t",
-          "label": "Trump + Council",
+          "label": "Hiruzen",
           "games": 40,
           "win_share": 0.425,
           "mean_score": 226.5,
@@ -2500,7 +2500,7 @@
         },
         {
           "name": "council-b",
-          "label": "Bid + Council",
+          "label": "Kabuto",
           "games": 40,
           "win_share": 0.4,
           "mean_score": 218.25,
@@ -2560,7 +2560,7 @@
         },
         {
           "name": "council-t",
-          "label": "Trump + Council",
+          "label": "Hiruzen",
           "games": 40,
           "win_share": 0.35,
           "mean_score": 233.25,
@@ -2728,7 +2728,7 @@
         },
         {
           "name": "council-t",
-          "label": "Trump + Council",
+          "label": "Hiruzen",
           "games": 40,
           "win_share": 0.475,
           "mean_score": 237.25,
@@ -2743,7 +2743,7 @@
         },
         {
           "name": "council-b",
-          "label": "Bid + Council",
+          "label": "Kabuto",
           "games": 40,
           "win_share": 0.475,
           "mean_score": 222.0,
@@ -3166,7 +3166,7 @@
         },
         {
           "name": "council-b",
-          "label": "Bid + Council",
+          "label": "Kabuto",
           "games": 40,
           "win_share": 0.4125,
           "mean_score": 220.75,
@@ -3211,7 +3211,7 @@
         },
         {
           "name": "council-t",
-          "label": "Trump + Council",
+          "label": "Hiruzen",
           "games": 40,
           "win_share": 0.3875,
           "mean_score": 231.0,
@@ -3364,7 +3364,7 @@
         },
         {
           "name": "council-b",
-          "label": "Bid + Council",
+          "label": "Kabuto",
           "games": 40,
           "win_share": 0.45,
           "mean_score": 197.5,
@@ -3394,7 +3394,7 @@
         },
         {
           "name": "council-t",
-          "label": "Trump + Council",
+          "label": "Hiruzen",
           "games": 40,
           "win_share": 0.43333333333333335,
           "mean_score": 220.25,
@@ -3817,7 +3817,7 @@
         },
         {
           "name": "council-t",
-          "label": "Trump + Council",
+          "label": "Hiruzen",
           "games": 40,
           "win_share": 0.3625,
           "mean_score": 242.75,
@@ -3907,7 +3907,7 @@
         },
         {
           "name": "council-b",
-          "label": "Bid + Council",
+          "label": "Kabuto",
           "games": 40,
           "win_share": 0.325,
           "mean_score": 227.75,
@@ -4030,7 +4030,7 @@
         },
         {
           "name": "council-b",
-          "label": "Bid + Council",
+          "label": "Kabuto",
           "games": 40,
           "win_share": 0.4375,
           "mean_score": 207.0,
@@ -4180,7 +4180,7 @@
         },
         {
           "name": "council-t",
-          "label": "Trump + Council",
+          "label": "Hiruzen",
           "games": 40,
           "win_share": 0.3,
           "mean_score": 217.0,
@@ -4530,7 +4530,7 @@
         },
         {
           "name": "council-t",
-          "label": "Trump + Council",
+          "label": "Hiruzen",
           "games": 264,
           "win_share": 0.42045454545454547,
           "mean_score": 232.1969696969697,
@@ -4545,7 +4545,7 @@
         },
         {
           "name": "council-b",
-          "label": "Bid + Council",
+          "label": "Kabuto",
           "games": 264,
           "win_share": 0.4185606060606061,
           "mean_score": 221.06060606060606,
@@ -4698,7 +4698,7 @@
         },
         {
           "name": "council-t",
-          "label": "Trump + Council",
+          "label": "Hiruzen",
           "games": 384,
           "win_share": 0.2977430555555556,
           "mean_score": 225.546875,
@@ -4758,7 +4758,7 @@
         },
         {
           "name": "council-b",
-          "label": "Bid + Council",
+          "label": "Kabuto",
           "games": 384,
           "win_share": 0.2799479166666667,
           "mean_score": 200.15625,
@@ -5151,7 +5151,7 @@
         },
         {
           "name": "council-t",
-          "label": "Trump + Council",
+          "label": "Hiruzen",
           "games": 128,
           "win_share": 0.23046875,
           "mean_score": 224.21875,
@@ -5196,7 +5196,7 @@
         },
         {
           "name": "council-b",
-          "label": "Bid + Council",
+          "label": "Kabuto",
           "games": 128,
           "win_share": 0.2265625,
           "mean_score": 192.34375,
@@ -5469,7 +5469,7 @@
         },
         {
           "name": "council-t",
-          "label": "Trump + Council",
+          "label": "Hiruzen",
           "games": 24,
           "win_share": 0.4791666666666667,
           "mean_score": 239.58333333333334,
@@ -5514,7 +5514,7 @@
         },
         {
           "name": "council-b",
-          "label": "Bid + Council",
+          "label": "Kabuto",
           "games": 24,
           "win_share": 0.4166666666666667,
           "mean_score": 235.41666666666666,
@@ -5772,7 +5772,7 @@
         },
         {
           "name": "council-b",
-          "label": "Bid + Council",
+          "label": "Kabuto",
           "games": 24,
           "win_share": 0.6041666666666666,
           "mean_score": 227.5,
@@ -5877,7 +5877,7 @@
         },
         {
           "name": "council-t",
-          "label": "Trump + Council",
+          "label": "Hiruzen",
           "games": 24,
           "win_share": 0.5208333333333334,
           "mean_score": 239.16666666666666,
@@ -6015,7 +6015,7 @@
         },
         {
           "name": "council-t",
-          "label": "Trump + Council",
+          "label": "Hiruzen",
           "games": 24,
           "win_share": 0.6041666666666666,
           "mean_score": 232.08333333333334,
@@ -6090,7 +6090,7 @@
         },
         {
           "name": "council-b",
-          "label": "Bid + Council",
+          "label": "Kabuto",
           "games": 24,
           "win_share": 0.5,
           "mean_score": 209.58333333333334,
@@ -6438,7 +6438,7 @@
         },
         {
           "name": "council-t",
-          "label": "Trump + Council",
+          "label": "Hiruzen",
           "games": 24,
           "win_share": 0.4583333333333333,
           "mean_score": 236.25,
@@ -6483,7 +6483,7 @@
         },
         {
           "name": "council-b",
-          "label": "Bid + Council",
+          "label": "Kabuto",
           "games": 24,
           "win_share": 0.4166666666666667,
           "mean_score": 221.66666666666666,
@@ -6741,7 +6741,7 @@
         },
         {
           "name": "council-t",
-          "label": "Trump + Council",
+          "label": "Hiruzen",
           "games": 24,
           "win_share": 0.4166666666666667,
           "mean_score": 243.75,
@@ -6801,7 +6801,7 @@
         },
         {
           "name": "council-b",
-          "label": "Bid + Council",
+          "label": "Kabuto",
           "games": 24,
           "win_share": 0.3958333333333333,
           "mean_score": 231.25,
@@ -7194,7 +7194,7 @@
         },
         {
           "name": "council-b",
-          "label": "Bid + Council",
+          "label": "Kabuto",
           "games": 24,
           "win_share": 0.2916666666666667,
           "mean_score": 203.33333333333334,
@@ -7224,7 +7224,7 @@
         },
         {
           "name": "council-t",
-          "label": "Trump + Council",
+          "label": "Hiruzen",
           "games": 24,
           "win_share": 0.1875,
           "mean_score": 210.41666666666666,
@@ -7362,7 +7362,7 @@
         },
         {
           "name": "council-b",
-          "label": "Bid + Council",
+          "label": "Kabuto",
           "games": 24,
           "win_share": 0.4166666666666667,
           "mean_score": 212.08333333333334,
@@ -7467,7 +7467,7 @@
         },
         {
           "name": "council-t",
-          "label": "Trump + Council",
+          "label": "Hiruzen",
           "games": 24,
           "win_share": 0.3541666666666667,
           "mean_score": 221.25,
@@ -7695,7 +7695,7 @@
         },
         {
           "name": "council-t",
-          "label": "Trump + Council",
+          "label": "Hiruzen",
           "games": 24,
           "win_share": 0.5,
           "mean_score": 227.91666666666666,
@@ -7770,7 +7770,7 @@
         },
         {
           "name": "council-b",
-          "label": "Bid + Council",
+          "label": "Kabuto",
           "games": 24,
           "win_share": 0.4583333333333333,
           "mean_score": 216.25,
@@ -8178,7 +8178,7 @@
         },
         {
           "name": "council-t",
-          "label": "Trump + Council",
+          "label": "Hiruzen",
           "games": 24,
           "win_share": 0.4583333333333333,
           "mean_score": 259.5833333333333,
@@ -8208,7 +8208,7 @@
         },
         {
           "name": "council-b",
-          "label": "Bid + Council",
+          "label": "Kabuto",
           "games": 24,
           "win_share": 0.4375,
           "mean_score": 245.83333333333334,
@@ -8481,7 +8481,7 @@
         },
         {
           "name": "council-b",
-          "label": "Bid + Council",
+          "label": "Kabuto",
           "games": 24,
           "win_share": 0.3333333333333333,
           "mean_score": 214.16666666666666,
@@ -8541,7 +8541,7 @@
         },
         {
           "name": "council-t",
-          "label": "Trump + Council",
+          "label": "Hiruzen",
           "games": 24,
           "win_share": 0.2708333333333333,
           "mean_score": 226.66666666666666,
@@ -8814,7 +8814,7 @@
         },
         {
           "name": "council-t",
-          "label": "Trump + Council",
+          "label": "Hiruzen",
           "games": 24,
           "win_share": 0.375,
           "mean_score": 217.5,
@@ -8889,7 +8889,7 @@
         },
         {
           "name": "council-b",
-          "label": "Bid + Council",
+          "label": "Kabuto",
           "games": 24,
           "win_share": 0.3333333333333333,
           "mean_score": 214.58333333333334,
@@ -9027,7 +9027,7 @@
         },
         {
           "name": "council-t",
-          "label": "Trump + Council",
+          "label": "Hiruzen",
           "games": 96,
           "win_share": 0.3385416666666667,
           "mean_score": 222.70833333333334,
@@ -9072,7 +9072,7 @@
         },
         {
           "name": "council-b",
-          "label": "Bid + Council",
+          "label": "Kabuto",
           "games": 96,
           "win_share": 0.3177083333333333,
           "mean_score": 201.5625,
@@ -9450,7 +9450,7 @@
         },
         {
           "name": "council-t",
-          "label": "Trump + Council",
+          "label": "Hiruzen",
           "games": 96,
           "win_share": 0.2604166666666667,
           "mean_score": 216.66666666666666,
@@ -9510,7 +9510,7 @@
         },
         {
           "name": "council-b",
-          "label": "Bid + Council",
+          "label": "Kabuto",
           "games": 96,
           "win_share": 0.25,
           "mean_score": 192.39583333333334,
@@ -9828,7 +9828,7 @@
         },
         {
           "name": "council-t",
-          "label": "Trump + Council",
+          "label": "Hiruzen",
           "games": 96,
           "win_share": 0.25,
           "mean_score": 232.1875,
@@ -9873,7 +9873,7 @@
         },
         {
           "name": "council-b",
-          "label": "Bid + Council",
+          "label": "Kabuto",
           "games": 96,
           "win_share": 0.23958333333333334,
           "mean_score": 202.8125,
@@ -10011,7 +10011,7 @@
         },
         {
           "name": "council-t",
-          "label": "Trump + Council",
+          "label": "Hiruzen",
           "games": 96,
           "win_share": 0.3420138888888889,
           "mean_score": 230.625,
@@ -10071,7 +10071,7 @@
         },
         {
           "name": "council-b",
-          "label": "Bid + Council",
+          "label": "Kabuto",
           "games": 96,
           "win_share": 0.3125,
           "mean_score": 203.85416666666666,

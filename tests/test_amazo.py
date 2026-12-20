@@ -5,13 +5,35 @@ from collections import Counter
 from fractions import Fraction
 from pathlib import Path
 
-from wizard_ai.amazo_league import FINAL, HIDDEN, PANELS, plan
+from wizard_ai.amazo_league import FINAL, HIDDEN, PANELS, ROSTERS, plan
 from wizard_ai.amazo_report import REPORTS, outputs, records
 from wizard_ai.gauntlet import ROOT, STYLES, block
 from wizard_ai.phase25 import Engine
 
 
 class AmazoEvaluation(unittest.TestCase):
+    def test_named_council_players_enter_next_round_once_on_fresh_deals(self):
+        for model, nickname in (("council-t", "Hiruzen"), ("council-b", "Kabuto")):
+            self.assertEqual(FINAL[model], nickname)
+            self.assertEqual(ROSTERS["next"].count(model), 1)
+        previous = plan("phase15")
+        upcoming = plan("next")
+        self.assertEqual([x[1:] for x in upcoming], [x[1:] for x in previous])
+        self.assertEqual(len({x[0] for x in previous + upcoming}), 2 * len(previous))
+
+    def test_both_league_and_gauntlet_replay_the_original_council_players(self):
+        wanted = {"council-t", "council-b"}
+        with Engine(tool=ROOT / "research/policy.mjs") as league, Engine(
+            tool=ROOT / "research/gauntletPolicy.mjs"
+        ) as gauntlet:
+            for line in (REPORTS / "phase15-games.jsonl").read_text().splitlines():
+                seed, field, rivals, model, scores = json.loads(line)
+                if field == "champions" and model in wanted:
+                    for engine in (league, gauntlet):
+                        self.assertEqual(block(engine, model, seed, rivals), scores)
+                    wanted.remove(model)
+        self.assertFalse(wanted)
+
     def test_disjoint_balanced_fields(self):
         development = plan("phase10")
         final = plan("phase15")

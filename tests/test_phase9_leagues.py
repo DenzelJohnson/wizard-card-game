@@ -90,6 +90,13 @@ class LeagueComparison(unittest.TestCase):
                 rows, sorted(rows, key=lambda r: (-r["win_share"], -r["mean_score"], r["name"]))
             )
 
+    def test_council_variants_can_share_a_league_table(self):
+        group = ["council-t", "council-b", "roles-t", "roles-b"]
+        with Engine(tool=ROOT / "research/policy.mjs") as engine:
+            seed, names, games = simulate(11_990_001, group, engine)
+        self.assertEqual((seed, names), (11_990_001, group))
+        self.assertEqual(len(games), 4)
+
     def test_replay_published_deals(self):
         with Engine(tool=ROOT / "research/policy.mjs") as engine:
             for league in ("elite", "champions", LEAGUE):

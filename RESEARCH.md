@@ -72,8 +72,22 @@ the primary rankings. An open question is when to rely on a short history.
 | The Penguin | `roles-b` | Bid specialist with ensemble card play |
 | Blackbeard | `roles-tb` | Trump and bid specialists with ensemble card play |
 | Naruto | `ppo` | Self-play PPO |
-| Trump + Council | `council-t` | Trump specialist with Council bidding and card play |
-| Bid + Council | `council-b` | Bid specialist with Council trump choice and card play |
+| Hiruzen | `council-t` | Trump specialist with Council bidding and card play |
+| Kabuto | `council-b` | Bid specialist with Council trump choice and card play |
+
+### Next benchmark
+
+Hiruzen (formerly Trump + Council) and Kabuto (formerly Bid + Council) each
+have one entry in the [next round](wizard_ai/amazo_league.py). The next round
+keeps the 17 Phase 15 entrants and opponent lineups on fresh deals starting
+at seed 24,000,000. Both [league](research/policy.mjs) and
+[Gauntlet](research/gauntletPolicy.mjs) games use the same
+[specialist selections](research/roles.ts). The original score sheets keep
+their IDs, so the [earlier rankings](reports/amazo.md) still apply.
+
+```sh
+python3.12 -m wizard_ai.amazo_league next --out reports/next-games.jsonl
+```
 
 ## Phase 9 · Specialized players
 

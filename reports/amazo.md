@@ -10,11 +10,11 @@ Each of the 17 entries played 384 matches against two held-out decision rules an
 |---:|---|---:|---:|---:|---:|
 | 1 | Naruto | 30.38% | 26.25%–34.51% | 225.31 | 195 / 19 / 170 |
 | 2 | Council of Wells | 30.21% | 26.66%–33.76% | 226.43 | 214 / 16 / 154 |
-| 3 | Trump + Council | 29.77% | 26.27%–33.28% | 225.55 | 216 / 15 / 153 |
+| 3 | Hiruzen | 29.77% | 26.27%–33.28% | 225.55 | 216 / 15 / 153 |
 | 4 | Amazo S2 | 29.21% | 25.26%–33.17% | 223.39 | 213 / 18 / 153 |
 | 5 | The Penguin | 28.52% | 25.22%–31.82% | 200.70 | 188 / 17 / 179 |
 | 6 | Doomsday | 28.39% | 24.77%–32.00% | 223.78 | 209 / 16 / 159 |
-| 7 | Bid + Council | 27.99% | 24.75%–31.23% | 200.16 | 188 / 17 / 179 |
+| 7 | Kabuto | 27.99% | 24.75%–31.23% | 200.16 | 188 / 17 / 179 |
 | 8 | Darwin | 27.86% | 24.69%–31.04% | 223.83 | 207 / 16 / 161 |
 | 9 | Blackbeard | 27.73% | 24.42%–31.04% | 199.53 | 187 / 16 / 181 |
 | 10 | Darwin II | 27.69% | 23.74%–31.64% | 210.29 | 191 / 10 / 183 |
@@ -62,8 +62,8 @@ Each model played 264 games against the eleven scripted styles at new intensitie
 | 11 | The Penguin | 42.61% | 37.82%–47.40% | 221.44 | 222 / 6 / 36 |
 | 12 | Trafalgar Law | 42.36% | 37.37%–47.35% | 226.86 | 225 / 5 / 34 |
 | 13 | Blackbeard | 42.23% | 37.31%–47.16% | 221.93 | 223 / 5 / 36 |
-| 14 | Trump + Council | 42.05% | 36.77%–47.33% | 232.20 | 227 / 5 / 32 |
-| 15 | Bid + Council | 41.86% | 37.02%–46.69% | 221.06 | 222 / 6 / 36 |
+| 14 | Hiruzen | 42.05% | 36.77%–47.33% | 232.20 | 227 / 5 / 32 |
+| 15 | Kabuto | 41.86% | 37.02%–46.69% | 221.06 | 222 / 6 / 36 |
 | 16 | Council of Wells | 41.29% | 35.97%–46.60% | 231.70 | 227 / 5 / 32 |
 | 17 | Naruto | 40.91% | 36.07%–45.74% | 227.61 | 225 / 4 / 35 |
 
@@ -83,10 +83,10 @@ Each entrant played 128 games against Blackbeard, Darwin and Council of Wells. W
 | 8 | Doctor Strange | 24.22% | 18.40%–30.03% | 213.98 |
 | 9 | The Penguin | 23.44% | 18.08%–28.80% | 192.66 |
 | 10 | Council of Wells | 23.05% | 18.24%–27.86% | 224.45 |
-| 11 | Trump + Council | 23.05% | 18.24%–27.86% | 224.22 |
+| 11 | Hiruzen | 23.05% | 18.24%–27.86% | 224.22 |
 | 12 | Amazo S2 | 22.66% | 16.79%–28.52% | 213.91 |
 | 13 | Blackbeard | 22.66% | 17.11%–28.20% | 193.05 |
-| 14 | Bid + Council | 22.66% | 17.11%–28.20% | 192.34 |
+| 14 | Kabuto | 22.66% | 17.11%–28.20% | 192.34 |
 | 15 | Naruto | 22.27% | 17.02%–27.51% | 222.89 |
 | 16 | Trafalgar Law | 22.27% | 16.79%–27.74% | 209.38 |
 | 17 | Doomsday II | 16.02% | 10.17%–21.86% | 207.11 |
@@ -115,12 +115,12 @@ Each entry shows first-place share and the number of times the model outscored t
 
 ## Phases 10–14 · Development results
 
-These 440 Gauntlet games per model informed the self-play curriculum. Every player also faced the same three fixed league opponents in 88 reference games. The reference field is small and uses different players than Champions. Trump + Council and Bid + Council replace only the named decision in Council of Wells with a Phase 9 specialist.
+These 440 Gauntlet games per model informed the self-play curriculum. Every player also faced the same three fixed league opponents in 88 reference games. The reference field is small and uses different players than Champions. Hiruzen uses a specialist for trump and Kabuto uses one for bidding. Council of Wells handles each player’s other two decisions.
 
 | Model | Gauntlet first-place share | Outscored target | Reference first-place share |
 |---|---:|---:|---:|
 | Darwin | 45.91% | 83.64% | 22.54% |
-| Bid + Council | 44.39% | 79.77% | 31.06% |
+| Kabuto | 44.39% | 79.77% | 31.06% |
 | Doctor Strange | 44.32% | 82.73% | 22.16% |
 | Blackbeard | 44.28% | 80.00% | 31.06% |
 | Amazo | 44.20% | 81.59% | 31.25% |
@@ -133,7 +133,7 @@ These 440 Gauntlet games per model informed the self-play curriculum. Every play
 | Amazo S1 | 42.84% | 82.05% | 31.82% |
 | Amazo S2 | 42.27% | 82.50% | 28.41% |
 | Doomsday | 41.36% | 82.50% | 21.97% |
-| Trump + Council | 41.33% | 82.95% | 32.58% |
+| Hiruzen | 41.33% | 82.95% | 32.58% |
 | Council of Wells | 41.10% | 82.73% | 31.44% |
 | Naruto | 39.32% | 78.64% | 30.30% |
 
