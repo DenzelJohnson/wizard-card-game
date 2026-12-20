@@ -1,0 +1,70 @@
+{
+  "weights_sha256": "9af41ab33d08e65d37cc2e0bf5b0c05a3897a4a4a7c92b43c82b9717871a2b73",
+  "log_sha256": "2ba41e364100e9d491f71c0bac090fcbfa54579ed4df4b6a039db4becde8d8b2",
+  "games": 256,
+  "agreement": {
+    "trump": {
+      "count": 216,
+      "advanced": 0.7222222222222222,
+      "league-dqn": 1,
+      "transformer": 0.9120370370370371
+    },
+    "bid": {
+      "count": 13312,
+      "advanced": 0.8161808894230769,
+      "league-dqn": 0.8463792067307693,
+      "transformer": 0.8936298076923077
+    },
+    "play": {
+      "count": 37445,
+      "advanced": 0.5490719722259314,
+      "league-dqn": 0.75991454132728,
+      "transformer": 0.775857924956603
+    }
+  },
+  "outcomes": {
+    "count": 69848,
+    "mse": 0.12860478635043213,
+    "constant_mse": 0.18263944565341886,
+    "scoreboard_mse": 0.13182096840176222,
+    "mse_minus_scoreboard": {
+      "delta": -0.003216182051330091,
+      "ci95": [
+        -0.004375478677959203,
+        -0.0020568854247009784
+      ]
+    }
+  },
+  "calibration": [
+    {
+      "bin": 0,
+      "count": 35590,
+      "forecast": 0.07142725249384031,
+      "credit": 0.07909525147513347
+    },
+    {
+      "bin": 1,
+      "count": 20925,
+      "forecast": 0.28223567791516846,
+      "credit": 0.2936439665471924
+    },
+    {
+      "bin": 2,
+      "count": 7183,
+      "forecast": 0.4869597911919191,
+      "credit": 0.4920645969650564
+    },
+    {
+      "bin": 3,
+      "count": 2917,
+      "forecast": 0.6866727198586463,
+      "credit": 0.7007199177236887
+    },
+    {
+      "bin": 4,
+      "count": 3233,
+      "forecast": 0.9076384317257739,
+      "credit": 0.9055057222394062
+    }
+  ]
+}

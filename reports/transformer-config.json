@@ -1,0 +1,24 @@
+{
+  "train": {
+    "first": 5310000,
+    "last": 5313071,
+    "games": 3072,
+    "rows": 838261,
+    "voluntary": 611465,
+    "sha256": "8b87bd5c8581bca9d03351e24614ef26a6b1bd883d729979b23ed587dc9ec4a6"
+  },
+  "valid": {
+    "first": 5420000,
+    "last": 5420255,
+    "games": 256,
+    "rows": 69848,
+    "voluntary": 50973,
+    "sha256": "2ba41e364100e9d491f71c0bac090fcbfa54579ed4df4b6a039db4becde8d8b2"
+  },
+  "batch": 512,
+  "epochs": 8,
+  "seed": 5310,
+  "threads": 1,
+  "lr": 0.003,
+  "parameters": 12801
+}
