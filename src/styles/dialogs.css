@@ -161,6 +161,12 @@
   white-space: nowrap;
 }
 
+.score-table th[scope="row"] {
+  max-inline-size: 14rem;
+  white-space: normal;
+  overflow-wrap: anywhere;
+}
+
 .score-table thead th {
   position: sticky;
   z-index: 1;

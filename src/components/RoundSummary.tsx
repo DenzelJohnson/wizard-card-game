@@ -1,6 +1,7 @@
 import { useEffect, useRef } from 'react';
 
 import type { GameState } from '../game/types';
+import { scorePlayers } from './scorePlayers';
 import { formatNumber, formatSigned } from './ScoreSheet';
 
 export interface RoundSummaryProps {
@@ -11,6 +12,7 @@ export interface RoundSummaryProps {
 export function RoundSummary({ state, onContinue }: RoundSummaryProps) {
   const continuedRef = useRef(false);
   const continueButtonRef = useRef<HTMLButtonElement>(null);
+  const players = scorePlayers(state);
   const record = state.roundScores.at(-1);
   const roundNumber = record?.round ?? state.round;
   const rankedPlayers = record === undefined
@@ -29,7 +31,7 @@ export function RoundSummary({ state, onContinue }: RoundSummaryProps) {
       ) : (
         <ul className="round-summary__scores" aria-label={`Round ${roundNumber} scores`}>
           {rankedPlayers.map((score) => {
-            const name = state.players.find(({ id }) => id === score.playerId)?.name ?? score.playerId;
+            const name = players.find(({ id }) => id === score.playerId)?.name ?? score.playerId;
             return (
               <li
                 key={score.playerId}

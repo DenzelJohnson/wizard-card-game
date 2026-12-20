@@ -151,6 +151,34 @@ describe('RoundSummary', () => {
     expect(screen.queryByText(/[×=]/)).not.toBeInTheDocument();
   });
 
+  it('labels each Hard opponent by its model before ranking the scores', () => {
+    const state = stateWithScores({
+      difficulty: 'hard',
+      opponentModels: { ember: 'amazo-2', rowan: 'move-selector', mira: 'ensemble' },
+    });
+    render(<RoundSummary state={state} onContinue={vi.fn()} />);
+    expect(screen.getAllByRole('listitem').map((item) => item.getAttribute('aria-label')))
+      .toEqual(['You', 'Darwin', 'Amazo S2', 'Council of Wells']);
+    expect(screen.getByRole('listitem', { name: 'Darwin' })).toHaveTextContent('Darwin(+30)50');
+  });
+
+  it('numbers repeated Medium models by seat, including older Classic Medium saves', () => {
+    const state = stateWithScores({ difficulty: 'medium' });
+    render(<RoundSummary state={state} onContinue={vi.fn()} />);
+    expect(screen.getAllByRole('heading', { level: 2 }).map((heading) => heading.textContent))
+      .toEqual(['You', 'Classic Medium #2', 'Classic Medium #1', 'Classic Medium #3']);
+  });
+
+  it('preserves names in online rooms', () => {
+    const state = stateWithScores({ difficulty: 'medium' });
+    const players = state.players.map((p) =>
+      p.id === 'rowan' ? { ...p, name: 'Alex', isHuman: true } : p,
+    );
+    render(<RoundSummary state={{ ...state, players }} onContinue={vi.fn()} />);
+    expect(screen.getAllByRole('heading', { level: 2 }).map((heading) => heading.textContent))
+      .toEqual(['You', 'Alex', 'Ember', 'Mira']);
+  });
+
   it('continues the round exactly once from one activation', () => {
     const onContinue = vi.fn();
     render(<RoundSummary state={stateWithScores()} onContinue={onContinue} />);
@@ -162,6 +190,26 @@ describe('RoundSummary', () => {
 });
 
 describe('MatchResult', () => {
+  it('uses the same numbered names in tied results, the announcement and score sheet', () => {
+    const state = stateWithScores({
+      phase: 'match-result',
+      difficulty: 'hard',
+      opponentModels: { ember: 'darwin-2', rowan: 'zero-2', mira: 'darwin-2' },
+      scores: { human: 10, ember: 60, rowan: 40, mira: 60 },
+    });
+    render(<MatchResult state={state} onNewMatch={vi.fn()} onHome={vi.fn()} />);
+    expect(screen.getByRole('status')).toHaveTextContent(
+      'Darwin II #1 and Darwin II #2 share the win with 60 points!',
+    );
+    expect(screen.getAllByRole('listitem').map((item) => item.textContent)).toEqual([
+      'Darwin II #1 — 60', 'Darwin II #2 — 60', 'Doctor Strange — 40', 'You — 10',
+    ]);
+    fireEvent.click(screen.getByRole('button', { name: 'Score Sheet' }));
+    const table = within(screen.getByRole('table'));
+    expect(table.getAllByText('Darwin II #2')).toHaveLength(2);
+    expect(table.getAllByText('Doctor Strange')).toHaveLength(2);
+  });
+
   it('keeps the Hard opponent name on the final score sheet', () => {
     const state = stateWithScores({ phase: 'match-result', difficulty: 'hard', hardModel: 'ppo' });
     render(<MatchResult state={state} onNewMatch={vi.fn()} onHome={vi.fn()} />);
