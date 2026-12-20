@@ -67,7 +67,7 @@ def metric(report):
 def rank(reports):
     return sorted(
         (k for k in reports if k != CHAMPION),
-        key=lambda k: (-metric(reports[k]), -reports[k]["panels"]["mixed"]["gap"], k),
+        key=lambda k: (-round(metric(reports[k]), 12), -reports[k]["panels"]["mixed"]["gap"], k),
     )
 
 
@@ -86,6 +86,43 @@ def load(directory):
     return {p.stem: json.loads(p.read_text()) for p in directory.glob("*.json")}
 
 
+def comparisons(screen):
+    """Measure the effect of a change while holding deal and opponents fixed."""
+    rows = [
+        "",
+        "## Controlled changes",
+        "",
+        "Each cell is the change in the candidate’s own first-place share in percentage points, with its paired 95% interval. In the direct field the same incumbent is present in both sets of games. Intervals are exploratory, with no correction for the number of comparisons.",
+        "",
+        "| Change | Fixed | Elite | Mixed | Direct |",
+        "|---|---:|---:|---:|---:|",
+    ]
+    pairs = []
+    for k in ("dqn", "ppo"):
+        pairs.extend(
+            [
+                (f"hand-{k}", f"win-{k}"),
+                (f"win-{k}", f"win-{k}-8192"),
+                (f"win-{k}", f"belief-{k}"),
+                (f"win-{k}-8192", f"win-{k}-1000000"),
+            ]
+        )
+    pairs.extend([("league-dqn", "ensemble"), ("league-dqn", "transformer")])
+    pairs.extend([("zero-0", f"zero-{i}") for i in range(1, 4)])
+    for a, b in pairs:
+        if not {a, b} <= set(screen):
+            continue
+        values = [f"{a} → {b}"]
+        for field in PANELS:
+            x = screen[b]["panels"][field]["blocks"]
+            y = screen[a]["panels"][field]["blocks"]
+            effect = paired(x, y)
+            lo, hi = effect["ci95"]
+            values.append(f"{100 * effect['gap']:+.1f} [{100 * lo:+.1f}, {100 * hi:+.1f}]")
+        rows.append("| " + " | ".join(values) + " |")
+    return rows
+
+
 def write_report(root: Path, partial: bool = False):
     screen = load(root / "screen")
     validate(screen, "screen", 35)
@@ -97,6 +134,13 @@ def write_report(root: Path, partial: bool = False):
         "# Wizard AI tournament results",
         "",
         "Recomputed with `python3.12 -m wizard_ai.research`. See the [protocol](elite-protocol.md) for the roster, fixed seeds, rotations and decision rule. Higher is better. Ties divide one unit of first-place credit.",
+        "",
+        "## Player names",
+        "",
+        "- The [eight returning players](elite-season.json) include the deployed reference `league-hybrid-dqn` and its neural guide `league-dqn`.",
+        "- [Hand and win](../training/MATCH-WIN.md) use the same search with different objectives. Numeric suffixes count additional match-reward training games. [Belief](belief.md) adds learned hidden-card probabilities.",
+        "- [Ensemble](ensemble.md) learns when to trust four experts. The [Transformer](transformer.md) learns from search demonstrations.",
+        "- [Zero](../training/ZERO.md) uses policy, value and belief search. Generation 0 has the original prior, with three later generations trained on their predecessors’ self-play.",
         "",
         "## Development results",
         "",
@@ -120,6 +164,7 @@ def write_report(root: Path, partial: bool = False):
                 f"{100 * metric(r):+.2f}",
             ]
         lines.append("| " + " | ".join(values) + " |")
+    lines += comparisons(screen)
     lines += ["", "## Scaling decision", ""]
     for kind in ("dqn", "ppo"):
         names = [f"win-{kind}-{step}" for step in STEPS]
