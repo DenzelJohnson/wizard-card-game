@@ -19,8 +19,8 @@ export function isMediumModel(id: unknown): id is MediumModel {
 }
 
 export const hardFlames = {
-  'opponent-adaptive': 4,
-  ensemble: 4,
+  'opponent-adaptive': 2,
+  ensemble: 2,
   'league-hybrid-dqn': 4,
   'hybrid-dqn': 3,
   'league-hybrid-ppo': 3,

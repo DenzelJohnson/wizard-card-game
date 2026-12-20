@@ -202,6 +202,8 @@ for (const [model, label] of [
   ['league-dqn', 'League Trained · DQN'],
   ['league-hybrid-ppo', 'League Hybrid · Mathematical/PPO'],
   ['league-hybrid-dqn', 'League Hybrid · Mathematical/DQN'],
+  ['ensemble', 'Adaptive Ensemble'],
+  ['opponent-adaptive', 'Opponent-Adaptive'],
 ]) {
   test(`plays a hand with the released ${model} model and resumes its score sheet`, async ({ page }, testInfo) => {
     const base = String(testInfo.project.use.baseURL);
@@ -210,7 +212,7 @@ for (const [model, label] of [
     const picker = page.getByRole('combobox', { name: 'Opponent model' });
     await picker.selectOption(model);
     await expect(picker).toHaveValue(model);
-    await expect(page.getByRole('link', { name: /benchmark rankings/ })).toContainText(/Rank [0-9]+ of 20/);
+    await expect(page.getByRole('link', { name: /benchmark rankings/ })).toContainText(/Rank [0-9]+ of 22/);
     await expectNoDocumentOverflow(page);
     await page.getByRole('button', { name: 'Start Hard match' }).click();
     await reachHumanPhase(page, 'bidding');
@@ -273,7 +275,7 @@ test('selects a Hard model, resumes a seven-card deal and reveals bids together'
   await page.getByRole('button',{name:'Hard',exact:true}).click();
   const picker=page.getByRole('combobox',{name:'Opponent model'});
   await expect(picker).toHaveValue('math');
-  await expect(picker.locator('option')).toHaveCount(10);
+  await expect(picker.locator('option')).toHaveCount(12);
   await expect(picker.locator('option').first()).toHaveText('League Hybrid · Mathematical/DQN 🔥🔥🔥🔥');
   await picker.selectOption('league-hybrid-dqn');
   await expectNoDocumentOverflow(page);

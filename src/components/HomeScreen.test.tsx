@@ -105,13 +105,13 @@ describe('HomeScreen', () => {
     expect(props.onStart).toHaveBeenCalledWith('medium', 'statistical', 'seven');
   });
 
-  it('lists just the ten Hard models in benchmark order with their flame counts', () => {
+  it('lists the twelve Hard models in benchmark order with their flame counts', () => {
     const props = renderHome();
     fireEvent.click(screen.getByRole('button', { name: 'Hard' }));
     const select = screen.getByRole('combobox', { name: 'Opponent model' });
     expect(select).toHaveValue('math');
     expect(screen.getByRole('link', { name: /benchmark rankings/ })).toHaveTextContent(
-      'Rank 5 of 20',
+      'Rank 6 of 22',
     );
     expect(screen.getByText(/55.52% win share/)).toBeInTheDocument();
     expect(screen.getAllByRole('option').map((option) => option.textContent)).toEqual([
@@ -119,8 +119,10 @@ describe('HomeScreen', () => {
       'Hybrid · Mathematical/DQN 🔥🔥🔥',
       'League Hybrid · Mathematical/PPO 🔥🔥🔥',
       'Hybrid · Mathematical/PPO 🔥🔥🔥',
+      'Opponent-Adaptive 🔥🔥',
       'Purely Mathematical 🔥🔥',
       'Mathematical · Monte Carlo 🔥🔥',
+      'Adaptive Ensemble 🔥🔥',
       'League Trained · DQN 🔥',
       'Purely Self Trained · PPO 🔥',
       'League Trained · PPO 🔥',
@@ -131,14 +133,16 @@ describe('HomeScreen', () => {
   });
 
   it.each([
-    ['league-hybrid-dqn', '59.88%', 'Rank 1 of 20'],
-    ['hybrid-dqn', '58.29%', 'Rank 2 of 20'],
-    ['league-hybrid-ppo', '58.29%', 'Rank 2 of 20'],
-    ['hybrid-ppo', '57.25%', 'Rank 4 of 20'],
-    ['league-dqn', '50.52%', 'Rank 7 of 20'],
-    ['ppo', '48.56%', 'Rank 8 of 20'],
-    ['league-ppo', '47.85%', 'Rank 9 of 20'],
-    ['dqn', '47.15%', 'Rank 10 of 20'],
+    ['league-hybrid-dqn', '59.88%', 'Rank 1 of 22'],
+    ['hybrid-dqn', '58.29%', 'Rank 2 of 22'],
+    ['league-hybrid-ppo', '58.29%', 'Rank 2 of 22'],
+    ['hybrid-ppo', '57.25%', 'Rank 4 of 22'],
+    ['opponent-adaptive', '55.69%', 'Rank 5 of 22'],
+    ['ensemble', '53.25%', 'Rank 8 of 22'],
+    ['league-dqn', '50.52%', 'Rank 9 of 22'],
+    ['ppo', '48.56%', 'Rank 10 of 22'],
+    ['league-ppo', '47.85%', 'Rank 11 of 22'],
+    ['dqn', '47.15%', 'Rank 12 of 22'],
   ])('shows the trained %s result and starts the selected policy', (model, share, rank) => {
     const props = renderHome();
     fireEvent.click(screen.getByRole('button', { name: 'Hard' }));
