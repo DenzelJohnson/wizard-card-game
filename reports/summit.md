@@ -1,6 +1,6 @@
 # Project Cell · Expanded competition
 
-[Schedule and rules](summit-protocol.md) · [How the players work](../training/SUMMIT.md) · [Frozen trials](summit-runs.json) · [Earlier field](ascent.md)
+[Schedule and rules](summit-protocol.md) · [Results by lineup](summit-comparison.md) · [How the players work](../training/SUMMIT.md) · [Frozen trials](summit-runs.json) · [Earlier field](ascent.md)
 
 The same challenger must reach **70% Gauntlet and 40% Champions** in one full trial. Each attempt plays 8,800 Gauntlet games and 9,240 Champions games. Both fields include Meruem, Komugi and Isagi as well as every previous rival. No league labels, opponent identities or memories of other games reach the player. The player can learn from its own match as cards and bids become public.
 

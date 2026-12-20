@@ -7,9 +7,17 @@ from collections import Counter
 
 from wizard_ai.phase16 import ROOT, digest
 from wizard_ai.summit import GAMES, REPORTS, SHARDS, records, render, results, sheets
+from wizard_ai.summit_comparison import interval
+from wizard_ai.summit_comparison import render as render_comparison
 
 
 class SummitResults(unittest.TestCase):
+    def test_score_comparison(self):
+        entries = json.loads((REPORTS / "summit-runs.json").read_text())
+        self.assertEqual(render_comparison(entries), (REPORTS / "summit-comparison.md").read_text())
+        # One row per deal, so no sampling variance for equal block means.
+        self.assertEqual(interval([[0, 0, 0, 40], [10, 10, 10, 10]]), (10, 10, 10))
+
     def test_series(self):
         entries = json.loads((REPORTS / "summit-runs.json").read_text())
         self.assertTrue(entries)

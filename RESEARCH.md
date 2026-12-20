@@ -1,6 +1,6 @@
 # Wizard AI · Progress and evaluation
 
-[Play Hard mode](https://denzeljohnson.github.io/wizard-card-game/) · [Research tournament](reports/elite-results.md) · [League rankings](reports/phase16.md) · [Kakashi comparisons](reports/phase17.md) · [Meruem](reports/cell-1.md) · [60% and 35% follow-up](reports/ascent.md)
+[Play Hard mode](https://denzeljohnson.github.io/wizard-card-game/) · [Research tournament](reports/elite-results.md) · [League rankings](reports/phase16.md) · [Kakashi comparisons](reports/phase17.md) · [Meruem](reports/cell-1.md) · [60% and 35% follow-up](reports/ascent.md) · [Expanded competition](reports/summit.md)
 
 | Stage | Status | Evidence |
 | --- | --- | --- |
@@ -42,6 +42,19 @@ The non-learning policies set a target for training. Preserve the seeds and resu
 each comparison in this repository. Evaluate future contenders on fresh deals as well
 as the fixed reference schedule. Keep training data separate from evaluation deals.
 We have not evaluated against human opponents yet.
+
+## Project Cell · Expanded competition
+
+[All contenders](reports/summit.md) · [Lineup comparisons](reports/summit-comparison.md) · [Protocol](reports/summit-protocol.md) · [Methods](training/SUMMIT.md)
+
+Use the [expanded schedule](wizard_ai/summit.py) for new trials. Keep the earlier
+schedulers for reproducing historical results. Meruem, Komugi and Isagi join
+the original opponents in both fields. Each challenger faces each of the
+three additions in 1,760 Gauntlet games and 2,520 Champions games. Champions
+includes 56 games against all three together. Each trial uses 18,040 games.
+To qualify, a single model must reach 70% and 40% respectively in a single
+trial. Split ties equally. Each player starts a game with no prior history
+of its opponents and with no access to hidden information.
 
 ## Project Cell · Higher targets
 
