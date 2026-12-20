@@ -1,6 +1,6 @@
 // Paired proposals see the same private observation and the same initial search
 // stream. They cannot inspect the actual deal or another player's current bid.
-import { decide } from '../src/ai/engine/index.ts';
+import { decide } from '../src/ai/engine/base.ts';
 import { opponentStrength } from '../src/ai/engine/adaptive.ts';
 import { choices, encode, CONTEXT, ACTION, INPUT } from '../src/ai/engine/features.ts';
 import { qValues } from '../src/ai/engine/dqn.ts';

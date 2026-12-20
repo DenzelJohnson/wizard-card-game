@@ -17,6 +17,10 @@ function guide(kind, step) {
 async function move({ model, view, seed, samples }) {
   const random = rng(seed);
   if (models.includes(model)) return decide(model, view, random, samples);
+  if (model.startsWith('roles-')) {
+    const { specialist } = await import('./roles.ts');
+    return specialist(model, view, random, samples);
+  }
   if (model === 'ensemble-bid' || model === 'hybrid-bid') {
     const useEnsemble = (model === 'ensemble-bid') === (view.phase !== 'play');
     return decide(useEnsemble ? 'ensemble' : 'league-hybrid-dqn', view, random, samples);
