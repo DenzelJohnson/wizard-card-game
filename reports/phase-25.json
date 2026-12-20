@@ -1,0 +1,3158 @@
+{
+  "games": 14000,
+  "ties": 724,
+  "standings": [
+    {
+      "name": "flat",
+      "games": 8000,
+      "outright": 4006,
+      "shared": 331,
+      "win_share": 0.5211666666666668,
+      "mean_score": 217.0325,
+      "mean_rank": 1.688625,
+      "bid_accuracy": 0.7211826923076923,
+      "accuracy_by_size": [
+        0.831375,
+        0.764375,
+        0.7259375,
+        0.7024375,
+        0.6899375,
+        0.700625,
+        0.6886875
+      ],
+      "win_share_ci95": [
+        0.5091972271906825,
+        0.5331361061426508
+      ]
+    },
+    {
+      "name": "math",
+      "games": 8000,
+      "outright": 3936,
+      "shared": 340,
+      "win_share": 0.513,
+      "mean_score": 215.07375,
+      "mean_rank": 1.711875,
+      "bid_accuracy": 0.7182307692307692,
+      "accuracy_by_size": [
+        0.831875,
+        0.7639375,
+        0.729375,
+        0.7053125,
+        0.6893125,
+        0.688375,
+        0.67625
+      ],
+      "win_share_ci95": [
+        0.4996811868246622,
+        0.5263188131753378
+      ]
+    },
+    {
+      "name": "statistical",
+      "games": 8000,
+      "outright": 2165,
+      "shared": 255,
+      "win_share": 0.2863958333333333,
+      "mean_score": 171.4375,
+      "mean_rank": 2.1585625,
+      "bid_accuracy": 0.6506153846153846,
+      "accuracy_by_size": [
+        0.831375,
+        0.7441875,
+        0.7101875,
+        0.6268125,
+        0.5993125,
+        0.574125,
+        0.5586875
+      ],
+      "win_share_ci95": [
+        0.2765926622169042,
+        0.2961990044497625
+      ]
+    },
+    {
+      "name": "advanced",
+      "games": 8000,
+      "outright": 1588,
+      "shared": 256,
+      "win_share": 0.2142291666666667,
+      "mean_score": 153.92125,
+      "mean_rank": 2.35975,
+      "bid_accuracy": 0.6124711538461538,
+      "accuracy_by_size": [
+        0.832,
+        0.7369375,
+        0.6440625,
+        0.589625,
+        0.56775,
+        0.52275,
+        0.5039375
+      ],
+      "win_share_ci95": [
+        0.20120716626482793,
+        0.2272511670685054
+      ]
+    },
+    {
+      "name": "intermediate",
+      "games": 8000,
+      "outright": 1342,
+      "shared": 222,
+      "win_share": 0.18135416666666665,
+      "mean_score": 146.24375,
+      "mean_rank": 2.4523125,
+      "bid_accuracy": 0.5940096153846154,
+      "accuracy_by_size": [
+        0.849,
+        0.7218125,
+        0.6395625,
+        0.58,
+        0.52975,
+        0.496375,
+        0.4690625
+      ],
+      "win_share_ci95": [
+        0.16888567363714108,
+        0.19382265969619228
+      ]
+    },
+    {
+      "name": "basic",
+      "games": 8000,
+      "outright": 237,
+      "shared": 65,
+      "win_share": 0.03354166666666667,
+      "mean_score": 66.38125,
+      "mean_rank": 3.152875,
+      "bid_accuracy": 0.4771923076923077,
+      "accuracy_by_size": [
+        0.78525,
+        0.627625,
+        0.534125,
+        0.46975,
+        0.4009375,
+        0.360125,
+        0.3165625
+      ],
+      "win_share_ci95": [
+        0.028286905918365603,
+        0.03879642741496772
+      ]
+    },
+    {
+      "name": "random",
+      "games": 8000,
+      "outright": 2,
+      "shared": 1,
+      "win_share": 0.0003125,
+      "mean_score": -131.6525,
+      "mean_rank": 3.976,
+      "bid_accuracy": 0.22534615384615383,
+      "accuracy_by_size": [
+        0.50125,
+        0.333125,
+        0.250375,
+        0.2033125,
+        0.1635625,
+        0.1380625,
+        0.1256875
+      ],
+      "win_share_ci95": [
+        0,
+        0.00067668538888147
+      ]
+    }
+  ],
+  "pairs": [
+    {
+      "a": "advanced",
+      "b": "basic",
+      "ahead": 3175,
+      "tied": 111,
+      "behind": 714,
+      "gap": 0.1806875,
+      "gap_ci95": [
+        0.16686156175845637,
+        0.19451343824154363
+      ]
+    },
+    {
+      "a": "advanced",
+      "b": "flat",
+      "ahead": 941,
+      "tied": 130,
+      "behind": 2929,
+      "gap": -0.30693750000000003,
+      "gap_ci95": [
+        -0.32941708773099,
+        -0.28445791226901007
+      ]
+    },
+    {
+      "a": "advanced",
+      "b": "intermediate",
+      "ahead": 2058,
+      "tied": 142,
+      "behind": 1800,
+      "gap": 0.032875,
+      "gap_ci95": [
+        0.016605766731330185,
+        0.04914423326866982
+      ]
+    },
+    {
+      "a": "advanced",
+      "b": "math",
+      "ahead": 1018,
+      "tied": 118,
+      "behind": 2864,
+      "gap": -0.2987708333333333,
+      "gap_ci95": [
+        -0.32178295138651936,
+        -0.2757587152801473
+      ]
+    },
+    {
+      "a": "advanced",
+      "b": "random",
+      "ahead": 3983,
+      "tied": 3,
+      "behind": 14,
+      "gap": 0.21391666666666667,
+      "gap_ci95": [
+        0.20083417120356456,
+        0.22699916212976878
+      ]
+    },
+    {
+      "a": "advanced",
+      "b": "statistical",
+      "ahead": 1616,
+      "tied": 158,
+      "behind": 2226,
+      "gap": -0.07216666666666667,
+      "gap_ci95": [
+        -0.08933242317714066,
+        -0.055000910156192684
+      ]
+    },
+    {
+      "a": "basic",
+      "b": "flat",
+      "ahead": 292,
+      "tied": 63,
+      "behind": 3645,
+      "gap": -0.48762500000000003,
+      "gap_ci95": [
+        -0.5022432918570598,
+        -0.4730067081429402
+      ]
+    },
+    {
+      "a": "basic",
+      "b": "intermediate",
+      "ahead": 816,
+      "tied": 100,
+      "behind": 3084,
+      "gap": -0.14781249999999999,
+      "gap_ci95": [
+        -0.1601279574803511,
+        -0.13549704251964886
+      ]
+    },
+    {
+      "a": "basic",
+      "b": "math",
+      "ahead": 297,
+      "tied": 50,
+      "behind": 3653,
+      "gap": -0.4794583333333333,
+      "gap_ci95": [
+        -0.494909085988263,
+        -0.46400758067840364
+      ]
+    },
+    {
+      "a": "basic",
+      "b": "random",
+      "ahead": 3858,
+      "tied": 18,
+      "behind": 124,
+      "gap": 0.033229166666666664,
+      "gap_ci95": [
+        0.027976690048241375,
+        0.03848164328509195
+      ]
+    },
+    {
+      "a": "basic",
+      "b": "statistical",
+      "ahead": 583,
+      "tied": 92,
+      "behind": 3325,
+      "gap": -0.25285416666666666,
+      "gap_ci95": [
+        -0.2646860376731368,
+        -0.24102229566019653
+      ]
+    },
+    {
+      "a": "flat",
+      "b": "intermediate",
+      "ahead": 3002,
+      "tied": 124,
+      "behind": 874,
+      "gap": 0.3398125,
+      "gap_ci95": [
+        0.31794050705629034,
+        0.3616844929437097
+      ]
+    },
+    {
+      "a": "flat",
+      "b": "math",
+      "ahead": 1938,
+      "tied": 164,
+      "behind": 1898,
+      "gap": 0.008166666666666668,
+      "gap_ci95": [
+        -0.0045392334801535195,
+        0.020872566813486856
+      ]
+    },
+    {
+      "a": "flat",
+      "b": "random",
+      "ahead": 3996,
+      "tied": 2,
+      "behind": 2,
+      "gap": 0.5208541666666666,
+      "gap_ci95": [
+        0.5089181534634118,
+        0.5327901798699214
+      ]
+    },
+    {
+      "a": "flat",
+      "b": "statistical",
+      "ahead": 2680,
+      "tied": 119,
+      "behind": 1201,
+      "gap": 0.23477083333333335,
+      "gap_ci95": [
+        0.21830586909798427,
+        0.2512357975686824
+      ]
+    },
+    {
+      "a": "intermediate",
+      "b": "math",
+      "ahead": 874,
+      "tied": 134,
+      "behind": 2992,
+      "gap": -0.33164583333333336,
+      "gap_ci95": [
+        -0.35479001284584233,
+        -0.3085016538208244
+      ]
+    },
+    {
+      "a": "intermediate",
+      "b": "random",
+      "ahead": 3974,
+      "tied": 7,
+      "behind": 19,
+      "gap": 0.18104166666666666,
+      "gap_ci95": [
+        0.1685337765922634,
+        0.1935495567410699
+      ]
+    },
+    {
+      "a": "intermediate",
+      "b": "statistical",
+      "ahead": 1458,
+      "tied": 128,
+      "behind": 2414,
+      "gap": -0.10504166666666667,
+      "gap_ci95": [
+        -0.12150197450884445,
+        -0.08858135882448889
+      ]
+    },
+    {
+      "a": "math",
+      "b": "random",
+      "ahead": 3992,
+      "tied": 0,
+      "behind": 8,
+      "gap": 0.5126875,
+      "gap_ci95": [
+        0.499399326842323,
+        0.5259756731576769
+      ]
+    },
+    {
+      "a": "math",
+      "b": "statistical",
+      "ahead": 2611,
+      "tied": 124,
+      "behind": 1265,
+      "gap": 0.22660416666666666,
+      "gap_ci95": [
+        0.2073863350953986,
+        0.2458219982379347
+      ]
+    },
+    {
+      "a": "random",
+      "b": "statistical",
+      "ahead": 8,
+      "tied": 4,
+      "behind": 3988,
+      "gap": -0.28608333333333336,
+      "gap_ci95": [
+        -0.2958934470820146,
+        -0.2762732195846521
+      ]
+    }
+  ],
+  "tables": [
+    [
+      {
+        "name": "flat",
+        "games": 400,
+        "outright": 255,
+        "shared": 26,
+        "win_share": 0.6695833333333333,
+        "mean_score": 231.4,
+        "mean_rank": 1.4325,
+        "bid_accuracy": 0.7475,
+        "accuracy_by_size": [
+          0.8325,
+          0.785,
+          0.735,
+          0.72,
+          0.71375,
+          0.74375,
+          0.745
+        ]
+      },
+      {
+        "name": "advanced",
+        "games": 400,
+        "outright": 57,
+        "shared": 15,
+        "win_share": 0.16125,
+        "mean_score": 146.575,
+        "mean_rank": 2.49625,
+        "bid_accuracy": 0.6001923076923077,
+        "accuracy_by_size": [
+          0.8325,
+          0.735,
+          0.63875,
+          0.60625,
+          0.55125,
+          0.48125,
+          0.4725
+        ]
+      },
+      {
+        "name": "intermediate",
+        "games": 400,
+        "outright": 55,
+        "shared": 12,
+        "win_share": 0.15208333333333332,
+        "mean_score": 143.6,
+        "mean_rank": 2.50625,
+        "bid_accuracy": 0.5888461538461538,
+        "accuracy_by_size": [
+          0.85,
+          0.7225,
+          0.64875,
+          0.57125,
+          0.52,
+          0.47125,
+          0.46875
+        ]
+      },
+      {
+        "name": "basic",
+        "games": 400,
+        "outright": 6,
+        "shared": 2,
+        "win_share": 0.017083333333333332,
+        "mean_score": 58.55,
+        "mean_rank": 3.565,
+        "bid_accuracy": 0.46365384615384614,
+        "accuracy_by_size": [
+          0.785,
+          0.6225,
+          0.51,
+          0.4575,
+          0.38,
+          0.3425,
+          0.30875
+        ]
+      }
+    ],
+    [
+      {
+        "name": "math",
+        "games": 400,
+        "outright": 172,
+        "shared": 20,
+        "win_share": 0.455,
+        "mean_score": 222.35,
+        "mean_rank": 1.81375,
+        "bid_accuracy": 0.7313461538461539,
+        "accuracy_by_size": [
+          0.8325,
+          0.78,
+          0.75,
+          0.72625,
+          0.70375,
+          0.70125,
+          0.67625
+        ]
+      },
+      {
+        "name": "flat",
+        "games": 400,
+        "outright": 164,
+        "shared": 15,
+        "win_share": 0.42875,
+        "mean_score": 219.8,
+        "mean_rank": 1.85375,
+        "bid_accuracy": 0.7230769230769231,
+        "accuracy_by_size": [
+          0.8325,
+          0.76625,
+          0.72375,
+          0.685,
+          0.69625,
+          0.7075,
+          0.705
+        ]
+      },
+      {
+        "name": "advanced",
+        "games": 400,
+        "outright": 35,
+        "shared": 12,
+        "win_share": 0.1025,
+        "mean_score": 147.275,
+        "mean_rank": 2.70625,
+        "bid_accuracy": 0.6021153846153846,
+        "accuracy_by_size": [
+          0.8325,
+          0.7225,
+          0.6375,
+          0.58375,
+          0.56625,
+          0.49,
+          0.4975
+        ]
+      },
+      {
+        "name": "basic",
+        "games": 400,
+        "outright": 3,
+        "shared": 5,
+        "win_share": 0.01375,
+        "mean_score": 62.9,
+        "mean_rank": 3.62625,
+        "bid_accuracy": 0.4765384615384615,
+        "accuracy_by_size": [
+          0.785,
+          0.63,
+          0.545,
+          0.4725,
+          0.3725,
+          0.37125,
+          0.31375
+        ]
+      }
+    ],
+    [
+      {
+        "name": "flat",
+        "games": 400,
+        "outright": 269,
+        "shared": 12,
+        "win_share": 0.6875,
+        "mean_score": 217.475,
+        "mean_rank": 1.37,
+        "bid_accuracy": 0.7178846153846153,
+        "accuracy_by_size": [
+          0.83,
+          0.765,
+          0.715,
+          0.695,
+          0.67125,
+          0.715,
+          0.69
+        ]
+      },
+      {
+        "name": "advanced",
+        "games": 400,
+        "outright": 98,
+        "shared": 10,
+        "win_share": 0.2575,
+        "mean_score": 163.45,
+        "mean_rank": 1.945,
+        "bid_accuracy": 0.6269230769230769,
+        "accuracy_by_size": [
+          0.8325,
+          0.7275,
+          0.6675,
+          0.6075,
+          0.585,
+          0.55375,
+          0.5175
+        ]
+      },
+      {
+        "name": "basic",
+        "games": 400,
+        "outright": 19,
+        "shared": 6,
+        "win_share": 0.055,
+        "mean_score": 71.05,
+        "mean_rank": 2.70625,
+        "bid_accuracy": 0.48423076923076924,
+        "accuracy_by_size": [
+          0.785,
+          0.615,
+          0.535,
+          0.4625,
+          0.42125,
+          0.3775,
+          0.34375
+        ]
+      },
+      {
+        "name": "random",
+        "games": 400,
+        "outright": 0,
+        "shared": 0,
+        "win_share": 0.0,
+        "mean_score": -134.525,
+        "mean_rank": 3.97875,
+        "bid_accuracy": 0.21884615384615386,
+        "accuracy_by_size": [
+          0.485,
+          0.32125,
+          0.22875,
+          0.2325,
+          0.13875,
+          0.1425,
+          0.11625
+        ]
+      }
+    ],
+    [
+      {
+        "name": "flat",
+        "games": 400,
+        "outright": 253,
+        "shared": 12,
+        "win_share": 0.6466666666666666,
+        "mean_score": 228.425,
+        "mean_rank": 1.50875,
+        "bid_accuracy": 0.7401923076923077,
+        "accuracy_by_size": [
+          0.8325,
+          0.76625,
+          0.73625,
+          0.7175,
+          0.715,
+          0.73375,
+          0.72625
+        ]
+      },
+      {
+        "name": "statistical",
+        "games": 400,
+        "outright": 81,
+        "shared": 10,
+        "win_share": 0.21416666666666664,
+        "mean_score": 168.25,
+        "mean_rank": 2.2875,
+        "bid_accuracy": 0.6457692307692308,
+        "accuracy_by_size": [
+          0.8325,
+          0.72375,
+          0.7175,
+          0.6325,
+          0.5975,
+          0.55625,
+          0.55375
+        ]
+      },
+      {
+        "name": "advanced",
+        "games": 400,
+        "outright": 47,
+        "shared": 7,
+        "win_share": 0.12541666666666668,
+        "mean_score": 143.05,
+        "mean_rank": 2.59,
+        "bid_accuracy": 0.595,
+        "accuracy_by_size": [
+          0.8325,
+          0.725,
+          0.64625,
+          0.57625,
+          0.53625,
+          0.485,
+          0.4825
+        ]
+      },
+      {
+        "name": "basic",
+        "games": 400,
+        "outright": 5,
+        "shared": 1,
+        "win_share": 0.01375,
+        "mean_score": 56.3,
+        "mean_rank": 3.61375,
+        "bid_accuracy": 0.4623076923076923,
+        "accuracy_by_size": [
+          0.785,
+          0.63,
+          0.53625,
+          0.445,
+          0.38125,
+          0.335,
+          0.285
+        ]
+      }
+    ],
+    [
+      {
+        "name": "math",
+        "games": 400,
+        "outright": 266,
+        "shared": 18,
+        "win_share": 0.6870833333333334,
+        "mean_score": 233.975,
+        "mean_rank": 1.42625,
+        "bid_accuracy": 0.7480769230769231,
+        "accuracy_by_size": [
+          0.8325,
+          0.77125,
+          0.76125,
+          0.72375,
+          0.72125,
+          0.76375,
+          0.705
+        ]
+      },
+      {
+        "name": "advanced",
+        "games": 400,
+        "outright": 61,
+        "shared": 16,
+        "win_share": 0.17208333333333337,
+        "mean_score": 152.7,
+        "mean_rank": 2.44375,
+        "bid_accuracy": 0.6117307692307692,
+        "accuracy_by_size": [
+          0.8325,
+          0.74375,
+          0.64,
+          0.60125,
+          0.55125,
+          0.525,
+          0.49875
+        ]
+      },
+      {
+        "name": "intermediate",
+        "games": 400,
+        "outright": 45,
+        "shared": 11,
+        "win_share": 0.12583333333333335,
+        "mean_score": 143.6,
+        "mean_rank": 2.555,
+        "bid_accuracy": 0.5919230769230769,
+        "accuracy_by_size": [
+          0.85,
+          0.72125,
+          0.64625,
+          0.58625,
+          0.5175,
+          0.49875,
+          0.4525
+        ]
+      },
+      {
+        "name": "basic",
+        "games": 400,
+        "outright": 5,
+        "shared": 2,
+        "win_share": 0.015,
+        "mean_score": 57.475,
+        "mean_rank": 3.575,
+        "bid_accuracy": 0.4626923076923077,
+        "accuracy_by_size": [
+          0.785,
+          0.62125,
+          0.52375,
+          0.45,
+          0.4,
+          0.3375,
+          0.2825
+        ]
+      }
+    ],
+    [
+      {
+        "name": "advanced",
+        "games": 400,
+        "outright": 185,
+        "shared": 19,
+        "win_share": 0.48541666666666666,
+        "mean_score": 161.725,
+        "mean_rank": 1.66125,
+        "bid_accuracy": 0.6240384615384615,
+        "accuracy_by_size": [
+          0.83,
+          0.735,
+          0.64875,
+          0.60125,
+          0.5575,
+          0.565,
+          0.53375
+        ]
+      },
+      {
+        "name": "intermediate",
+        "games": 400,
+        "outright": 169,
+        "shared": 17,
+        "win_share": 0.4429166666666666,
+        "mean_score": 156.375,
+        "mean_rank": 1.69875,
+        "bid_accuracy": 0.6103846153846154,
+        "accuracy_by_size": [
+          0.845,
+          0.72375,
+          0.62875,
+          0.6075,
+          0.5525,
+          0.5325,
+          0.5
+        ]
+      },
+      {
+        "name": "basic",
+        "games": 400,
+        "outright": 26,
+        "shared": 6,
+        "win_share": 0.07166666666666666,
+        "mean_score": 65.275,
+        "mean_rank": 2.6975,
+        "bid_accuracy": 0.4703846153846154,
+        "accuracy_by_size": [
+          0.7875,
+          0.60875,
+          0.52125,
+          0.47375,
+          0.4075,
+          0.35625,
+          0.29625
+        ]
+      },
+      {
+        "name": "random",
+        "games": 400,
+        "outright": 0,
+        "shared": 0,
+        "win_share": 0.0,
+        "mean_score": -132.9,
+        "mean_rank": 3.9425,
+        "bid_accuracy": 0.2246153846153846,
+        "accuracy_by_size": [
+          0.5275,
+          0.32875,
+          0.24375,
+          0.22,
+          0.1425,
+          0.14125,
+          0.12
+        ]
+      }
+    ],
+    [
+      {
+        "name": "statistical",
+        "games": 400,
+        "outright": 174,
+        "shared": 15,
+        "win_share": 0.45375,
+        "mean_score": 178.15,
+        "mean_rank": 1.8575,
+        "bid_accuracy": 0.6628846153846154,
+        "accuracy_by_size": [
+          0.8325,
+          0.73375,
+          0.71625,
+          0.62125,
+          0.62375,
+          0.6075,
+          0.59
+        ]
+      },
+      {
+        "name": "advanced",
+        "games": 400,
+        "outright": 113,
+        "shared": 10,
+        "win_share": 0.295,
+        "mean_score": 152.475,
+        "mean_rank": 2.19375,
+        "bid_accuracy": 0.6088461538461538,
+        "accuracy_by_size": [
+          0.8325,
+          0.74625,
+          0.6375,
+          0.58125,
+          0.58375,
+          0.52875,
+          0.46375
+        ]
+      },
+      {
+        "name": "intermediate",
+        "games": 400,
+        "outright": 80,
+        "shared": 11,
+        "win_share": 0.21375,
+        "mean_score": 140.925,
+        "mean_rank": 2.45,
+        "bid_accuracy": 0.5851923076923077,
+        "accuracy_by_size": [
+          0.85,
+          0.7225,
+          0.635,
+          0.5825,
+          0.535,
+          0.46875,
+          0.435
+        ]
+      },
+      {
+        "name": "basic",
+        "games": 400,
+        "outright": 13,
+        "shared": 4,
+        "win_share": 0.0375,
+        "mean_score": 54.3,
+        "mean_rank": 3.49875,
+        "bid_accuracy": 0.45692307692307693,
+        "accuracy_by_size": [
+          0.785,
+          0.615,
+          0.51125,
+          0.4625,
+          0.3925,
+          0.32375,
+          0.2725
+        ]
+      }
+    ],
+    [
+      {
+        "name": "math",
+        "games": 400,
+        "outright": 248,
+        "shared": 17,
+        "win_share": 0.64125,
+        "mean_score": 216.275,
+        "mean_rank": 1.405,
+        "bid_accuracy": 0.7167307692307693,
+        "accuracy_by_size": [
+          0.83,
+          0.77625,
+          0.7425,
+          0.67625,
+          0.69375,
+          0.67,
+          0.685
+        ]
+      },
+      {
+        "name": "advanced",
+        "games": 400,
+        "outright": 118,
+        "shared": 16,
+        "win_share": 0.315,
+        "mean_score": 162.85,
+        "mean_rank": 1.88125,
+        "bid_accuracy": 0.6246153846153846,
+        "accuracy_by_size": [
+          0.8275,
+          0.74375,
+          0.645,
+          0.6075,
+          0.57,
+          0.52875,
+          0.55125
+        ]
+      },
+      {
+        "name": "basic",
+        "games": 400,
+        "outright": 17,
+        "shared": 1,
+        "win_share": 0.04375,
+        "mean_score": 74.125,
+        "mean_rank": 2.75,
+        "bid_accuracy": 0.485,
+        "accuracy_by_size": [
+          0.785,
+          0.64625,
+          0.5125,
+          0.50375,
+          0.395,
+          0.36875,
+          0.33375
+        ]
+      },
+      {
+        "name": "random",
+        "games": 400,
+        "outright": 0,
+        "shared": 0,
+        "win_share": 0.0,
+        "mean_score": -127.375,
+        "mean_rank": 3.96375,
+        "bid_accuracy": 0.2326923076923077,
+        "accuracy_by_size": [
+          0.52,
+          0.35125,
+          0.25375,
+          0.21875,
+          0.16125,
+          0.15,
+          0.1175
+        ]
+      }
+    ],
+    [
+      {
+        "name": "math",
+        "games": 400,
+        "outright": 241,
+        "shared": 15,
+        "win_share": 0.6208333333333333,
+        "mean_score": 229.375,
+        "mean_rank": 1.5675,
+        "bid_accuracy": 0.7407692307692307,
+        "accuracy_by_size": [
+          0.8325,
+          0.765,
+          0.7275,
+          0.73375,
+          0.72625,
+          0.7175,
+          0.72875
+        ]
+      },
+      {
+        "name": "statistical",
+        "games": 400,
+        "outright": 80,
+        "shared": 12,
+        "win_share": 0.215,
+        "mean_score": 171.8,
+        "mean_rank": 2.2775,
+        "bid_accuracy": 0.6517307692307692,
+        "accuracy_by_size": [
+          0.8325,
+          0.7475,
+          0.73125,
+          0.63125,
+          0.59875,
+          0.56375,
+          0.5475
+        ]
+      },
+      {
+        "name": "advanced",
+        "games": 400,
+        "outright": 49,
+        "shared": 13,
+        "win_share": 0.1383333333333333,
+        "mean_score": 148.95,
+        "mean_rank": 2.58125,
+        "bid_accuracy": 0.6032692307692308,
+        "accuracy_by_size": [
+          0.8325,
+          0.74375,
+          0.655,
+          0.56,
+          0.53875,
+          0.5,
+          0.5075
+        ]
+      },
+      {
+        "name": "basic",
+        "games": 400,
+        "outright": 9,
+        "shared": 3,
+        "win_share": 0.02583333333333333,
+        "mean_score": 62.675,
+        "mean_rank": 3.57375,
+        "bid_accuracy": 0.4726923076923077,
+        "accuracy_by_size": [
+          0.785,
+          0.63,
+          0.55,
+          0.45875,
+          0.38625,
+          0.34125,
+          0.31375
+        ]
+      }
+    ],
+    [
+      {
+        "name": "statistical",
+        "games": 400,
+        "outright": 205,
+        "shared": 16,
+        "win_share": 0.5325,
+        "mean_score": 178.625,
+        "mean_rank": 1.6,
+        "bid_accuracy": 0.6598076923076923,
+        "accuracy_by_size": [
+          0.83,
+          0.76375,
+          0.7125,
+          0.645,
+          0.5975,
+          0.5925,
+          0.5625
+        ]
+      },
+      {
+        "name": "advanced",
+        "games": 400,
+        "outright": 160,
+        "shared": 18,
+        "win_share": 0.4225,
+        "mean_score": 161.375,
+        "mean_rank": 1.755,
+        "bid_accuracy": 0.62,
+        "accuracy_by_size": [
+          0.83,
+          0.725,
+          0.65625,
+          0.595,
+          0.575,
+          0.52875,
+          0.535
+        ]
+      },
+      {
+        "name": "basic",
+        "games": 400,
+        "outright": 16,
+        "shared": 1,
+        "win_share": 0.04125,
+        "mean_score": 68.85,
+        "mean_rank": 2.70375,
+        "bid_accuracy": 0.4771153846153846,
+        "accuracy_by_size": [
+          0.785,
+          0.6325,
+          0.5525,
+          0.47875,
+          0.39875,
+          0.3525,
+          0.29375
+        ]
+      },
+      {
+        "name": "random",
+        "games": 400,
+        "outright": 1,
+        "shared": 1,
+        "win_share": 0.00375,
+        "mean_score": -129.325,
+        "mean_rank": 3.94125,
+        "bid_accuracy": 0.22346153846153846,
+        "accuracy_by_size": [
+          0.4675,
+          0.325,
+          0.2475,
+          0.22,
+          0.165,
+          0.14,
+          0.12125
+        ]
+      }
+    ],
+    [
+      {
+        "name": "flat",
+        "games": 400,
+        "outright": 155,
+        "shared": 26,
+        "win_share": 0.41875,
+        "mean_score": 219.225,
+        "mean_rank": 1.95625,
+        "bid_accuracy": 0.7269230769230769,
+        "accuracy_by_size": [
+          0.8325,
+          0.77875,
+          0.72125,
+          0.72625,
+          0.695,
+          0.7,
+          0.6875
+        ]
+      },
+      {
+        "name": "math",
+        "games": 400,
+        "outright": 140,
+        "shared": 26,
+        "win_share": 0.38125,
+        "mean_score": 217.2,
+        "mean_rank": 2.00375,
+        "bid_accuracy": 0.7246153846153847,
+        "accuracy_by_size": [
+          0.8325,
+          0.76125,
+          0.725,
+          0.71125,
+          0.7025,
+          0.695,
+          0.69875
+        ]
+      },
+      {
+        "name": "advanced",
+        "games": 400,
+        "outright": 41,
+        "shared": 10,
+        "win_share": 0.11458333333333334,
+        "mean_score": 147.7,
+        "mean_rank": 2.95375,
+        "bid_accuracy": 0.604423076923077,
+        "accuracy_by_size": [
+          0.8325,
+          0.7275,
+          0.62625,
+          0.58,
+          0.595,
+          0.515,
+          0.46875
+        ]
+      },
+      {
+        "name": "intermediate",
+        "games": 400,
+        "outright": 29,
+        "shared": 11,
+        "win_share": 0.08541666666666665,
+        "mean_score": 140.425,
+        "mean_rank": 3.08625,
+        "bid_accuracy": 0.5851923076923077,
+        "accuracy_by_size": [
+          0.85,
+          0.7025,
+          0.62625,
+          0.54875,
+          0.53125,
+          0.49125,
+          0.47875
+        ]
+      }
+    ],
+    [
+      {
+        "name": "flat",
+        "games": 400,
+        "outright": 235,
+        "shared": 11,
+        "win_share": 0.6008333333333333,
+        "mean_score": 221.5,
+        "mean_rank": 1.52375,
+        "bid_accuracy": 0.7303846153846154,
+        "accuracy_by_size": [
+          0.83,
+          0.77375,
+          0.74,
+          0.69625,
+          0.70375,
+          0.73,
+          0.68875
+        ]
+      },
+      {
+        "name": "advanced",
+        "games": 400,
+        "outright": 82,
+        "shared": 12,
+        "win_share": 0.21958333333333335,
+        "mean_score": 162.9,
+        "mean_rank": 2.1975,
+        "bid_accuracy": 0.6267307692307692,
+        "accuracy_by_size": [
+          0.835,
+          0.75625,
+          0.645,
+          0.595,
+          0.58125,
+          0.56125,
+          0.5175
+        ]
+      },
+      {
+        "name": "intermediate",
+        "games": 400,
+        "outright": 69,
+        "shared": 6,
+        "win_share": 0.17958333333333334,
+        "mean_score": 155.875,
+        "mean_rank": 2.2825,
+        "bid_accuracy": 0.6071153846153846,
+        "accuracy_by_size": [
+          0.85,
+          0.71,
+          0.64125,
+          0.615,
+          0.55375,
+          0.5175,
+          0.48375
+        ]
+      },
+      {
+        "name": "random",
+        "games": 400,
+        "outright": 0,
+        "shared": 0,
+        "win_share": 0.0,
+        "mean_score": -129.6,
+        "mean_rank": 3.99625,
+        "bid_accuracy": 0.2323076923076923,
+        "accuracy_by_size": [
+          0.4975,
+          0.335,
+          0.25375,
+          0.23875,
+          0.17375,
+          0.14875,
+          0.11125
+        ]
+      }
+    ],
+    [
+      {
+        "name": "flat",
+        "games": 400,
+        "outright": 217,
+        "shared": 15,
+        "win_share": 0.5608333333333334,
+        "mean_score": 232.8,
+        "mean_rank": 1.67625,
+        "bid_accuracy": 0.7507692307692307,
+        "accuracy_by_size": [
+          0.8325,
+          0.77875,
+          0.75125,
+          0.7225,
+          0.705,
+          0.765,
+          0.74125
+        ]
+      },
+      {
+        "name": "statistical",
+        "games": 400,
+        "outright": 75,
+        "shared": 17,
+        "win_share": 0.20875,
+        "mean_score": 171.925,
+        "mean_rank": 2.51,
+        "bid_accuracy": 0.6526923076923077,
+        "accuracy_by_size": [
+          0.8325,
+          0.73875,
+          0.70375,
+          0.6225,
+          0.6125,
+          0.5675,
+          0.58125
+        ]
+      },
+      {
+        "name": "advanced",
+        "games": 400,
+        "outright": 42,
+        "shared": 14,
+        "win_share": 0.12208333333333334,
+        "mean_score": 146.325,
+        "mean_rank": 2.84,
+        "bid_accuracy": 0.6017307692307692,
+        "accuracy_by_size": [
+          0.8325,
+          0.73125,
+          0.63875,
+          0.57625,
+          0.56375,
+          0.50625,
+          0.47875
+        ]
+      },
+      {
+        "name": "intermediate",
+        "games": 400,
+        "outright": 39,
+        "shared": 9,
+        "win_share": 0.10833333333333332,
+        "mean_score": 138.075,
+        "mean_rank": 2.97375,
+        "bid_accuracy": 0.5815384615384616,
+        "accuracy_by_size": [
+          0.85,
+          0.69875,
+          0.63375,
+          0.565,
+          0.515,
+          0.49125,
+          0.45125
+        ]
+      }
+    ],
+    [
+      {
+        "name": "flat",
+        "games": 400,
+        "outright": 158,
+        "shared": 21,
+        "win_share": 0.4208333333333333,
+        "mean_score": 208.95,
+        "mean_rank": 1.79875,
+        "bid_accuracy": 0.7084615384615385,
+        "accuracy_by_size": [
+          0.83,
+          0.76625,
+          0.7275,
+          0.69,
+          0.65625,
+          0.67125,
+          0.67875
+        ]
+      },
+      {
+        "name": "math",
+        "games": 400,
+        "outright": 143,
+        "shared": 23,
+        "win_share": 0.3858333333333333,
+        "mean_score": 204.975,
+        "mean_rank": 1.86875,
+        "bid_accuracy": 0.7009615384615384,
+        "accuracy_by_size": [
+          0.83,
+          0.75625,
+          0.7125,
+          0.69375,
+          0.6625,
+          0.6725,
+          0.64375
+        ]
+      },
+      {
+        "name": "advanced",
+        "games": 400,
+        "outright": 73,
+        "shared": 9,
+        "win_share": 0.19333333333333336,
+        "mean_score": 158.325,
+        "mean_rank": 2.33875,
+        "bid_accuracy": 0.6188461538461538,
+        "accuracy_by_size": [
+          0.8325,
+          0.7425,
+          0.635,
+          0.5925,
+          0.5575,
+          0.545,
+          0.53375
+        ]
+      },
+      {
+        "name": "random",
+        "games": 400,
+        "outright": 0,
+        "shared": 0,
+        "win_share": 0.0,
+        "mean_score": -138.2,
+        "mean_rank": 3.99375,
+        "bid_accuracy": 0.21673076923076923,
+        "accuracy_by_size": [
+          0.51,
+          0.3275,
+          0.2375,
+          0.1825,
+          0.14375,
+          0.13875,
+          0.12375
+        ]
+      }
+    ],
+    [
+      {
+        "name": "math",
+        "games": 400,
+        "outright": 150,
+        "shared": 11,
+        "win_share": 0.3883333333333333,
+        "mean_score": 206.625,
+        "mean_rank": 2.0975,
+        "bid_accuracy": 0.7065384615384616,
+        "accuracy_by_size": [
+          0.8325,
+          0.76875,
+          0.70875,
+          0.6875,
+          0.67625,
+          0.6675,
+          0.6675
+        ]
+      },
+      {
+        "name": "flat",
+        "games": 400,
+        "outright": 148,
+        "shared": 11,
+        "win_share": 0.3833333333333333,
+        "mean_score": 208.65,
+        "mean_rank": 2.0475,
+        "bid_accuracy": 0.7094230769230769,
+        "accuracy_by_size": [
+          0.8325,
+          0.74625,
+          0.73,
+          0.725,
+          0.66375,
+          0.66875,
+          0.66125
+        ]
+      },
+      {
+        "name": "statistical",
+        "games": 400,
+        "outright": 54,
+        "shared": 10,
+        "win_share": 0.14708333333333334,
+        "mean_score": 162.35,
+        "mean_rank": 2.7825,
+        "bid_accuracy": 0.6390384615384616,
+        "accuracy_by_size": [
+          0.8325,
+          0.7425,
+          0.69625,
+          0.59875,
+          0.585,
+          0.57,
+          0.545
+        ]
+      },
+      {
+        "name": "advanced",
+        "games": 400,
+        "outright": 31,
+        "shared": 3,
+        "win_share": 0.08125,
+        "mean_score": 139.95,
+        "mean_rank": 3.0725,
+        "bid_accuracy": 0.5921153846153846,
+        "accuracy_by_size": [
+          0.8325,
+          0.7325,
+          0.6425,
+          0.5475,
+          0.54,
+          0.4925,
+          0.4775
+        ]
+      }
+    ],
+    [
+      {
+        "name": "flat",
+        "games": 400,
+        "outright": 206,
+        "shared": 21,
+        "win_share": 0.5408333333333334,
+        "mean_score": 215.325,
+        "mean_rank": 1.62125,
+        "bid_accuracy": 0.7175,
+        "accuracy_by_size": [
+          0.8275,
+          0.76125,
+          0.70875,
+          0.7025,
+          0.7,
+          0.6875,
+          0.69
+        ]
+      },
+      {
+        "name": "statistical",
+        "games": 400,
+        "outright": 99,
+        "shared": 17,
+        "win_share": 0.2683333333333333,
+        "mean_score": 168.975,
+        "mean_rank": 2.13875,
+        "bid_accuracy": 0.6471153846153846,
+        "accuracy_by_size": [
+          0.83,
+          0.73625,
+          0.7025,
+          0.61375,
+          0.60125,
+          0.59,
+          0.5475
+        ]
+      },
+      {
+        "name": "advanced",
+        "games": 400,
+        "outright": 66,
+        "shared": 21,
+        "win_share": 0.19083333333333333,
+        "mean_score": 158.85,
+        "mean_rank": 2.245,
+        "bid_accuracy": 0.6232692307692308,
+        "accuracy_by_size": [
+          0.8325,
+          0.755,
+          0.65875,
+          0.57875,
+          0.57375,
+          0.55,
+          0.51875
+        ]
+      },
+      {
+        "name": "random",
+        "games": 400,
+        "outright": 0,
+        "shared": 0,
+        "win_share": 0.0,
+        "mean_score": -140.875,
+        "mean_rank": 3.995,
+        "bid_accuracy": 0.21576923076923077,
+        "accuracy_by_size": [
+          0.4825,
+          0.30625,
+          0.2475,
+          0.2075,
+          0.15875,
+          0.11125,
+          0.13
+        ]
+      }
+    ],
+    [
+      {
+        "name": "math",
+        "games": 400,
+        "outright": 222,
+        "shared": 17,
+        "win_share": 0.5758333333333333,
+        "mean_score": 212.9,
+        "mean_rank": 1.565,
+        "bid_accuracy": 0.7190384615384615,
+        "accuracy_by_size": [
+          0.8325,
+          0.75,
+          0.74125,
+          0.68875,
+          0.705,
+          0.70625,
+          0.66625
+        ]
+      },
+      {
+        "name": "advanced",
+        "games": 400,
+        "outright": 89,
+        "shared": 14,
+        "win_share": 0.23958333333333337,
+        "mean_score": 161.175,
+        "mean_rank": 2.17875,
+        "bid_accuracy": 0.6257692307692307,
+        "accuracy_by_size": [
+          0.83,
+          0.745,
+          0.64375,
+          0.615,
+          0.5875,
+          0.5325,
+          0.52875
+        ]
+      },
+      {
+        "name": "intermediate",
+        "games": 400,
+        "outright": 66,
+        "shared": 16,
+        "win_share": 0.18458333333333332,
+        "mean_score": 156.275,
+        "mean_rank": 2.26,
+        "bid_accuracy": 0.6082692307692308,
+        "accuracy_by_size": [
+          0.85,
+          0.70875,
+          0.6425,
+          0.61,
+          0.53375,
+          0.52,
+          0.51375
+        ]
+      },
+      {
+        "name": "random",
+        "games": 400,
+        "outright": 0,
+        "shared": 0,
+        "win_share": 0.0,
+        "mean_score": -137.25,
+        "mean_rank": 3.99625,
+        "bid_accuracy": 0.21961538461538463,
+        "accuracy_by_size": [
+          0.5175,
+          0.34625,
+          0.25375,
+          0.17875,
+          0.1375,
+          0.135,
+          0.1175
+        ]
+      }
+    ],
+    [
+      {
+        "name": "math",
+        "games": 400,
+        "outright": 196,
+        "shared": 20,
+        "win_share": 0.515,
+        "mean_score": 223.05,
+        "mean_rank": 1.8,
+        "bid_accuracy": 0.7334615384615385,
+        "accuracy_by_size": [
+          0.8325,
+          0.75875,
+          0.73375,
+          0.73,
+          0.715,
+          0.71625,
+          0.6975
+        ]
+      },
+      {
+        "name": "statistical",
+        "games": 400,
+        "outright": 85,
+        "shared": 11,
+        "win_share": 0.22625,
+        "mean_score": 168.9,
+        "mean_rank": 2.45625,
+        "bid_accuracy": 0.6490384615384616,
+        "accuracy_by_size": [
+          0.8325,
+          0.735,
+          0.69875,
+          0.61,
+          0.60875,
+          0.60625,
+          0.54375
+        ]
+      },
+      {
+        "name": "advanced",
+        "games": 400,
+        "outright": 58,
+        "shared": 13,
+        "win_share": 0.16125,
+        "mean_score": 147.45,
+        "mean_rank": 2.78125,
+        "bid_accuracy": 0.6038461538461538,
+        "accuracy_by_size": [
+          0.8325,
+          0.73875,
+          0.63375,
+          0.57625,
+          0.575,
+          0.49875,
+          0.48625
+        ]
+      },
+      {
+        "name": "intermediate",
+        "games": 400,
+        "outright": 33,
+        "shared": 12,
+        "win_share": 0.0975,
+        "mean_score": 137.3,
+        "mean_rank": 2.9625,
+        "bid_accuracy": 0.5801923076923077,
+        "accuracy_by_size": [
+          0.85,
+          0.71125,
+          0.62625,
+          0.565,
+          0.52875,
+          0.48125,
+          0.43375
+        ]
+      }
+    ],
+    [
+      {
+        "name": "statistical",
+        "games": 400,
+        "outright": 165,
+        "shared": 18,
+        "win_share": 0.435,
+        "mean_score": 183.25,
+        "mean_rank": 1.785,
+        "bid_accuracy": 0.6692307692307692,
+        "accuracy_by_size": [
+          0.83,
+          0.74625,
+          0.7375,
+          0.63,
+          0.63875,
+          0.5925,
+          0.59
+        ]
+      },
+      {
+        "name": "advanced",
+        "games": 400,
+        "outright": 108,
+        "shared": 15,
+        "win_share": 0.28875,
+        "mean_score": 158.2,
+        "mean_rank": 2.09125,
+        "bid_accuracy": 0.6184615384615385,
+        "accuracy_by_size": [
+          0.8325,
+          0.725,
+          0.635,
+          0.605,
+          0.5975,
+          0.53,
+          0.51125
+        ]
+      },
+      {
+        "name": "intermediate",
+        "games": 400,
+        "outright": 105,
+        "shared": 11,
+        "win_share": 0.27625,
+        "mean_score": 148.7,
+        "mean_rank": 2.14,
+        "bid_accuracy": 0.5965384615384616,
+        "accuracy_by_size": [
+          0.8475,
+          0.73625,
+          0.65,
+          0.58125,
+          0.535,
+          0.49375,
+          0.4575
+        ]
+      },
+      {
+        "name": "random",
+        "games": 400,
+        "outright": 0,
+        "shared": 0,
+        "win_share": 0.0,
+        "mean_score": -132.35,
+        "mean_rank": 3.98375,
+        "bid_accuracy": 0.22884615384615384,
+        "accuracy_by_size": [
+          0.5275,
+          0.3375,
+          0.22875,
+          0.205,
+          0.16625,
+          0.17125,
+          0.115
+        ]
+      }
+    ],
+    [
+      {
+        "name": "math",
+        "games": 400,
+        "outright": 209,
+        "shared": 16,
+        "win_share": 0.5420833333333333,
+        "mean_score": 212.65,
+        "mean_rank": 1.64,
+        "bid_accuracy": 0.7140384615384615,
+        "accuracy_by_size": [
+          0.83,
+          0.7575,
+          0.72125,
+          0.69875,
+          0.67375,
+          0.68875,
+          0.68625
+        ]
+      },
+      {
+        "name": "statistical",
+        "games": 400,
+        "outright": 95,
+        "shared": 18,
+        "win_share": 0.25958333333333333,
+        "mean_score": 172.375,
+        "mean_rank": 2.125,
+        "bid_accuracy": 0.6498076923076923,
+        "accuracy_by_size": [
+          0.8325,
+          0.74875,
+          0.7025,
+          0.62875,
+          0.59375,
+          0.5875,
+          0.54625
+        ]
+      },
+      {
+        "name": "advanced",
+        "games": 400,
+        "outright": 75,
+        "shared": 9,
+        "win_share": 0.19833333333333333,
+        "mean_score": 157.125,
+        "mean_rank": 2.2425,
+        "bid_accuracy": 0.6175,
+        "accuracy_by_size": [
+          0.8325,
+          0.7375,
+          0.65,
+          0.60625,
+          0.56875,
+          0.5375,
+          0.4975
+        ]
+      },
+      {
+        "name": "random",
+        "games": 400,
+        "outright": 0,
+        "shared": 0,
+        "win_share": 0.0,
+        "mean_score": -139.175,
+        "mean_rank": 3.9925,
+        "bid_accuracy": 0.21884615384615386,
+        "accuracy_by_size": [
+          0.47,
+          0.32,
+          0.26375,
+          0.1725,
+          0.165,
+          0.1275,
+          0.13875
+        ]
+      }
+    ],
+    [
+      {
+        "name": "flat",
+        "games": 400,
+        "outright": 174,
+        "shared": 16,
+        "win_share": 0.455,
+        "mean_score": 217.4,
+        "mean_rank": 1.8,
+        "bid_accuracy": 0.7217307692307692,
+        "accuracy_by_size": [
+          0.8325,
+          0.75,
+          0.74,
+          0.69875,
+          0.68875,
+          0.71625,
+          0.68125
+        ]
+      },
+      {
+        "name": "math",
+        "games": 400,
+        "outright": 170,
+        "shared": 15,
+        "win_share": 0.44375,
+        "mean_score": 217.9,
+        "mean_rank": 1.81375,
+        "bid_accuracy": 0.7232692307692308,
+        "accuracy_by_size": [
+          0.8325,
+          0.76375,
+          0.75125,
+          0.72625,
+          0.685,
+          0.6725,
+          0.68625
+        ]
+      },
+      {
+        "name": "intermediate",
+        "games": 400,
+        "outright": 32,
+        "shared": 7,
+        "win_share": 0.08875,
+        "mean_score": 141.5,
+        "mean_rank": 2.78,
+        "bid_accuracy": 0.5884615384615385,
+        "accuracy_by_size": [
+          0.85,
+          0.72625,
+          0.6175,
+          0.5725,
+          0.5325,
+          0.47625,
+          0.475
+        ]
+      },
+      {
+        "name": "basic",
+        "games": 400,
+        "outright": 4,
+        "shared": 2,
+        "win_share": 0.0125,
+        "mean_score": 66.625,
+        "mean_rank": 3.60625,
+        "bid_accuracy": 0.4790384615384615,
+        "accuracy_by_size": [
+          0.785,
+          0.6325,
+          0.50625,
+          0.4625,
+          0.38875,
+          0.38875,
+          0.3425
+        ]
+      }
+    ],
+    [
+      {
+        "name": "flat",
+        "games": 400,
+        "outright": 274,
+        "shared": 18,
+        "win_share": 0.7075,
+        "mean_score": 222.275,
+        "mean_rank": 1.35,
+        "bid_accuracy": 0.7298076923076923,
+        "accuracy_by_size": [
+          0.83,
+          0.75625,
+          0.75,
+          0.715,
+          0.695,
+          0.725,
+          0.6875
+        ]
+      },
+      {
+        "name": "intermediate",
+        "games": 400,
+        "outright": 93,
+        "shared": 16,
+        "win_share": 0.2525,
+        "mean_score": 155.025,
+        "mean_rank": 1.97125,
+        "bid_accuracy": 0.6082692307692308,
+        "accuracy_by_size": [
+          0.85,
+          0.73875,
+          0.65125,
+          0.595,
+          0.54625,
+          0.51,
+          0.4875
+        ]
+      },
+      {
+        "name": "basic",
+        "games": 400,
+        "outright": 11,
+        "shared": 8,
+        "win_share": 0.0375,
+        "mean_score": 74.5,
+        "mean_rank": 2.70375,
+        "bid_accuracy": 0.48865384615384616,
+        "accuracy_by_size": [
+          0.785,
+          0.6325,
+          0.52375,
+          0.46875,
+          0.4325,
+          0.38375,
+          0.3425
+        ]
+      },
+      {
+        "name": "random",
+        "games": 400,
+        "outright": 1,
+        "shared": 0,
+        "win_share": 0.0025,
+        "mean_score": -132.1,
+        "mean_rank": 3.975,
+        "bid_accuracy": 0.22038461538461537,
+        "accuracy_by_size": [
+          0.4525,
+          0.33125,
+          0.245,
+          0.1825,
+          0.1725,
+          0.14375,
+          0.13125
+        ]
+      }
+    ],
+    [
+      {
+        "name": "flat",
+        "games": 400,
+        "outright": 261,
+        "shared": 8,
+        "win_share": 0.6625,
+        "mean_score": 232.975,
+        "mean_rank": 1.48125,
+        "bid_accuracy": 0.7473076923076923,
+        "accuracy_by_size": [
+          0.8325,
+          0.76375,
+          0.72625,
+          0.73,
+          0.7425,
+          0.75125,
+          0.7275
+        ]
+      },
+      {
+        "name": "statistical",
+        "games": 400,
+        "outright": 82,
+        "shared": 7,
+        "win_share": 0.21375,
+        "mean_score": 169.15,
+        "mean_rank": 2.2825,
+        "bid_accuracy": 0.6457692307692308,
+        "accuracy_by_size": [
+          0.8325,
+          0.74875,
+          0.7075,
+          0.62875,
+          0.5675,
+          0.57875,
+          0.55
+        ]
+      },
+      {
+        "name": "intermediate",
+        "games": 400,
+        "outright": 41,
+        "shared": 8,
+        "win_share": 0.1125,
+        "mean_score": 141.25,
+        "mean_rank": 2.62375,
+        "bid_accuracy": 0.5886538461538462,
+        "accuracy_by_size": [
+          0.85,
+          0.72125,
+          0.64625,
+          0.56125,
+          0.5375,
+          0.48125,
+          0.45375
+        ]
+      },
+      {
+        "name": "basic",
+        "games": 400,
+        "outright": 4,
+        "shared": 1,
+        "win_share": 0.01125,
+        "mean_score": 58.4,
+        "mean_rank": 3.6125,
+        "bid_accuracy": 0.4678846153846154,
+        "accuracy_by_size": [
+          0.785,
+          0.62625,
+          0.54,
+          0.455,
+          0.3975,
+          0.3325,
+          0.2975
+        ]
+      }
+    ],
+    [
+      {
+        "name": "math",
+        "games": 400,
+        "outright": 183,
+        "shared": 20,
+        "win_share": 0.4820833333333333,
+        "mean_score": 206.825,
+        "mean_rank": 1.61125,
+        "bid_accuracy": 0.7032692307692308,
+        "accuracy_by_size": [
+          0.83,
+          0.75125,
+          0.74125,
+          0.6875,
+          0.65875,
+          0.655,
+          0.6625
+        ]
+      },
+      {
+        "name": "flat",
+        "games": 400,
+        "outright": 178,
+        "shared": 21,
+        "win_share": 0.47083333333333327,
+        "mean_score": 207.65,
+        "mean_rank": 1.6575,
+        "bid_accuracy": 0.7048076923076924,
+        "accuracy_by_size": [
+          0.83,
+          0.7725,
+          0.72375,
+          0.69125,
+          0.68,
+          0.6475,
+          0.65125
+        ]
+      },
+      {
+        "name": "basic",
+        "games": 400,
+        "outright": 17,
+        "shared": 4,
+        "win_share": 0.04708333333333334,
+        "mean_score": 80.225,
+        "mean_rank": 2.7575,
+        "bid_accuracy": 0.5025,
+        "accuracy_by_size": [
+          0.785,
+          0.62625,
+          0.55625,
+          0.475,
+          0.44125,
+          0.415,
+          0.36
+        ]
+      },
+      {
+        "name": "random",
+        "games": 400,
+        "outright": 0,
+        "shared": 0,
+        "win_share": 0.0,
+        "mean_score": -128.675,
+        "mean_rank": 3.97375,
+        "bid_accuracy": 0.23038461538461538,
+        "accuracy_by_size": [
+          0.495,
+          0.33375,
+          0.25625,
+          0.19875,
+          0.19,
+          0.14,
+          0.13125
+        ]
+      }
+    ],
+    [
+      {
+        "name": "flat",
+        "games": 400,
+        "outright": 160,
+        "shared": 18,
+        "win_share": 0.4225,
+        "mean_score": 207.55,
+        "mean_rank": 1.88875,
+        "bid_accuracy": 0.7046153846153846,
+        "accuracy_by_size": [
+          0.8325,
+          0.77125,
+          0.7125,
+          0.6625,
+          0.6775,
+          0.67625,
+          0.66375
+        ]
+      },
+      {
+        "name": "math",
+        "games": 400,
+        "outright": 138,
+        "shared": 15,
+        "win_share": 0.36375,
+        "mean_score": 202.675,
+        "mean_rank": 2.02375,
+        "bid_accuracy": 0.6955769230769231,
+        "accuracy_by_size": [
+          0.8325,
+          0.755,
+          0.70875,
+          0.70125,
+          0.6625,
+          0.63375,
+          0.64375
+        ]
+      },
+      {
+        "name": "statistical",
+        "games": 400,
+        "outright": 75,
+        "shared": 7,
+        "win_share": 0.19625,
+        "mean_score": 157.9,
+        "mean_rank": 2.50875,
+        "bid_accuracy": 0.629423076923077,
+        "accuracy_by_size": [
+          0.8325,
+          0.75125,
+          0.69375,
+          0.59375,
+          0.5625,
+          0.53625,
+          0.5375
+        ]
+      },
+      {
+        "name": "basic",
+        "games": 400,
+        "outright": 6,
+        "shared": 2,
+        "win_share": 0.0175,
+        "mean_score": 65.475,
+        "mean_rank": 3.57875,
+        "bid_accuracy": 0.4803846153846154,
+        "accuracy_by_size": [
+          0.785,
+          0.63375,
+          0.545,
+          0.46875,
+          0.39125,
+          0.37125,
+          0.32
+        ]
+      }
+    ],
+    [
+      {
+        "name": "flat",
+        "games": 400,
+        "outright": 252,
+        "shared": 15,
+        "win_share": 0.64875,
+        "mean_score": 218.3,
+        "mean_rank": 1.40125,
+        "bid_accuracy": 0.7194230769230769,
+        "accuracy_by_size": [
+          0.83,
+          0.76,
+          0.73875,
+          0.695,
+          0.71,
+          0.67875,
+          0.67875
+        ]
+      },
+      {
+        "name": "statistical",
+        "games": 400,
+        "outright": 116,
+        "shared": 11,
+        "win_share": 0.30375,
+        "mean_score": 171.225,
+        "mean_rank": 1.87125,
+        "bid_accuracy": 0.6484615384615384,
+        "accuracy_by_size": [
+          0.825,
+          0.74,
+          0.7125,
+          0.61875,
+          0.61,
+          0.5675,
+          0.55375
+        ]
+      },
+      {
+        "name": "basic",
+        "games": 400,
+        "outright": 17,
+        "shared": 4,
+        "win_share": 0.0475,
+        "mean_score": 76.925,
+        "mean_rank": 2.77,
+        "bid_accuracy": 0.4969230769230769,
+        "accuracy_by_size": [
+          0.79,
+          0.63375,
+          0.5425,
+          0.52375,
+          0.42125,
+          0.35875,
+          0.355
+        ]
+      },
+      {
+        "name": "random",
+        "games": 400,
+        "outright": 0,
+        "shared": 0,
+        "win_share": 0.0,
+        "mean_score": -125.3,
+        "mean_rank": 3.9575,
+        "bid_accuracy": 0.2326923076923077,
+        "accuracy_by_size": [
+          0.52,
+          0.34,
+          0.25,
+          0.23625,
+          0.14625,
+          0.14125,
+          0.13875
+        ]
+      }
+    ],
+    [
+      {
+        "name": "math",
+        "games": 400,
+        "outright": 292,
+        "shared": 10,
+        "win_share": 0.7425,
+        "mean_score": 221.825,
+        "mean_rank": 1.295,
+        "bid_accuracy": 0.7286538461538462,
+        "accuracy_by_size": [
+          0.8325,
+          0.78,
+          0.74625,
+          0.72125,
+          0.715,
+          0.6825,
+          0.675
+        ]
+      },
+      {
+        "name": "intermediate",
+        "games": 400,
+        "outright": 88,
+        "shared": 11,
+        "win_share": 0.23375,
+        "mean_score": 155.775,
+        "mean_rank": 1.99,
+        "bid_accuracy": 0.6092307692307692,
+        "accuracy_by_size": [
+          0.845,
+          0.73375,
+          0.6475,
+          0.58875,
+          0.5375,
+          0.5325,
+          0.4975
+        ]
+      },
+      {
+        "name": "basic",
+        "games": 400,
+        "outright": 8,
+        "shared": 3,
+        "win_share": 0.02375,
+        "mean_score": 71.225,
+        "mean_rank": 2.74625,
+        "bid_accuracy": 0.48134615384615387,
+        "accuracy_by_size": [
+          0.785,
+          0.625,
+          0.5325,
+          0.47,
+          0.40375,
+          0.3725,
+          0.3325
+        ]
+      },
+      {
+        "name": "random",
+        "games": 400,
+        "outright": 0,
+        "shared": 0,
+        "win_share": 0.0,
+        "mean_score": -130.325,
+        "mean_rank": 3.96875,
+        "bid_accuracy": 0.2273076923076923,
+        "accuracy_by_size": [
+          0.5225,
+          0.32625,
+          0.2625,
+          0.21125,
+          0.1725,
+          0.1325,
+          0.11125
+        ]
+      }
+    ],
+    [
+      {
+        "name": "math",
+        "games": 400,
+        "outright": 232,
+        "shared": 13,
+        "win_share": 0.59625,
+        "mean_score": 228.225,
+        "mean_rank": 1.55875,
+        "bid_accuracy": 0.7398076923076923,
+        "accuracy_by_size": [
+          0.8325,
+          0.7725,
+          0.75375,
+          0.71375,
+          0.71,
+          0.7425,
+          0.7
+        ]
+      },
+      {
+        "name": "statistical",
+        "games": 400,
+        "outright": 92,
+        "shared": 8,
+        "win_share": 0.24,
+        "mean_score": 173.8,
+        "mean_rank": 2.24625,
+        "bid_accuracy": 0.6548076923076923,
+        "accuracy_by_size": [
+          0.8325,
+          0.745,
+          0.72,
+          0.6425,
+          0.5875,
+          0.58125,
+          0.56375
+        ]
+      },
+      {
+        "name": "intermediate",
+        "games": 400,
+        "outright": 52,
+        "shared": 13,
+        "win_share": 0.14625,
+        "mean_score": 139.0,
+        "mean_rank": 2.63875,
+        "bid_accuracy": 0.583076923076923,
+        "accuracy_by_size": [
+          0.85,
+          0.73,
+          0.63875,
+          0.56375,
+          0.50875,
+          0.48625,
+          0.4375
+        ]
+      },
+      {
+        "name": "basic",
+        "games": 400,
+        "outright": 7,
+        "shared": 0,
+        "win_share": 0.0175,
+        "mean_score": 61.15,
+        "mean_rank": 3.55625,
+        "bid_accuracy": 0.46884615384615386,
+        "accuracy_by_size": [
+          0.785,
+          0.62,
+          0.53625,
+          0.455,
+          0.39625,
+          0.34,
+          0.3075
+        ]
+      }
+    ],
+    [
+      {
+        "name": "statistical",
+        "games": 400,
+        "outright": 209,
+        "shared": 13,
+        "win_share": 0.5379166666666666,
+        "mean_score": 178.475,
+        "mean_rank": 1.60625,
+        "bid_accuracy": 0.661923076923077,
+        "accuracy_by_size": [
+          0.8325,
+          0.7475,
+          0.7275,
+          0.655,
+          0.62125,
+          0.575,
+          0.56
+        ]
+      },
+      {
+        "name": "intermediate",
+        "games": 400,
+        "outright": 145,
+        "shared": 14,
+        "win_share": 0.3791666666666667,
+        "mean_score": 150.525,
+        "mean_rank": 1.80625,
+        "bid_accuracy": 0.5986538461538462,
+        "accuracy_by_size": [
+          0.8475,
+          0.725,
+          0.655,
+          0.585,
+          0.5375,
+          0.49,
+          0.475
+        ]
+      },
+      {
+        "name": "basic",
+        "games": 400,
+        "outright": 30,
+        "shared": 7,
+        "win_share": 0.08291666666666667,
+        "mean_score": 67.85,
+        "mean_rank": 2.64625,
+        "bid_accuracy": 0.4771153846153846,
+        "accuracy_by_size": [
+          0.7825,
+          0.63375,
+          0.55375,
+          0.47375,
+          0.4075,
+          0.3475,
+          0.29375
+        ]
+      },
+      {
+        "name": "random",
+        "games": 400,
+        "outright": 0,
+        "shared": 0,
+        "win_share": 0.0,
+        "mean_score": -130.375,
+        "mean_rank": 3.94125,
+        "bid_accuracy": 0.23096153846153847,
+        "accuracy_by_size": [
+          0.5425,
+          0.315,
+          0.26625,
+          0.215,
+          0.16,
+          0.14,
+          0.13375
+        ]
+      }
+    ],
+    [
+      {
+        "name": "math",
+        "games": 400,
+        "outright": 259,
+        "shared": 16,
+        "win_share": 0.6675,
+        "mean_score": 212.925,
+        "mean_rank": 1.39375,
+        "bid_accuracy": 0.7107692307692308,
+        "accuracy_by_size": [
+          0.8325,
+          0.76125,
+          0.69875,
+          0.7,
+          0.70375,
+          0.67875,
+          0.66125
+        ]
+      },
+      {
+        "name": "statistical",
+        "games": 400,
+        "outright": 109,
+        "shared": 17,
+        "win_share": 0.29375,
+        "mean_score": 166.675,
+        "mean_rank": 1.87875,
+        "bid_accuracy": 0.6419230769230769,
+        "accuracy_by_size": [
+          0.8275,
+          0.7475,
+          0.6975,
+          0.625,
+          0.58125,
+          0.56625,
+          0.54125
+        ]
+      },
+      {
+        "name": "basic",
+        "games": 400,
+        "outright": 14,
+        "shared": 3,
+        "win_share": 0.03875,
+        "mean_score": 73.75,
+        "mean_rank": 2.77,
+        "bid_accuracy": 0.4896153846153846,
+        "accuracy_by_size": [
+          0.785,
+          0.6375,
+          0.54875,
+          0.4775,
+          0.40375,
+          0.38625,
+          0.33625
+        ]
+      },
+      {
+        "name": "random",
+        "games": 400,
+        "outright": 0,
+        "shared": 0,
+        "win_share": 0.0,
+        "mean_score": -126.9,
+        "mean_rank": 3.9575,
+        "bid_accuracy": 0.22288461538461538,
+        "accuracy_by_size": [
+          0.4675,
+          0.34125,
+          0.235,
+          0.18625,
+          0.18875,
+          0.11375,
+          0.15
+        ]
+      }
+    ],
+    [
+      {
+        "name": "math",
+        "games": 400,
+        "outright": 162,
+        "shared": 19,
+        "win_share": 0.42833333333333334,
+        "mean_score": 205.825,
+        "mean_rank": 1.7875,
+        "bid_accuracy": 0.7040384615384615,
+        "accuracy_by_size": [
+          0.83,
+          0.77375,
+          0.71625,
+          0.6875,
+          0.675,
+          0.68375,
+          0.625
+        ]
+      },
+      {
+        "name": "flat",
+        "games": 400,
+        "outright": 158,
+        "shared": 16,
+        "win_share": 0.4145833333333333,
+        "mean_score": 205.125,
+        "mean_rank": 1.81875,
+        "bid_accuracy": 0.7011538461538461,
+        "accuracy_by_size": [
+          0.8325,
+          0.75,
+          0.72125,
+          0.69875,
+          0.635,
+          0.67625,
+          0.66
+        ]
+      },
+      {
+        "name": "intermediate",
+        "games": 400,
+        "outright": 58,
+        "shared": 10,
+        "win_share": 0.15708333333333332,
+        "mean_score": 150.225,
+        "mean_rank": 2.39375,
+        "bid_accuracy": 0.6005769230769231,
+        "accuracy_by_size": [
+          0.85,
+          0.72625,
+          0.63,
+          0.61125,
+          0.52625,
+          0.51125,
+          0.47375
+        ]
+      },
+      {
+        "name": "random",
+        "games": 400,
+        "outright": 0,
+        "shared": 0,
+        "win_share": 0.0,
+        "mean_score": -129.825,
+        "mean_rank": 4.0,
+        "bid_accuracy": 0.22846153846153847,
+        "accuracy_by_size": [
+          0.52,
+          0.35,
+          0.24,
+          0.1925,
+          0.18125,
+          0.1425,
+          0.11875
+        ]
+      }
+    ],
+    [
+      {
+        "name": "math",
+        "games": 400,
+        "outright": 156,
+        "shared": 16,
+        "win_share": 0.41,
+        "mean_score": 216.2,
+        "mean_rank": 2.0275,
+        "bid_accuracy": 0.7213461538461539,
+        "accuracy_by_size": [
+          0.8325,
+          0.76,
+          0.725,
+          0.70125,
+          0.69125,
+          0.68875,
+          0.70625
+        ]
+      },
+      {
+        "name": "flat",
+        "games": 400,
+        "outright": 128,
+        "shared": 15,
+        "win_share": 0.33875,
+        "mean_score": 206.7,
+        "mean_rank": 2.1425,
+        "bid_accuracy": 0.7069230769230769,
+        "accuracy_by_size": [
+          0.8325,
+          0.7475,
+          0.69625,
+          0.70375,
+          0.6875,
+          0.66625,
+          0.6775
+        ]
+      },
+      {
+        "name": "statistical",
+        "games": 400,
+        "outright": 61,
+        "shared": 14,
+        "win_share": 0.17,
+        "mean_score": 169.125,
+        "mean_rank": 2.68,
+        "bid_accuracy": 0.6486538461538461,
+        "accuracy_by_size": [
+          0.8325,
+          0.7575,
+          0.70875,
+          0.61125,
+          0.5975,
+          0.5675,
+          0.5575
+        ]
+      },
+      {
+        "name": "intermediate",
+        "games": 400,
+        "outright": 29,
+        "shared": 7,
+        "win_share": 0.08125,
+        "mean_score": 134.875,
+        "mean_rank": 3.15,
+        "bid_accuracy": 0.5784615384615385,
+        "accuracy_by_size": [
+          0.85,
+          0.705,
+          0.63875,
+          0.55125,
+          0.505,
+          0.4775,
+          0.4575
+        ]
+      }
+    ],
+    [
+      {
+        "name": "flat",
+        "games": 400,
+        "outright": 220,
+        "shared": 18,
+        "win_share": 0.5725,
+        "mean_score": 218.35,
+        "mean_rank": 1.55125,
+        "bid_accuracy": 0.7238461538461538,
+        "accuracy_by_size": [
+          0.8325,
+          0.75375,
+          0.72875,
+          0.71375,
+          0.70125,
+          0.70875,
+          0.6825
+        ]
+      },
+      {
+        "name": "statistical",
+        "games": 400,
+        "outright": 106,
+        "shared": 12,
+        "win_share": 0.28,
+        "mean_score": 173.5,
+        "mean_rank": 2.05625,
+        "bid_accuracy": 0.6519230769230769,
+        "accuracy_by_size": [
+          0.83,
+          0.74875,
+          0.71125,
+          0.6425,
+          0.61,
+          0.5525,
+          0.5575
+        ]
+      },
+      {
+        "name": "intermediate",
+        "games": 400,
+        "outright": 55,
+        "shared": 8,
+        "win_share": 0.1475,
+        "mean_score": 146.475,
+        "mean_rank": 2.41,
+        "bid_accuracy": 0.5938461538461538,
+        "accuracy_by_size": [
+          0.8525,
+          0.7425,
+          0.64875,
+          0.57125,
+          0.53625,
+          0.4925,
+          0.4425
+        ]
+      },
+      {
+        "name": "random",
+        "games": 400,
+        "outright": 0,
+        "shared": 0,
+        "win_share": 0.0,
+        "mean_score": -133.75,
+        "mean_rank": 3.9825,
+        "bid_accuracy": 0.22423076923076923,
+        "accuracy_by_size": [
+          0.475,
+          0.3325,
+          0.26125,
+          0.19,
+          0.17,
+          0.14375,
+          0.1225
+        ]
+      }
+    ],
+    [
+      {
+        "name": "math",
+        "games": 400,
+        "outright": 152,
+        "shared": 14,
+        "win_share": 0.3975,
+        "mean_score": 194.3,
+        "mean_rank": 1.90625,
+        "bid_accuracy": 0.6825,
+        "accuracy_by_size": [
+          0.8325,
+          0.7525,
+          0.7,
+          0.7025,
+          0.61375,
+          0.6425,
+          0.60875
+        ]
+      },
+      {
+        "name": "flat",
+        "games": 400,
+        "outright": 141,
+        "shared": 16,
+        "win_share": 0.3725,
+        "mean_score": 200.775,
+        "mean_rank": 1.8925,
+        "bid_accuracy": 0.691923076923077,
+        "accuracy_by_size": [
+          0.83,
+          0.775,
+          0.6925,
+          0.66,
+          0.66125,
+          0.64375,
+          0.65
+        ]
+      },
+      {
+        "name": "statistical",
+        "games": 400,
+        "outright": 89,
+        "shared": 6,
+        "win_share": 0.23,
+        "mean_score": 167.2,
+        "mean_rank": 2.20125,
+        "bid_accuracy": 0.6436538461538461,
+        "accuracy_by_size": [
+          0.8325,
+          0.73125,
+          0.695,
+          0.63375,
+          0.58625,
+          0.5625,
+          0.55875
+        ]
+      },
+      {
+        "name": "random",
+        "games": 400,
+        "outright": 0,
+        "shared": 0,
+        "win_share": 0.0,
+        "mean_score": -126.25,
+        "mean_rank": 4.0,
+        "bid_accuracy": 0.22788461538461538,
+        "accuracy_by_size": [
+          0.5175,
+          0.35125,
+          0.28125,
+          0.18375,
+          0.17125,
+          0.11875,
+          0.11625
+        ]
+      }
+    ],
+    [
+      {
+        "name": "math",
+        "games": 400,
+        "outright": 205,
+        "shared": 19,
+        "win_share": 0.5358333333333334,
+        "mean_score": 215.4,
+        "mean_rank": 1.6325,
+        "bid_accuracy": 0.7198076923076923,
+        "accuracy_by_size": [
+          0.8325,
+          0.76375,
+          0.7225,
+          0.695,
+          0.69125,
+          0.68875,
+          0.70125
+        ]
+      },
+      {
+        "name": "statistical",
+        "games": 400,
+        "outright": 113,
+        "shared": 16,
+        "win_share": 0.30208333333333337,
+        "mean_score": 177.1,
+        "mean_rank": 2.02,
+        "bid_accuracy": 0.6586538461538461,
+        "accuracy_by_size": [
+          0.8325,
+          0.75,
+          0.71125,
+          0.65125,
+          0.605,
+          0.56125,
+          0.58625
+        ]
+      },
+      {
+        "name": "intermediate",
+        "games": 400,
+        "outright": 59,
+        "shared": 12,
+        "win_share": 0.16208333333333333,
+        "mean_score": 149.075,
+        "mean_rank": 2.3675,
+        "bid_accuracy": 0.5957692307692307,
+        "accuracy_by_size": [
+          0.8425,
+          0.73,
+          0.63875,
+          0.5675,
+          0.505,
+          0.50375,
+          0.50625
+        ]
+      },
+      {
+        "name": "random",
+        "games": 400,
+        "outright": 0,
+        "shared": 0,
+        "win_share": 0.0,
+        "mean_score": -127.975,
+        "mean_rank": 3.98,
+        "bid_accuracy": 0.23,
+        "accuracy_by_size": [
+          0.5075,
+          0.3425,
+          0.25125,
+          0.19375,
+          0.16625,
+          0.13875,
+          0.14875
+        ]
+      }
+    ]
+  ],
+  "config": {
+    "blocks": 100,
+    "seed": 410000,
+    "samples": 64
+  }
+}
