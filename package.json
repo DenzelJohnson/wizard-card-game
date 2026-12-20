@@ -9,7 +9,7 @@
     "test": "vitest run",
     "test:watch": "vitest",
     "test:e2e": "playwright test",
-    "check": "npm run test && npm run build"
+    "check": "tsc -p research/tsconfig.json && npm run test && npm run build"
   },
   "dependencies": {
     "@supabase/supabase-js": "2.116.0",
