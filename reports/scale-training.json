@@ -89,6 +89,17 @@
           "win_share": 0.220226,
           "seconds": 828.74,
           "sha256": "68696f281d1294c85d8c1484fb4432dbbae607fb9c55de82252c3fc0eb8dab59"
+        },
+        {
+          "file": "dqn-1000000.json",
+          "step": 2607,
+          "matches": 1000000,
+          "decisions": 49638698,
+          "points": 171.3149,
+          "exact": 0.642902,
+          "win_share": 0.247358,
+          "seconds": 1470.61,
+          "sha256": "91c975ef00debdc14ce20002b575d6340dedb6385328f39bbb0e5a4e298fade3"
         }
       ]
     },
