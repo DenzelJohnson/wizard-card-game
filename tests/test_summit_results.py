@@ -9,6 +9,7 @@ from wizard_ai.phase16 import ROOT, digest
 from wizard_ai.summit import GAMES, REPORTS, SHARDS, records, render, results, sheets
 from wizard_ai.summit_comparison import interval
 from wizard_ai.summit_comparison import render as render_comparison
+from wizard_ai.summit_series import render as render_series
 
 
 class SummitResults(unittest.TestCase):
@@ -21,6 +22,7 @@ class SummitResults(unittest.TestCase):
     def test_series(self):
         entries = json.loads((REPORTS / "summit-runs.json").read_text())
         self.assertTrue(entries)
+        self.assertEqual(render_series(entries), (REPORTS / "summit.md").read_text())
         self.assertEqual(len(entries), len(list(REPORTS.glob("summit-*-scores.zip"))))
         seen = set()
         for n, entry in enumerate(entries, 4):

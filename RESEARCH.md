@@ -36,6 +36,7 @@
 | 17 · Kakashi and Kakashi II | Complete | [48,640 games with all 60 prior models and 11 scripted styles](reports/phase17.md), [training](training/KAKASHI.md) and [frozen protocol](reports/phase17-protocol.md) |
 | Project Cell | Complete | [Both targets met on the first attempt](reports/cell-1.md) in 16,000 games, [training details](training/CELL.md) and [test plan](reports/cell-protocol.md) |
 | Project Cell follow-up | Complete | [Candidate 3 cleared 60% Gauntlet and 35% Champions](reports/ascent.md) after two 16,000-game trials |
+| Project Cell · Expanded competition | Targets unmet | [Five trials and 90,200 games](reports/summit.md) including Meruem, Komugi and Isagi in both fields |
 | Expert evaluation | Prepared for later | [Private trial runner and aggregate analysis](reports/human-evaluation.md) |
 
 The non-learning policies set a target for training. Preserve the seeds and results of
@@ -55,6 +56,40 @@ includes 56 games against all three together. Each trial uses 18,040 games.
 To qualify, a single model must reach 70% and 40% respectively in a single
 trial. Split ties equally. Each player starts a game with no prior history
 of its opponents and with no access to hidden information.
+
+### Results for candidates 4–8
+
+No contender reached either target. Candidate 4 recorded the highest Gauntlet
+share at 56.43%. Candidate 7 recorded the highest Champions share at 35.43%.
+Candidate 8 finished within half a percentage point of each of those results.
+The intervals overlap and each challenger played different deals. We cannot
+reliably rank these three based on the small differences in their totals.
+
+The biggest obstacle was winning consistently in mixed Gauntlet games.
+Candidate 4 earned 63.57% of first-place credit with League PPO or League DQN
+in the third rival seat and 51.67% with Meruem, Komugi or Isagi in that seat.
+Even the earlier lineups fell short of 70%. In Champions, candidate 7 reached
+39.18% at tables with only the original finalists and 33.50% at tables that
+included one or more additions. These groups are drawn from the same new
+experiment. Earlier seasons used different opponents and different deals.
+
+The [predictor test](reports/summit-distill.json) explains why the last
+challenger uses the new bid network and retains the existing card network.
+Better bid prediction alone did not produce a clear tournament lead.
+A useful next experiment would train on the difference in final outcomes
+between legal actions in the same situation. That would reward better
+decisions directly and allow the player to improve beyond the examples
+it imitated. Any such training should use fresh practice games separate
+from tournament deals.
+
+Regenerate the series overview and lineup comparisons after verifying
+the archived scores with the [individual trial commands](training/SUMMIT.md).
+
+```sh
+python3.12 -m wizard_ai.summit_series
+python3.12 -m wizard_ai.summit_comparison
+python3.12 -m unittest tests.test_summit tests.test_summit_results
+```
 
 ## Project Cell · Higher targets
 
