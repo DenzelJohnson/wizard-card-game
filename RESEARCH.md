@@ -26,12 +26,54 @@
 | 9.0 · Specialized players | Complete | [8 lineups, 52 players and 14,144 verified games](reports/phase9.md) |
 | Phase 9 · Elite and Champions | Complete | [10,920 new games and a comparison with the Open standings](reports/phase9-leagues.md) |
 | Phase 9 · Champions with Elite qualifiers | Complete | [3,640 games and all seven Bid + Play matchups](reports/phase9-elite-champions.md) |
-| Human evaluation and analysis | Planned | Measure performance against expert players and add decision analysis |
+| 10 · Gauntlet | Complete | [11 scripted personalities](training/GAUNTLET.md), nine named players and two new combinations in [5,808 games](reports/phase10-games.jsonl) |
+| 11 · Individual profiles | Complete | [96 public features and 9,216 validation matches](training/SCOUT.md) |
+| 12 · Darwin II and Doomsday II | Complete | [Candidate scoring and strategy selection](training/AMAZO.md#phase-12--two-different-selectors) |
+| 13 · Amazo | Complete | [6,144 matches split between training and evaluation](reports/phase13-training.json), [development games](reports/phase13-games.jsonl) |
+| 14 · Competitive self-play | Complete | [S1](reports/phase14-1.json) and [S2](reports/phase14-2.json), each trained for 1,024 additional games |
+| 15 · Unseen opponents | Complete | [13,192 held-out games with 17 entries](reports/amazo.md) |
+| Expert evaluation | Prepared for later | [Private trial runner and aggregate analysis](reports/human-evaluation.md) |
 
 The non-learning policies set a target for training. Preserve the seeds and results of
 each comparison in this repository. Evaluate future contenders on fresh deals as well
 as the fixed reference schedule. Keep training data separate from evaluation deals.
 We have not evaluated against human opponents yet.
+
+## Phases 10–15 · Amazo
+
+[Amazo](training/AMAZO.md) combines Darwin II’s move values and Doomsday II’s
+estimates of which adviser to trust given the other three players. The
+[comparison](reports/amazo.md) covers all three checkpoints, both component
+models and a control with prior hands removed. The existing Hard menu,
+saved games, online rooms and hints are unchanged.
+
+Naruto led against the four unfamiliar policies (30.38%). Amazo S2 placed
+fourth (29.21%), ahead of the original Amazo (26.48%). The paired gap
+was +2.73 percentage points with a 95% interval from −0.84 to +6.31.
+The original Amazo won the familiar-style field (49.05%). Doomsday II
+outscored the target most often in that field (233 of 264) but had the
+lowest first-place share against the three Champions opponents (16.02%).
+
+The base no-history control led against the Champions opponents (28.91%).
+In [1,552 additional games](reports/memory-games.jsonl) we also removed prior
+hands from S1 and S2. All three versions earned more first-place credit with
+history on familiar styles and less on the other two panels. Each difference
+was compatible with zero. The extra games are exploratory and excluded from
+the primary rankings. An open question is when to rely on a short history.
+
+| Name | Research ID | Approach |
+|---|---|---|
+| Council of Wells | `ensemble` | Adaptive Ensemble |
+| Shikamaru | `roles-bp` | Bid and card-play specialists |
+| Doctor Strange | `zero-2` | Policy and value search, generation 2 |
+| Trafalgar Law | `roles-t` | Trump specialist with ensemble card play |
+| Doomsday | `opponent-adaptive` | Opponent-adaptive strategy selection |
+| Darwin | `move-selector` | Move selector |
+| The Penguin | `roles-b` | Bid specialist with ensemble card play |
+| Blackbeard | `roles-tb` | Trump and bid specialists with ensemble card play |
+| Naruto | `ppo` | Self-play PPO |
+| Trump + Council | `council-t` | Trump specialist with Council bidding and card play |
+| Bid + Council | `council-b` | Bid specialist with Council trump choice and card play |
 
 ## Phase 9 · Specialized players
 

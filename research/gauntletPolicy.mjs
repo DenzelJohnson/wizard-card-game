@@ -23,6 +23,9 @@ const trained = ['darwin-2', 'doomsday-2', 'amazo', 'amazo-1', 'amazo-2', 'amazo
 const heldout = ['closer', 'mimic', 'reversal', 'pressure'];
 const cache = new Map();
 export async function action(model, view, seed, samples = 64) {
+  if (model === 'amazo-1-blind' || model === 'amazo-2-blind') {
+    return action(model.slice(0, -6), { ...view, results: [] }, seed, samples);
+  }
   if (heldout.includes(model)) {
     const { unseen } = await import('./unseen.ts');
     return unseen(model, view, rng(seed));

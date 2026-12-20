@@ -16,6 +16,7 @@ TRAINED = {
 FINAL = {**NAMES, **TRAINED}
 HIDDEN = ("closer", "mimic", "reversal", "pressure")
 CHAMPIONS = ("roles-tb", "move-selector", "ensemble")
+CONTROLS = ["amazo-1-blind", "amazo-2-blind"]
 PANELS = {
     "phase10": list(NAMES),
     "phase13": list(TRAINED)[:4],
@@ -48,13 +49,16 @@ def plan(panel):
 
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("panel", choices=PANELS)
+    parser.add_argument("panel", choices=[*PANELS, "memory"])
     parser.add_argument("--out", type=Path, required=True)
     parser.add_argument("--workers", type=int, default=4)
     args = parser.parse_args()
     if args.out.exists():
         parser.error("choose a fresh output file")
-    run(plan(args.panel), PANELS[args.panel], args.workers, args.out)
+    if args.panel == "memory":
+        run(blind_schedule(), CONTROLS, args.workers, args.out)
+    else:
+        run(plan(args.panel), PANELS[args.panel], args.workers, args.out)
 
 
 if __name__ == "__main__":
