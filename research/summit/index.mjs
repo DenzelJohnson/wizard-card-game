@@ -21,3 +21,9 @@ export function rival(view, seed, samples = 64) {
   defense ??= loadSimulator(readFileSync(new URL('./defense.wasm', import.meta.url)));
   return ascent(view, seed, samples, 3, defense);
 }
+
+let tree;
+export function planner(view, seed, samples = 64) {
+  tree ??= loadSimulator(readFileSync(new URL('./tree.wasm', import.meta.url)));
+  return ascent(view, seed, samples, 3, tree);
+}

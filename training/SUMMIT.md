@@ -122,3 +122,29 @@ the probability of beating all three opponents. This is a heuristic model
 of future rounds. The last hand uses actual split-win credit with a small
 margin term to break equal estimates. This version uses neither the
 candidate 5 bid network nor the candidate 4 second-decision estimator.
+
+## Candidate 7
+
+[Information-set search](../research/summit/tree.h)
+
+This trial tests a different continuation policy starting from Isagi's
+priors. It plans up to three additional non-forced decisions. It groups
+situations using the actor's remaining cards, legal choices, which can beat
+the current top card, position and tricks needed. A finer grouping also
+uses the led suit, current winner, special cards and rivals' public bids
+and trick counts. Both levels of the tree are rebuilt for each decision.
+
+In each sampled world the policy chooses its next card using only the
+public situation, the hand it holds and results of earlier simulations.
+It records the return from that choice. Only afterward does it simulate
+the alternatives on that same hypothetical deal and update estimates for
+future visits. It never credits itself with whichever alternative happened
+to work best after seeing an outcome. The uncertainty penalty and initial
+network preference reduce sensitivity to lucky small samples. Each first
+move receives a separate tree and the same possible deals as its rivals.
+
+There are at most 512 samples for bids and 448 for plays, doubled in the
+last hand, with extra simulations inside each sample. The tree uses a
+fixed-size table with space for the maximum number of visits. It receives
+no experience from previous real matches. The limited depth prevents
+an exact solution to the game.

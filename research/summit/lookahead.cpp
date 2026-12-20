@@ -165,6 +165,9 @@ void calibrate(Objective &obj, const Public &p, Profile *players) {
   double win = 1 / denom;
   obj.factor = obj.scale / max(.012, win * (1 - win));
 }
+#ifdef TREE
+#include "tree.h"
+#endif
 #ifdef CONTRACT
 #include "contract.h"
 #endif
@@ -211,7 +214,9 @@ extern "C" int choose() {
   int fav = actions.best();
   Objective obj;
   obj.init(p, me, seats);
+#ifndef TREE
   calibrate(obj, p, seats);
+#endif
 #ifdef CONTRACT
   Values estimates;
   if (bid)
@@ -235,7 +240,11 @@ extern "C" int choose() {
 #endif
   Deck deck;
   deck.fill(trace, own);
+#ifdef TREE
+  int count = min(B, base * (bid ? 8 : 7) * (p.round == 13 ? 2 : 1));
+#else
   int count = min(B, base * (bid ? 12 : 10) * (p.round == 13 ? 2 : 1));
+#endif
   int a = (me + 1) & 3, b = (me + 2) & 3, c = (me + 3) & 3;
   if (!bid)
     for (int s = 0; s < 4; s++)
@@ -310,6 +319,15 @@ extern "C" int choose() {
       }
     worlds[done++] = w;
   }
+#ifdef TREE
+  for (auto &node : forest)
+    node.stamp = 0;
+  for (int k = 0; k < actions.n; k++) {
+    searchNumber = k + 1;
+    for (int i = 0; i < done; i++)
+      sums[k] += treeValue(p, worlds[i], own, actions.m[k], bid, obj);
+  }
+#else
   // Use identical worlds for every root action. Limit the effect of noisy
   // alternatives with independent, out-of-sample estimates of future gain.
   for (int k = 0; k < actions.n; k++) {
@@ -320,6 +338,7 @@ extern "C" int choose() {
       sums[k] += evaluate(p, worlds[i], obj, actions.m[k], bid, plan, i % 2);
     sums[k] += .9 * plan.value();
   }
+#endif
   double high = -1e20;
   int best = fav;
   if (done)

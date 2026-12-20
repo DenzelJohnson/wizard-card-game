@@ -10,3 +10,4 @@ uv run --no-project --with 'ziglang==0.14.1' python -m ziglang c++ -target wasm3
 build_search lookahead.cpp -o lookahead.wasm
 build_search lookahead.cpp -DCONTRACT -Wl,--export=parameters -Wl,--export=fitHeads -o contract.wasm
 build_search defense.cpp -o defense.wasm
+build_search lookahead.cpp -DTREE -o tree.wasm
