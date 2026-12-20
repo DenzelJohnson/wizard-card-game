@@ -1,4 +1,10 @@
 // Research checkpoints stay outside the web client and its asset graph.
+import { pathToFileURL } from 'node:url';
+import { specialist } from './roles.ts';
+import { selectMove } from './selector.ts';
+import { belief } from './belief.ts';
+import { transformer } from './transformer.ts';
+import { analyze } from './zero.ts';
 import { readFileSync } from 'node:fs';
 import { createInterface } from 'node:readline';
 import { decide, models } from '../src/ai/engine/base.ts';
@@ -14,11 +20,10 @@ function guide(kind, step) {
   }
   return guides.get(path);
 }
-async function move({ model, view, seed, samples }) {
+export function move({ model, view, seed, samples }) {
   const random = rng(seed);
   if (models.includes(model)) return decide(model, view, random, samples);
   if (model.startsWith('roles-') || model.startsWith('council-')) {
-    const { specialist } = await import('./roles.ts');
     return specialist(model, view, random, samples);
   }
   if (model === 'ensemble-bid' || model === 'hybrid-bid') {
@@ -26,17 +31,16 @@ async function move({ model, view, seed, samples }) {
     return decide(useEnsemble ? 'ensemble' : 'league-hybrid-dqn', view, random, samples);
   }
   if (model === 'move-selector') {
-    return (await import('./selector.ts')).selectMove(view, seed, samples);
+    return selectMove(view, seed, samples);
   }
   const hybrid = /^(hand|win|belief)-(ppo|dqn)(?:-(\d+))?$/.exec(model);
   if (hybrid) {
     const [, mode, kind, step] = hybrid;
-    const likelihood = mode === 'belief' ? (await import('./belief.ts')).belief(view) : undefined;
+    const likelihood = mode === 'belief' ? belief(view) : undefined;
     return matchWin(guide(kind, step), view, random, samples, likelihood, mode === 'hand');
   }
-  if (model === 'transformer') return (await import('./transformer.ts')).transformer(view);
+  if (model === 'transformer') return transformer(view);
   if (/^zero-[0-3]$/.test(model)) {
-    const { analyze } = await import('./zero.ts');
     if (model !== 'zero-0' && !networks.has(model)) {
       networks.set(
         model,
@@ -47,8 +51,10 @@ async function move({ model, view, seed, samples }) {
   }
   throw Error('Unknown model ' + model);
 }
-for await (const line of createInterface({ input: process.stdin })) {
-  const action = await move(JSON.parse(line));
-  if (!Number.isInteger(action)) throw Error('Invalid decision');
-  console.log(action);
+if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) {
+  for await (const line of createInterface({ input: process.stdin })) {
+    const action = move(JSON.parse(line));
+    if (!Number.isInteger(action)) throw Error('Invalid decision');
+    console.log(action);
+  }
 }
