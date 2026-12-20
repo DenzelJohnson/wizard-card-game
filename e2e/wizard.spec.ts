@@ -61,8 +61,9 @@ test('creates a private room, joins from another browser, and starts a shared ga
     await host.getByRole('button', { name: 'Menu' }).click();
     await host.getByRole('button', { name: 'Play vs Friends' }).click();
     await host.getByLabel('Your name').fill('Denzel');
-    await host.getByLabel('Player 3 difficulty').selectOption('medium');
-    await host.getByLabel('Player 3 opponent model').selectOption('advanced');
+    const published = Boolean(process.env.PLAYWRIGHT_BASE_URL && !process.env.VITE_TEST_SUPABASE_URL);
+    await host.getByLabel('Player 3 difficulty').selectOption(published ? 'hard' : 'medium');
+    await host.getByLabel('Player 3 opponent model').selectOption(published ? 'cell-2' : 'advanced');
     await host.getByLabel('Player 4 difficulty').selectOption('hard');
     await host.getByLabel('Player 4 opponent model').selectOption(leaders[0].name);
     await host.getByRole('button', { name: 'Create Room' }).click();
@@ -85,6 +86,7 @@ test('creates a private room, joins from another browser, and starts a shared ga
     await guest.getByRole('button', { name: 'Join Room' }).click();
     await expect(guest.getByRole('heading', { name: `Room ${code}` })).toBeVisible({ timeout: 20_000 });
     await expect(guest.getByText('Computer · hard · ' + leaders[0].label)).toBeVisible();
+    if (published) await expect(guest.getByText('Computer · hard · Komugi')).toBeVisible();
     await expect(host.getByText('2 of 2 people joined')).toBeVisible({ timeout: 20_000 });
 
     await host.getByRole('button', { name: 'Start Game' }).click();
@@ -92,24 +94,27 @@ test('creates a private room, joins from another browser, and starts a shared ga
     await expect(guest.getByRole('heading', { name: 'Wizard game table' })).toBeVisible({ timeout: 20_000 });
     await expect(guest.getByRole('region', { name: 'Alex seat' })).toHaveClass(/player-seat--bottom/);
 
-    const roomLookup = await supabaseRequest(guest, `/rest/v1/wizard_rooms?room_code=eq.${code}&select=id,revision`);
-    expect(roomLookup.status).toBe(200);
-    const roomId = (roomLookup.data as Array<{ id: string; revision: number }>)[0]?.id;
-    const revision = (roomLookup.data as Array<{ id: string; revision: number }>)[0]?.revision;
-    expect(roomId).toBeTruthy();
-    const hiddenFullState = await supabaseRequest(guest, `/rest/v1/wizard_game_states?room_id=eq.${roomId}&select=*`);
-    expect(hiddenFullState).toEqual({ status: 200, data: [] });
-    const privateState = await supabaseRequest(guest, `/rest/v1/wizard_player_states?room_id=eq.${roomId}&select=user_id`);
-    expect(privateState.status).toBe(200);
-    expect(privateState.data).toHaveLength(1);
-    const directWrite = await supabaseRequest(guest, `/rest/v1/wizard_rooms?id=eq.${roomId}`, {
-      method: 'PATCH', body: { status: 'finished' },
-    });
-    expect(directWrite.status).toBeGreaterThanOrEqual(400);
-    const malformedAction = await supabaseRequest(guest, '/rest/v1/rpc/submit_wizard_action', {
-      method: 'POST', body: { p_room_id: roomId, p_expected_revision: revision, p_action: {} },
-    });
-    expect(malformedAction.status).toBeGreaterThanOrEqual(400);
+    // Keep database rejection tests on the disposable test stack.
+    if (!published) {
+      const roomLookup = await supabaseRequest(guest, `/rest/v1/wizard_rooms?room_code=eq.${code}&select=id,revision`);
+      expect(roomLookup.status).toBe(200);
+      const roomId = (roomLookup.data as Array<{ id: string; revision: number }>)[0]?.id;
+      const revision = (roomLookup.data as Array<{ id: string; revision: number }>)[0]?.revision;
+      expect(roomId).toBeTruthy();
+      const hiddenFullState = await supabaseRequest(guest, `/rest/v1/wizard_game_states?room_id=eq.${roomId}&select=*`);
+      expect(hiddenFullState).toEqual({ status: 200, data: [] });
+      const privateState = await supabaseRequest(guest, `/rest/v1/wizard_player_states?room_id=eq.${roomId}&select=user_id`);
+      expect(privateState.status).toBe(200);
+      expect(privateState.data).toHaveLength(1);
+      const directWrite = await supabaseRequest(guest, `/rest/v1/wizard_rooms?id=eq.${roomId}`, {
+        method: 'PATCH', body: { status: 'finished' },
+      });
+      expect(directWrite.status).toBeGreaterThanOrEqual(400);
+      const malformedAction = await supabaseRequest(guest, '/rest/v1/rpc/submit_wizard_action', {
+        method: 'POST', body: { p_room_id: roomId, p_expected_revision: revision, p_action: {} },
+      });
+      expect(malformedAction.status).toBeGreaterThanOrEqual(400);
+    }
 
     for (let transition = 0; transition < 24; transition += 1) {
       const snapshot = await readGameSnapshot(host);

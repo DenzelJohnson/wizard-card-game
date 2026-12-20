@@ -70,9 +70,9 @@ def run(root, n, trial, k, workers):
 
 def records(root, n, trial, k):
     rows = list(schedule(n, trial, k))
-    path = root / stem(n, k)
-    data = path.with_suffix(".bin").read_bytes()
-    meta = json.loads(path.with_suffix(".json").read_text())
+    name = stem(n, k)
+    data = (root / (name + ".bin")).read_bytes()
+    meta = json.loads((root / (name + ".json")).read_text())
     if meta != {**receipt(n, k, [job for _, job in rows], data), "trial": trial}:
         raise ValueError("Bad schedule or score digest")
     values = memoryview(data).cast("b")

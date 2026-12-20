@@ -1,0 +1,61 @@
+# Project Cell · Expanded opposition
+
+[Trial design](../reports/summit-protocol.md) · [Schedule and reporting](../wizard_ai/summit.py)
+
+## Candidate 4
+
+[Lookahead source](../research/summit/lookahead.cpp) · [Browser and tournament observation format](../research/ascent/runtime.ts)
+
+This policy reuses Isagi's simulator, bidding and play networks, and general
+style estimates. The weights remain frozen. The new learning happens inside
+a single decision. Every comparison uses hypothetical hands drawn from the
+unseen deck and constrained by public play. All actions start from the same
+set of hypothetical deals. Every seat begins each game with the same priors.
+
+At the next decision, the policy compares its usual card with the runner-up
+from the network. It does this when three or fewer cards remain, the two
+predictions are close, or the match is on its final hand. It groups similar
+public situations by card pair, position, target, bid balance, led suit and
+current winner. It uses one half of the simulations to decide whether to
+switch cards in a group and the other half to estimate the return from
+switching. Then it exchanges the halves. Small groups fall back to the
+original policy. This guards against picking the best reply separately
+for each simulated hidden deal. The groups are discarded at the next call.
+
+The planner also varies estimated future score uncertainty with the number
+of cards in the remaining hands. The default budget is 768 sampled deals
+per bid and 640 per play, doubled in the final hand. Like Isagi, it can
+fall back when no compatible sample is found. It chooses trump by comparing
+the best bid for each suit. On the one-card hand it retains the uniform
+exact bid and PPO trump choice.
+
+## Verification and reproduction
+
+Use the commit for the selected trial with Python 3.12 and Node 24.24.0
+x64. The WebAssembly binary is checked in. To rebuild it with the pinned
+compiler, use `sh research/summit/build.sh`. The policy runs with only
+two mathematical imports, exp and tanh. The runner passes a separate
+decision seed. The model interface has no access to decks, seats' hidden
+cards, identities, the league, the trial number or previous matches.
+
+To verify an archive from the repo root, use its candidate and GitHub
+run number. For example, candidate 4 uses
+
+```sh
+node --experimental-strip-types research/ascent/check.mjs cell-4
+python3.12 -m wizard_ai.summit 4 50650347592
+python3.12 -m wizard_ai.summit 4 50650347592 --replay
+```
+
+The first command checks legal actions, isolation from hidden metadata
+and a clean start after unrelated games. The second recounts raw scores
+and compares archived Python replays. The third reruns the sample. To
+regenerate all games into an empty directory with the same trial seed,
+use
+
+```sh
+for k in {0..19}; do
+  python3.12 -m wizard_ai.summit 4 50650347592 --shard "$k" --root runs/reproduction/4
+done
+python3.12 -m wizard_ai.summit 4 50650347592 --root runs/reproduction/4 --pack --replay
+```
