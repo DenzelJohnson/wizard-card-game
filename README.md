@@ -16,14 +16,14 @@ rooms always use 7 → 1 → 7 for new games.
 | --- | --- | --- |
 | **Easy** | Start immediately with the original Easy opponents. | Classic Easy |
 | **Medium** | Choose from eight models, from Classic Medium through Simulates Possible Outcomes · 256 samples. | Classic Medium |
-| **Hard** | Choose from ten models in benchmark order, strongest first. One to four 🔥 indicate the strength group. | Purely Mathematical |
+| **Hard** | Choose from twelve models in fixed-benchmark order, highest first. One to four 🔥 indicate the strength group. | Purely Mathematical |
 
 In Medium and Hard, select an **Opponent model** and start the match. The three
 opponents use the same strategy with separate hands and independent decisions.
 The score sheet shows your selection. Continuing or restarting keeps it.
 
-The [browser catalog and rankings](reports/league-hybrids.md#model-rankings)
-track all 20 browser policies, including **Random** for benchmarking. Existing saves
+The [browser catalog and rankings](reports/phase7.md#browser-rankings)
+track all 22 browser policies, including **Random** for benchmarking. Existing saves
 keep their original opponents, even if those opponents moved to another menu.
 
 Choose **Hybrid · Mathematical/PPO** or **Hybrid · Mathematical/DQN** to play
@@ -38,6 +38,11 @@ Choose **League Hybrid · Mathematical/PPO** or **League Hybrid · Mathematical/
 to combine one of those trained players with the original hybrids’ search.
 The network chooses trump and the search can change its preferred bid or card.
 
+Two more choices are available in **Hard → Opponent model**.
+
+- **Adaptive Ensemble** combines advice from four strategies according to the cards, position and scoreboard.
+- **Opponent-Adaptive** starts with Adaptive Ensemble. Before each later hand it reviews each rival’s completed bids and tricks to choose between the ensemble and League Hybrid Mathematical/DQN. It can recover its reads from the saved score sheet.
+
 On your turn in solo Hard mode, tap the **?** in the bottom-right corner to
 highlight a suggested trump suit, bid or card. Tap again to hide it. You
 choose the move. Hints use **League Hybrid · Mathematical/DQN** regardless of the
@@ -51,9 +56,9 @@ three benchmark opponents on the 7 → 1 → 7 schedule.
 The [research tournament](reports/elite-results.md) compares 28 players across
 four fields, including a Transformer, an adaptive ensemble and three generations
 of self-play search. Research checkpoints are available in the repository.
-The menus, saved model IDs and hint provider retain their released settings.
+The [Phase 7 evaluation](reports/phase7.md) compares Opponent-Adaptive with all 40 prior browser and research players.
 
-[Browser model rankings](reports/league-hybrids.md) · [AI progress and setup](RESEARCH.md) ·
+[Browser model rankings](reports/phase7.md) · [AI progress and setup](RESEARCH.md) ·
 [Original benchmark results](reports/phase-2.md)
 
 ## Requirements

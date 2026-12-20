@@ -37,9 +37,9 @@ class OpponentTournament(unittest.TestCase):
             report(blocks[:-1], START)
 
     def test_browser_and_tournament_execute_the_same_player(self):
+        from wizard_ai.elite import ROOT
         from wizard_ai.phase25 import Engine
         from wizard_ai.simulator import Simulation
-        from wizard_ai.elite import ROOT
         from wizard_ai.validation import verify
 
         games = []
@@ -53,3 +53,35 @@ class OpponentTournament(unittest.TestCase):
                 verify(result, 8300555)
                 games.append(result)
         self.assertEqual(games[0], games[1])
+
+
+class PublishedResults(unittest.TestCase):
+    def test_full_roster_and_published_tables(self):
+        import json
+
+        from wizard_ai.elite import ROOT
+        from wizard_ai.phase7_report import render
+
+        root = ROOT / "reports"
+        results = json.loads((root / "phase7-direct.json").read_text())
+        self.assertEqual(results["games"], 3200)
+        self.assertEqual(len(results["rivals"]), len(RIVALS))
+        self.assertEqual({p["games"] for p in results["rivals"]}, {240})
+        self.assertEqual(render(root), (root / "phase7.md").read_text())
+
+    def test_historical_browser_scores_are_preserved(self):
+        import json
+
+        from wizard_ai.elite import ROOT
+
+        def shares(stem):
+            data = json.loads((ROOT / "reports" / f"{stem}-panel.json").read_text())
+            self.assertEqual(data["config"]["seed"], 430000)
+            self.assertEqual(data["config"]["blocks"], 200)
+            return {row["name"]: row["win_share"] for row in data["standings"]}
+
+        previous = shares("league-hybrids")
+        current = shares("phase7")
+        self.assertEqual(set(current) - set(previous), {"ensemble", PLAYER})
+        for name, old in previous.items():
+            self.assertAlmostEqual(current[name], old)

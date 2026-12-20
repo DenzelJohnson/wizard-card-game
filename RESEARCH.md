@@ -1,6 +1,6 @@
 # Wizard AI · Progress and evaluation
 
-[Play Hard mode](https://denzeljohnson.github.io/wizard-card-game/) · [Research tournament](reports/elite-results.md) · [Released players](reports/league-hybrids.md)
+[Play Hard mode](https://denzeljohnson.github.io/wizard-card-game/) · [Research tournament](reports/elite-results.md) · [Released players](reports/phase7.md#browser-rankings)
 
 | Stage | Status | Evidence |
 | --- | --- | --- |
@@ -21,6 +21,7 @@
 | 4.5 · Training scale | Complete | [One million additional matches per algorithm](reports/scale-training.json) and [training commands](training/SCALE.md) |
 | 5.0 · Transformer | Complete | [Imitation and first-place predictions](reports/transformer.md) and [tournament](reports/screen/transformer.json) |
 | 6.0 · Policy, value and belief search | Complete | [4,608 self-play matches across three generations](training/ZERO.md) and [controlled comparisons](reports/elite-results.md#controlled-changes) |
+| 7.0 · Opponent-Adaptive | Complete | [Public score sheet model](training/OPPONENT.md), [40 opponents](reports/phase7.md) and two new Hard choices |
 | Human evaluation and analysis | Planned | Measure performance against expert players and add decision analysis |
 
 The non-learning policies set a target for training. Preserve the seeds and results of
@@ -28,16 +29,34 @@ each comparison in this repository. Evaluate future contenders on fresh deals as
 as the fixed reference schedule. Keep training data separate from evaluation deals.
 We have not evaluated against human opponents yet.
 
-## Research results and reproduction
+## Phase 7 · Opponent-Adaptive
+
+Both new players are available under **Hard → Opponent model**. On the fixed
+browser schedule, Opponent-Adaptive placed fifth and Adaptive Ensemble placed
+eighth. Against fresh elite trios, Opponent-Adaptive beat League Hybrid DQN by
+5.71 percentage points but trailed Adaptive Ensemble by 3.25 points. Its advantage
+over Adaptive Ensemble in the fresh fixed field was uncertain. The [comparison
+table](reports/phase7.md#fresh-comparisons) gives the intervals for each field.
+The existing default opponent and hint provider are unchanged.
+
+The [head-to-head tournament](reports/phase7.md#direct-games-against-the-full-roster)
+gave each of the 40 prior models 240 games at the same table as Opponent-Adaptive.
+The new player earned 33.82% of first-place credit over all 3,200 games. It had
+higher credit than 32 rivals in the games they shared. Only 21 comparisons
+had a positive lower bound in the individual 95% intervals. No human players were
+tested. The [training guide](training/OPPONENT.md) includes reproducible commands
+for all three experiments and the classifier’s limitations.
+
+## Phases 4–6 · Research results and reproduction
 
 The adaptive ensemble gained 8.83 percentage points of first-place credit in direct
 play and 7.48 against elite opponents on fresh deals. It lost 7.37 points against
 the fixed benchmark trio. The [promotion rule](reports/elite-protocol.md) keeps the
 released hint provider unchanged. See the [complete standings](reports/elite-results.md).
 The selection protocol was committed before the confirmation test.
-The original website rankings come from a different field. All newer checkpoints
-live under [research/weights](research/weights/) and run through an isolated
-[research adapter](research/policy.mjs). Only the browser models ship in the game.
+The website ranks policies on a separate fixed field. The shared browser engine
+now includes both Adaptive Ensemble and Opponent-Adaptive. The remaining
+experimental checkpoints use the [research adapter](research/policy.mjs).
 The [overview of the experiments](reports/field-guide.md) explains what changed
 and why the results differ between fields.
 
@@ -77,18 +96,18 @@ compares those standalone players with their self-play predecessors, including
 a [separate test against the training opponents](reports/league-transfer.json).
 
 The [league hybrids](reports/league-hybrids.md) use the same search settings
-with the two league networks. The [20-model benchmark](reports/league-hybrids-panel.json)
-supplies the rankings in both solo model menus. Both new hybrids played at every table in the
+with the two league networks. The [22-model benchmark](reports/phase7-panel.json)
+reproduces the [previous 20 results](reports/league-hybrids-panel.json) and supplies the current solo menu rankings. Both new hybrids played at every table in the
 [direct games](reports/league-hybrids-direct.json), facing all 18 earlier models.
 See also the [DQN](reports/dqn.md), [PPO](reports/phase-3.md) and
 [mathematical](reports/phase-25.md) reports.
 
 ## Model catalog and solo menus
 
-The [browser catalog](reports/league-hybrids.md#model-rankings) records each released model’s
+The [browser catalog](reports/phase7.md#browser-rankings) records each released model’s
 ID, measured results and current solo mode. Random remains in the benchmark
 roster. Easy always uses Classic Easy. Medium has eight choices in their original
-order and supports both schedules. Hard lists ten models by descending win share,
+order and supports both schedules. Hard lists twelve models by descending win share,
 keeping the published order for ties. Existing Hard saves can still use any
 of the original models.
 

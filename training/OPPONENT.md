@@ -34,3 +34,7 @@ python3.12 -m wizard_ai.panel --seed 430000 --blocks 200 --workers 4 --out runs/
 python3.12 -m wizard_ai.phase7 --cycles 20 --workers 3 --out runs/phase7-repro/phase7-direct.json
 python3.12 -m wizard_ai.challenge league-hybrid-dqn ensemble opponent-adaptive --stage adaptive --blocks 105 --workers 3 --out runs/phase7-repro/phase7
 ```
+
+Rebuild the [published tables](../reports/phase7.md) using `python3.12 -m wizard_ai.phase7_report`. Add `--root runs/phase7-repro` to point it at new results. For the 40-opponent experiment each cycle randomizes the roster and places rivals at offsets 0, 1 and 7 into a table with the adaptive player. Twenty full cycles give every rival exactly 60 different deal seeds and all four seat rotations per seed. The script recomputes the direct results from the per-seat scores before rendering them.
+
+The separate three-policy comparison uses new deals in each field. The Python benchmark trio, elite trios and mixed groups are the same for each candidate. In the direct field, the two challengers play separately with the released League Hybrid DQN and two other elite players. That field measures how each does against the same opposition. Their direct meetings with each other are included in the full-roster experiment.
