@@ -1,7 +1,7 @@
 import { useState, type FormEvent } from 'react';
 
 import { catalog, isHardModel, isMediumModel } from '../ai/catalog';
-import { ModelOptions, flames, hardModels } from './ModelOptions';
+import { ModelOptions, ModelProfile, flames, hardModels } from './ModelOptions';
 import { PLAYERS } from '../game/types';
 import { computerName, roomComputers, normalizeRoomCode, type RoomMember } from '../multiplayer/model';
 import type {
@@ -256,6 +256,12 @@ function SeatSettings({ label, isHost, model, limitReached, onChange }: SeatSett
               <ModelOptions mode={difficulty} />
             </select>
           </div>
+        )}
+        {model && difficulty === 'hard' && (
+          <details className="seat-profile">
+            <summary>Model details</summary>
+            <ModelProfile model={model} />
+          </details>
         )}
       </div>
     </fieldset>

@@ -16,30 +16,28 @@ rooms always use 7 → 1 → 7 for new games.
 | --- | --- | --- |
 | **Easy** | Start immediately with the original Easy opponents. | Classic Easy |
 | **Medium** | Choose from eight models, from Classic Medium through Simulates Possible Outcomes · 256 samples. | Classic Medium |
-| **Hard** | Choose among the Open League’s top eight in finishing order. | Policy & Value Search · Generation 2 |
+| **Hard** | Choose from nine named opponents. | Darwin II |
 
 Choose **Play vs AI** to continue a saved game or choose a difficulty.
 In Medium and Hard, select an **Opponent model** and start the match. The three
 opponents use the same strategy with separate hands and independent decisions.
 The score sheet shows your selection. Continuing or restarting keeps it.
 
-The [Open rankings](reports/phase9.md#all-models) cover 52 players, including
-the 44 earlier policies and eight combinations of trump, bidding and card-play
-specialists. Each model played 1,088 games. First-place credit splits equally
-among tied winners. The same eight Hard choices appear in friend rooms.
-Existing saves keep their original opponents. See [all three leagues](reports/phase9-leagues.md)
-to compare these players against the top 16 and the top eight.
+Solo and friend rooms share the same nine Hard choices. Select a name to see how
+that opponent plays, along with strengths and league finishes where available.
+Existing saves keep their original opponents.
 
-| Place | Hard opponent | First-place share |
-|---:|---|---:|
-| 1 | Policy & Value Search · Generation 2 🔥🔥🔥🔥🔥 | 33.76% |
-| 2 | Bid Specialist · Ensemble Play 🔥🔥🔥🔥 | 33.58% |
-| 3 | Trump Specialist · Ensemble Play 🔥🔥🔥 | 33.43% |
-| 4 | Move Selector 🔥🔥🔥 | 33.23% |
-| 5 | Trump + Bid Specialists 🔥🔥 | 33.13% |
-| 6 | Purely Self Trained · PPO 🔥🔥 | 32.92% |
-| 7 | Opponent-Adaptive 🔥 | 32.46% |
-| 8 | Adaptive Ensemble 🔥 | 32.34% |
+| Hard opponent | Rating |
+| --- | --- |
+| Darwin II | 🔥🔥🔥🔥🔥 |
+| Darwin | 🔥🔥🔥🔥 |
+| Amazo S2 | 🔥🔥🔥🔥 |
+| Hiruzen | 🔥🔥🔥 |
+| Doctor Strange | 🔥🔥🔥 |
+| Blackbeard | 🔥🔥🔥 |
+| The Penguin | 🔥🔥 |
+| Kabuto | 🔥🔥 |
+| Council of Wells | 🔥 |
 
 On your turn in solo Hard mode, tap the **?** in the bottom-right corner to
 highlight a suggested trump suit, bid or card. Tap again to hide it. You
@@ -48,7 +46,7 @@ selected opponent and can see only your hand and public information.
 Hints are unavailable in Easy, Medium and online rooms.
 
 The models run in the browser without an account or training setup.
-Each selection shows its league rank and first-place share on the 7 → 1 → 7 schedule.
+Medium selections show their benchmark rank and first-place share on the 7 → 1 → 7 schedule.
 
 The [research tournament](reports/elite-results.md) compares 28 players across
 four fields, including a Transformer, an adaptive ensemble and three generations
@@ -176,8 +174,9 @@ setting, with the same Medium and Hard models as solo play. The host can start w
 people have joined. Each player sees the shared table with their
 own seat at the bottom and only their own hand.
 
-Before deploying this client, apply the [room computers migration](supabase/migrations/20261220062536_room_computers.sql)
-and the [Phase 9 allowlist](supabase/migrations/20261220070556_phase9_hard_models.sql)
+Before deploying this client, apply the [room computers migration](supabase/migrations/20261220062536_room_computers.sql),
+the [Phase 9 allowlist](supabase/migrations/20261220070556_phase9_hard_models.sql),
+and the [Hard roster migration](supabase/migrations/20261220145342_hard_roster.sql)
 to support the new choices. Older rooms keep their original settings.
 
 Online rooms use anonymous Supabase identities, PostgreSQL row-level security, and private

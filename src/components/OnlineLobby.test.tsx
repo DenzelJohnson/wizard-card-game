@@ -35,8 +35,10 @@ describe('OnlineLobby', () => {
     const picker = screen.getByLabelText('Player 1 opponent model') as HTMLSelectElement;
     expect(Array.from(picker.options, (option) => option.value)).toEqual(hardModels);
     expect(Array.from(picker.options, (option) => option.text.split('🔥').length - 1))
-      .toEqual([5, 4, 3, 3, 2, 2, 1, 1]);
+      .toEqual([5, 4, 4, 3, 3, 3, 2, 2, 1]);
     change('Player 1 opponent model', hardModels[3]);
+    fireEvent.click(screen.getByText('Model details'));
+    expect(screen.getByText(/Against other AIs/)).toBeVisible();
     change('Player 4 difficulty', 'medium');
     change('Player 4 opponent model', 'stat-64');
     fireEvent.click(screen.getByRole('button', { name: 'Create Room' }));

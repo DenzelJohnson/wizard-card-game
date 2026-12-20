@@ -38,6 +38,24 @@ it.each(models)('runs and restores a full 13-hand match with %s', (model) => {
   expect(sizes).toEqual([7, 6, 5, 4, 3, 2, 1, 2, 3, 4, 5, 6, 7]);
   expect(state.roundScores).toHaveLength(13);
 });
+it('gives Amazo completed public plays while keeping the next round’s bids secret', () => {
+  let state = createMatch(4, 'hard', 'amazo-2');
+  while (state.round < 2 || state.phase !== 'bidding' || !state.bids.length) {
+    state = reduceGame(state, legalActions(state)[0]);
+  }
+  const view = privateView(state);
+  expect(view.bids).toEqual([]);
+  expect(view.results).toHaveLength(1);
+  expect(view.results?.[0]).toMatchObject({
+    plays: Array.from({ length: 7 }, () => ({
+      leader: expect.any(Number),
+      cards: Array(4).fill(expect.any(Number)),
+    })),
+  });
+  expect(privateView(state, 'move-selector').results?.[0]).not.toHaveProperty('plays');
+  expect(privateView(state, 'darwin-2').results).toEqual(privateView(state, 'move-selector').results);
+});
+
 it('exposes no hidden bids, hands, draw pile or deal seed', () => {
   let s = reduceGame(createMatch(4, 'hard', 'math'), { type: 'DEAL_ROUND' });
   while (s.phase !== 'bidding' || !s.bids.length) s = reduceGame(s, legalActions(s)[0]);

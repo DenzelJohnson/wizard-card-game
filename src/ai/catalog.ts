@@ -1,5 +1,4 @@
-import { models, type Model } from './engine';
-import { standings } from '../../reports/phase9-ranking.json';
+import type { Model } from './engine';
 
 // Menu membership is separate from the complete engine roster used for benchmarks and old saves.
 export const mediumModels = [
@@ -19,50 +18,96 @@ export function isMediumModel(id: unknown): id is MediumModel {
   return mediumModels.some((model) => model === id);
 }
 
-// The tournament determines the eight selectable slots. The engine keeps
-// older policies so a saved game or a friend room can still resume.
 export type HardModel = Exclude<Model, MediumModel | 'classic-easy' | 'random'>;
 
-export const hardModels = standings.slice(0, 8).map(({ name }) => {
-  const id = models.find((key) => key === name);
-  if (!id || isMediumModel(id) || id === 'classic-easy' || id === 'random') {
-    throw new Error('No Hard player for ' + name);
-  }
-  return id;
-});
-
-export function isHardModel(id: string): id is HardModel {
-  return hardModels.some((key) => key === id);
+interface ModelProfile {
+  name: string;
+  description: string;
+  specialty?: string;
+  strength?: string;
+  accolades?: readonly [openS1: string, championsS1: string, championsS2: string];
 }
 
-export const catalog: Record<Model, { name: string; description: string }> = {
+// In dropdown order. Keep the display ratings independent of historical benchmarks.
+const hardProfiles = {
+  'darwin-2': {
+    name: 'Darwin II',
+    flames: 5,
+    strength: 'Against different styles of humans',
+    description: 'Compares moves proposed by seven experts and picks the one it expects to work best in the current hand.',
+  },
+  'move-selector': {
+    name: 'Darwin',
+    flames: 4,
+    specialty: 'Move Selector · Move Scout',
+    strength: 'Against different styles of humans',
+    accolades: ['#4', '#2', '#2'],
+    description: 'When the Council of Wells and League Hybrid DQN disagree, Darwin chooses between their moves.',
+  },
+  'amazo-2': {
+    name: 'Amazo S2',
+    flames: 4,
+    strength: 'All Around Balanced',
+    description: 'Combines expert recommendations with what it learns from each opponent’s bids and card play.',
+  },
+  'council-t': {
+    name: 'Hiruzen',
+    flames: 3,
+    strength: 'Against other AIs',
+    description: 'A specialist chooses trump, then the Council of Wells handles bidding and card play.',
+  },
   'zero-2': {
-    name: 'Policy & Value Search · Generation 2',
-    description: 'Samples possible hidden hands and searches future tricks. A network trained through self-play helps it decide which moves to explore.',
+    name: 'Doctor Strange',
+    flames: 3,
+    specialty: 'Generation 2 · Zero G2',
+    strength: 'Against different styles of humans',
+    accolades: ['#1', '#7', '#DNQ'],
+    description: 'Samples possible hidden hands and uses a network trained through self-play to search future tricks.',
+  },
+  'roles-tb': {
+    name: 'Blackbeard',
+    flames: 3,
+    specialty: 'Trump + Bid Specialists · Trump & Bid Experts',
+    accolades: ['#5', '#4', '#1'],
+    description: 'Separate specialists choose trump and set the bid, then the Council of Wells plays the cards.',
   },
   'roles-b': {
-    name: 'Bid Specialist · Ensemble Play',
-    description: 'League Hybrid DQN chooses trump. A bidding specialist weighs every legal bid, then Adaptive Ensemble plays the cards.',
+    name: 'The Penguin',
+    flames: 2,
+    specialty: 'Bid Specialist · Bid Expert / Ensemble Play',
+    accolades: ['#2', '#5', '#6'],
+    description: 'League Hybrid DQN chooses trump, a specialist weighs every legal bid, and the Council of Wells plays the cards.',
   },
+  'council-b': {
+    name: 'Kabuto',
+    flames: 2,
+    description: 'A specialist sets the bid while the Council of Wells chooses trump and plays the cards.',
+  },
+  ensemble: {
+    name: 'Council of Wells',
+    flames: 1,
+    specialty: 'Adaptive Ensemble · Expert Vote',
+    accolades: ['#8', '#1', '#5'],
+    description: 'Weighs votes from four strategies based on position, the score and the cards in play.',
+  },
+} satisfies Partial<Record<HardModel, ModelProfile & { flames: number }>>;
+
+type SelectableHardModel = keyof typeof hardProfiles;
+export const hardModels = Object.keys(hardProfiles) as SelectableHardModel[];
+
+export function isHardModel(id: string): id is SelectableHardModel {
+  return Object.hasOwn(hardProfiles, id);
+}
+
+export const catalog: Record<Model, ModelProfile & { flames?: number }> = {
+  ...hardProfiles,
   'roles-t': {
     name: 'Trump Specialist · Ensemble Play',
     description: 'A trump specialist compares all four suits when a Wizard turns up. League Hybrid DQN bids and Adaptive Ensemble plays.',
   },
-  'roles-tb': {
-    name: 'Trump + Bid Specialists',
-    description: 'Separate specialists choose trump and set the bid. Adaptive Ensemble plays the cards.',
-  },
-  'move-selector': {
-    name: 'Move Selector',
-    description: 'Whenever Adaptive Ensemble and League Hybrid DQN disagree, a trained network chooses between their moves.',
-  },
   'opponent-adaptive': {
     name: 'Opponent-Adaptive',
     description: 'Reads each opponent’s past bids and tricks, then chooses Adaptive Ensemble or League Hybrid Mathematical/DQN for the next hand.',
-  },
-  ensemble: {
-    name: 'Adaptive Ensemble',
-    description: 'Combines four strategies and weighs their advice using your position, the score and the cards in play.',
   },
   random: {
     name: 'Random',
