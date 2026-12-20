@@ -161,6 +161,17 @@
           "win_share": 0.336008,
           "seconds": 254.61,
           "sha256": "1dc6da67546556d5d1193a0bf3f4f0a4fa2ff54370e7ea85154e2cd2f73dda24"
+        },
+        {
+          "file": "ppo-500000.json",
+          "step": 1304,
+          "matches": 500000,
+          "decisions": 24984002,
+          "points": 222.4029,
+          "exact": 0.712687,
+          "win_share": 0.338892,
+          "seconds": 437.22,
+          "sha256": "4bdc3b38e5bcc1a1aae4cfaa0b1adc987afce2737bb9c78f0b75c576c548f2d7"
         }
       ]
     }
