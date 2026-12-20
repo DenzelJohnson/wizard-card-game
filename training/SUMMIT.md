@@ -100,3 +100,25 @@ sh research/summit/build.sh
 Use the checked-in `contract.wasm` and `research/weights/summit.json`
 for an exact replay. Use the candidate number and trial ID listed in the
 [trial record](../reports/summit-runs.json) in place of the example above.
+
+## Candidate 6
+
+[Card-choice learning and match outcome search](../research/summit/defense.cpp)
+
+Candidate 6 builds on the original frozen simulator. It uses online
+multinomial logistic regression with four contexts, distinguishing leads
+from responses and whether the player still needs tricks. It updates the
+coefficients using each rival's **completed hands in this match**. At that
+point every dealt card has been played publicly. The learner starts from
+a neutral set of coefficients at each decision and reconstructs the
+evidence. It cannot read a hidden hand or remember another game.
+
+The fitted card probabilities change both the distribution over possible
+remaining hands and the actions in simulated future tricks. The model
+also estimates the remaining score spread from future hand sizes and
+weights each opponent's chances of overtaking it. Five-point Gaussian
+quadrature approximates a common future score for the acting player and
+the probability of beating all three opponents. This is a heuristic model
+of future rounds. The last hand uses actual split-win credit with a small
+margin term to break equal estimates. This version uses neither the
+candidate 5 bid network nor the candidate 4 second-decision estimator.

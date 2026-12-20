@@ -15,3 +15,9 @@ export function contract(view, seed, samples = 64) {
   );
   return ascent(view, seed, samples, 3, trained);
 }
+
+let defense;
+export function rival(view, seed, samples = 64) {
+  defense ??= loadSimulator(readFileSync(new URL('./defense.wasm', import.meta.url)));
+  return ascent(view, seed, samples, 3, defense);
+}
