@@ -41,11 +41,39 @@ jobs:
       - name: Install Playwright Chromium
         run: npx playwright install --with-deps chromium
 
+      - name: Start disposable multiplayer services for browser tests
+        shell: bash
+        run: |
+          set -euo pipefail
+          stack="$RUNNER_TEMP/wizard-test"
+          mkdir -p "$stack"
+          wizard_supabase() { npx --yes supabase@3.7.0 "$@" --workdir "$stack"; }
+          wizard_supabase init
+          cp -R supabase/migrations "$stack/supabase/"
+          sed -i 's/"enable_anonymous_sign_ins": false/"enable_anonymous_sign_ins": true/' "$stack/supabase/config.jsonc"
+          grep -q '"enable_anonymous_sign_ins": true' "$stack/supabase/config.jsonc"
+          wizard_supabase start -x storage-api,imgproxy,mailpit,postgres-meta,studio,edge-runtime,logflare,vector,supavisor > /dev/null
+          # Only expose the local URL and browser key to Playwright and its dev server.
+          wizard_supabase status -o env | python3 -c '
+          import os, shlex, sys
+          env = dict(line.split("=", 1) for line in shlex.split(sys.stdin.read()) if "=" in line)
+          assert env["API_URL"].startswith(("http://127.0.0.1:", "http://localhost:"))
+          key = env.get("PUBLISHABLE_KEY") or env["ANON_KEY"]
+          with open(os.environ["GITHUB_ENV"], "a") as output:
+              print("VITE_TEST_SUPABASE_URL=" + env["API_URL"], file=output)
+              print("VITE_TEST_SUPABASE_KEY=" + key, file=output)
+          '
+
       - name: Run browser tests
         run: npm run test:e2e
 
       - name: Verify production artifact
-        run: test -f dist/index.html
+        run: |
+          test -f dist/index.html
+          if grep -Fq "$VITE_TEST_SUPABASE_KEY" dist/assets/*.js; then
+            echo "Unexpected local test key in production build"
+            exit 1
+          fi
 
       - name: Upload GitHub Pages artifact
         uses: actions/upload-pages-artifact@fc324d3547104276b827a68afc52ff2a11cc49c9 # v5

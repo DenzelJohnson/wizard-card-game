@@ -193,7 +193,10 @@ mobile screens, and animation is minimized when the operating system requests re
 
 Pushes to `main` and manual workflow dispatches run the GitHub Pages workflow. It installs the
 locked dependencies with Node 24, runs the simulation and UI checks, builds the site, installs
-Playwright Chromium, runs the end-to-end suite, uploads `dist/`, and deploys it to the
+Playwright Chromium and runs the browser suite. CI applies the checked-in migrations to a
+disposable local Supabase stack for the online test. The dev server and Playwright test client
+use its loopback URL and browser key. The production bundle always uses the original hosted
+configuration. The workflow checks the artifact, uploads `dist/`, and deploys it to the
 `github-pages` environment. The repository's Pages source must be configured as **GitHub Actions**.
 
 Production site: <https://denzeljohnson.github.io/wizard-card-game/>

@@ -135,7 +135,9 @@ test('creates a private room, joins from another browser, and starts a shared ga
   } finally {
     if (await host.getByRole('button', { name: 'Return Home' }).isVisible().catch(() => false)) {
       await host.getByRole('button', { name: 'Return Home' }).click();
-      await host.getByRole('button', { name: 'Return Home and Abandon Match' }).click();
+      // The lobby returns home directly if room creation fails.
+      const confirm = host.getByRole('button', { name: 'Return Home and Abandon Match' });
+      if (await confirm.isVisible()) await confirm.click();
     } else if (await host.getByRole('button', { name: 'Leave Room' }).isVisible().catch(() => false)) {
       await host.getByRole('button', { name: 'Leave Room' }).click();
     }
@@ -883,8 +885,8 @@ async function supabaseRequest(
     const text = await response.text();
     return { status: response.status, data: text === '' ? null : JSON.parse(text) };
   }, {
-    url: SUPABASE_URL,
-    publishableKey: SUPABASE_PUBLISHABLE_KEY,
+    url: process.env.VITE_TEST_SUPABASE_URL || SUPABASE_URL,
+    publishableKey: process.env.VITE_TEST_SUPABASE_KEY || SUPABASE_PUBLISHABLE_KEY,
     path: pathName,
     request: init,
   });
