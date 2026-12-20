@@ -137,37 +137,37 @@ export const catalog: Record<Model, ModelProfile & { flames?: number }> = {
       'The original Easy player. Each legal card gets an equal chance, including duplicate specials.',
   },
   'classic-medium': {
-    name: 'Classic Medium',
+    name: 'Merlin',
     description:
       'The original Medium player. Weighs suit length and high cards, then takes tricks as cheaply as possible.',
   },
   basic: {
-    name: 'Card-strength Calculations',
+    name: 'Flint',
     description: 'Counts likely winners, then plays high until the bid is met.',
   },
   intermediate: {
-    name: 'Bidding, trump and trick management',
+    name: 'Willow',
     description: 'Conserves winning cards and discards risky ones when it can.',
   },
   advanced: {
-    name: 'Tracks played cards, opponent bids, and missing suits',
+    name: 'Raven',
     description: 'Remembers who has shown out of a suit and which high cards remain.',
   },
   statistical: {
-    name: 'Simulates Possible Outcomes',
+    name: 'Oracle',
     description: 'Compares bids and late plays using 16 possible deals per decision.',
   },
   'stat-4': {
-    name: 'Simulates Possible Outcomes · 4 samples',
+    name: 'Pip',
     description: 'The fast version of the simulation model. Samples up to four possible deals.',
   },
   'stat-64': {
-    name: 'Simulates Possible Outcomes · 64 samples',
-    description: 'Uses a larger sample to estimate points from bids and late plays.',
+    name: 'Vega',
+    description: 'Samples up to 64 possible deals to estimate points from bids and late plays.',
   },
   'stat-256': {
-    name: 'Simulates Possible Outcomes · 256 samples',
-    description: 'Uses the largest sample of possible deals. Decisions may take longer.',
+    name: 'Atlas',
+    description: 'Samples up to 256 possible deals. Decisions may take longer.',
   },
   flat: {
     name: 'Mathematical · Monte Carlo',

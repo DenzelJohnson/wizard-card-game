@@ -162,11 +162,11 @@ describe('RoundSummary', () => {
     expect(screen.getByRole('listitem', { name: 'Darwin' })).toHaveTextContent('Darwin(+30)50');
   });
 
-  it('numbers repeated Medium models by seat, including older Classic Medium saves', () => {
+  it('numbers repeated Medium models by seat, including older saves without a model selection', () => {
     const state = stateWithScores({ difficulty: 'medium' });
     render(<RoundSummary state={state} onContinue={vi.fn()} />);
     expect(screen.getAllByRole('heading', { level: 2 }).map((heading) => heading.textContent))
-      .toEqual(['You', 'Classic Medium #2', 'Classic Medium #1', 'Classic Medium #3']);
+      .toEqual(['You', 'Merlin #2', 'Merlin #1', 'Merlin #3']);
   });
 
   it('preserves names in online rooms', () => {

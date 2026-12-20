@@ -2,7 +2,7 @@ import { useState, type RefObject } from 'react';
 import { standings } from '../../reports/phase9-ranking.json';
 import type { Model } from '../ai/engine';
 import { catalog, hardModels, mediumModels } from '../ai/catalog';
-import { opponents, type OpponentId, type OpponentSelection } from '../game/opponents';
+import { opponentPositions, opponents, type OpponentId, type OpponentSelection } from '../game/opponents';
 import type { RoundFormat } from '../game/types';
 import { ModelOptions, ModelProfile, flames } from './ModelOptions';
 
@@ -101,10 +101,12 @@ export function SoloOpponents({
           Pick individually
         </button>
       </div>
-      {custom ? opponents.map(({ id, name }) => picker(name, selection[id], id)) : (
+      {custom ? opponents.map(({ id, name }) =>
+        picker(mode === 'medium' ? opponentPositions[id] : name, selection[id], id),
+      ) : (
         <>
           {picker('Opponent model', selection)}
-          <p>Ember, Rowan and Mira will all use this model.</p>
+          <p>All three opponents will play as {catalog[selection].name}.</p>
         </>
       )}
     </>

@@ -87,6 +87,7 @@ test('creates a private room, joins from another browser, and starts a shared ga
     await expect(guest.getByRole('heading', { name: `Room ${code}` })).toBeVisible({ timeout: 20_000 });
     await expect(guest.getByText('Computer · hard · ' + leaders[0].label)).toBeVisible();
     if (published) await expect(guest.getByText('Computer · hard · Komugi')).toBeVisible();
+    else await expect(guest.getByText('Raven', { exact: true })).toBeVisible();
     await expect(host.getByText('2 of 2 people joined')).toBeVisible({ timeout: 20_000 });
 
     await host.getByRole('button', { name: 'Start Game' }).click();
@@ -96,6 +97,9 @@ test('creates a private room, joins from another browser, and starts a shared ga
 
     // Keep database rejection tests on the disposable test stack.
     if (!published) {
+      for (const viewer of [host, guest]) {
+        await expect(viewer.getByRole('region', { name: 'Raven seat' })).toBeVisible();
+      }
       const roomLookup = await supabaseRequest(guest, `/rest/v1/wizard_rooms?room_code=eq.${code}&select=id,revision`);
       expect(roomLookup.status).toBe(200);
       const roomId = (roomLookup.data as Array<{ id: string; revision: number }>)[0]?.id;
@@ -225,14 +229,14 @@ test('defaults to seven and saves the Easy and Medium setting separately from th
   await expect(page.locator('.human-hand [data-card-id]')).toHaveCount(7);
   await expect(page.locator('.move-help')).toHaveCount(0);
   await page.getByRole('button', { name: 'Score Sheet' }).click();
-  await expect(page.getByText('Medium · Tracks played cards, opponent bids, and missing suits')).toBeVisible();
+  await expect(page.getByText('Medium · Raven')).toBeVisible();
   await page.getByRole('button', { name: 'Close score sheet' }).click();
   await page.getByRole('button', { name: 'Restart', exact: true }).click();
   await page.getByRole('button', { name: 'Restart Match' }).click();
   await reachHumanPhase(page, 'bidding');
   await expect(page.locator('.human-hand [data-card-id]')).toHaveCount(7);
   await page.getByRole('button', { name: 'Score Sheet' }).click();
-  await expect(page.getByText('Medium · Tracks played cards, opponent bids, and missing suits')).toBeVisible();
+  await expect(page.getByText('Medium · Raven')).toBeVisible();
   await page.reload();
   await openAISetup(page);
   await page.getByRole('button', { name: 'Easy' }).click();
@@ -251,15 +255,16 @@ for (const [mode, models] of [
     await page.getByRole('radio', { name: '1 → 15' }).check();
     await page.getByRole('button', { name: mode, exact: true }).click();
     await page.getByRole('button', { name: 'Pick individually' }).click();
-    const seats = ['Ember', 'Rowan', 'Mira'];
+    const seats = mode === 'Medium' ? ['Left', 'Across', 'Right'] : ['Ember', 'Rowan', 'Mira'];
     for (const [index, name] of seats.entries()) {
       const picker = page.getByRole('combobox', { name, exact: true });
       await picker.selectOption(models[index]);
       await expect(picker).toHaveValue(models[index]);
+      await expect(picker.locator('option:checked')).toContainText(catalog[models[index]].name);
     }
     await expectNoDocumentOverflow(page);
     await screenshot(page, `individual-${mode}-${testInfo.project.name}.png`);
-    const info = page.getByRole('button', { name: 'Model details for Mira' });
+    const info = page.getByRole('button', { name: `Model details for ${seats[2]}` });
     await info.click();
     await expect(page.getByText(catalog[models[2]].description)).toBeVisible();
     await expectNoDocumentOverflow(page);
@@ -277,6 +282,9 @@ for (const [mode, models] of [
       await reachHumanPhase(page, 'bidding');
       await expect(page.locator('.human-hand [data-card-id]')).toHaveCount(mode === 'Hard' ? 7 : 1);
       await expect(page.locator('.move-help')).toHaveCount(mode === 'Hard' ? 1 : 0);
+      await expect(page.locator('.opponent-seats .player-seat__name')).toHaveText(
+        models.map((model) => catalog[model].name),
+      );
       await page.getByRole('button', { name: 'Score Sheet' }).click();
       const lineup = page.locator('.score-opponents');
       await expect(lineup.locator('dt')).toHaveText(seats);

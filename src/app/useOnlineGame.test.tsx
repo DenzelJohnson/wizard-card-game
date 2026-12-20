@@ -152,6 +152,16 @@ describe('useOnlineGame', () => {
     expect(result.current.localPlayerId).toBe('human');
   });
 
+  it('numbers repeated Medium bots in seat order without renaming people', async () => {
+    const computers = { rowan: 'stat-64', mira: 'stat-64' } as const;
+    const onlineBackend = backend({ loadRoom: vi.fn().mockResolvedValue({ ...room, computers }) });
+    const { result } = renderHook(() => useOnlineGame({ backend: onlineBackend, seedFactory: () => 42 }));
+    await act(async () => result.current.createRoom({ displayName: 'Denzel', computers }));
+    await act(async () => result.current.startGame());
+    await waitFor(() => expect(result.current.state?.players.map(player => player.name))
+      .toEqual(['Denzel', 'Alex', 'Vega #1', 'Vega #2']));
+  });
+
   it('ignores a host commit that finishes after leaving the room', async () => {
     let finishCommit: ((revision: number) => void) | undefined;
     const delayedCommit = new Promise<number>((resolve) => { finishCommit = resolve; });

@@ -1,3 +1,5 @@
+import { isMediumModel } from '../ai/catalog';
+import { modelSeatName } from '../game/opponents';
 import type { Computers, WizardRoom } from './types';
 import { PLAYERS, PLAYER_IDS, type GameAction, type GameState, type PlayerId } from '../game/types';
 
@@ -25,7 +27,10 @@ export function roomComputers(room: Pick<WizardRoom, 'computers' | 'difficulty' 
   return Object.fromEntries(botSeatsForHumanCount(room.human_seat_count).map(id => [id, model]));
 }
 
-export function computerName(player: typeof PLAYERS[number]): string {
+export function computerName(player: typeof PLAYERS[number], computers?: Computers): string {
+  if (computers && isMediumModel(computers[player.id])) {
+    return modelSeatName(player.id, computers) ?? player.name;
+  }
   return player.id === 'human' ? 'Sage' : player.name;
 }
 

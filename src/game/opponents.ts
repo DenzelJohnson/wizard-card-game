@@ -1,6 +1,6 @@
-import { isHardModel, isMediumModel } from '../ai/catalog';
+import { catalog, isHardModel, isMediumModel } from '../ai/catalog';
 import type { Model } from '../ai/engine';
-import { PLAYERS, type Difficulty, type GameState, type PlayerId } from './types';
+import { PLAYERS, PLAYER_IDS, type Difficulty, type GameState, type PlayerId } from './types';
 
 export type OpponentId = Exclude<PlayerId, 'human'>;
 export type OpponentModels = Readonly<Record<OpponentId, Model>>;
@@ -9,6 +9,17 @@ export type OpponentSelection = Model | OpponentModels;
 export const opponents = PLAYERS.filter(
   (player): player is typeof player & { id: OpponentId } => player.id !== 'human',
 );
+
+export const opponentPositions = { ember: 'Left', rowan: 'Across', mira: 'Right' } as const;
+
+// Number identical models in fixed seat order, independent of rank or viewer.
+export function modelSeatName(id: PlayerId, models: Partial<Record<PlayerId, Model>>) {
+  const model = models[id];
+  if (!model) return undefined;
+  const seats = PLAYER_IDS.filter((seat) => models[seat] === model);
+  const name = catalog[model].name;
+  return seats.length === 1 ? name : `${name} #${seats.indexOf(id) + 1}`;
+}
 
 export function isOpponentModels(value: unknown, difficulty: Difficulty): value is OpponentModels {
   if (!value || typeof value !== 'object' || difficulty === 'easy') return false;

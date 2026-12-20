@@ -8,6 +8,7 @@ import type { GameAction, GameState, PlayerId } from '../game/types';
 import { createSupabaseBackend, multiplayerErrorMessage, type OnlineBackend } from '../multiplayer/backend';
 import {
   actionBelongsToSeat,
+  computerName,
   roomComputers,
   playerStatePayloads,
   stateWithRoomMembers,
@@ -531,10 +532,22 @@ export function useOnlineGame(options: OnlineGameOptions = {}): OnlineGameContro
     return engineLegalActions(state).filter((action) => actionBelongsToSeat(action, localPlayerId));
   }, [bidLocked, localPlayerId, state, status]);
 
+  // Resolve names from the room for hosts and guests, including games already in progress.
+  const displayState = useMemo(() => {
+    if (!state || !room) return state;
+    const bots = roomComputers(room);
+    return {
+      ...state,
+      players: state.players.map((player) =>
+        player.isHuman ? player : { ...player, name: computerName(player, bots) },
+      ),
+    };
+  }, [room, state]);
+
   return useMemo(() => ({
-    status, loading, error, room, members, userId, localPlayerId, state, legalActions, bidLocked,
+    status, loading, error, room, members, userId, localPlayerId, state: displayState, legalActions, bidLocked,
     open, leave, createRoom, joinRoom, startGame, dispatch, acknowledgeRound,
-  }), [acknowledgeRound, bidLocked, createRoom, dispatch, error, joinRoom, leave, legalActions, loading, localPlayerId, members, open, room, startGame, state, status, userId]);
+  }), [acknowledgeRound, bidLocked, createRoom, dispatch, error, joinRoom, leave, legalActions, loading, localPlayerId, members, open, room, startGame, displayState, status, userId]);
 }
 
 function isOnlineBidAction(action: GameAction, state: GameState, seatId: PlayerId): action is Extract<GameAction, { readonly type: 'PLACE_BID' }> {

@@ -70,8 +70,8 @@ export function OnlineLobby({
               const member = memberBySeat.get(player.id);
               const bot = bots[player.id];
               const role = member?.user_id === room.host_user_id ? 'Host' : 'Player';
-              const modelName = bot && bot !== 'classic-easy' ? ' · ' + catalog[bot].name : '';
-              const label = member?.display_name ?? (bot ? computerName(player) : 'Waiting…');
+              const modelName = bot && difficultyOf(bot) === 'hard' ? ' · ' + catalog[bot].name : '';
+              const label = member?.display_name ?? (bot ? computerName(player, bots) : 'Waiting…');
               return (
                 <li key={player.id}>
                   <span>{label}</span>

@@ -74,20 +74,20 @@ describe('AISetup', () => {
     expect(props.onStart).toHaveBeenCalledWith('easy', undefined, 'seven');
   });
 
-  it('keeps Medium in the original order and defaults to Classic Medium', () => {
+  it('keeps Medium in the original order and defaults to Merlin', () => {
     const props = renderSetup();
     fireEvent.click(screen.getByRole('button', { name: 'Medium' }));
     expect(props.onStart).not.toHaveBeenCalled();
     expect(screen.getByRole('combobox', { name: 'Opponent model' })).toHaveValue('classic-medium');
     expect(screen.getAllByRole('option').map((option) => option.textContent)).toEqual([
-      'Classic Medium',
-      'Card-strength Calculations',
-      'Bidding, trump and trick management',
-      'Tracks played cards, opponent bids, and missing suits',
-      'Simulates Possible Outcomes',
-      'Simulates Possible Outcomes · 4 samples',
-      'Simulates Possible Outcomes · 64 samples',
-      'Simulates Possible Outcomes · 256 samples',
+      'Merlin',
+      'Flint',
+      'Willow',
+      'Raven',
+      'Oracle',
+      'Pip',
+      'Vega',
+      'Atlas',
     ]);
     fireEvent.click(screen.getByRole('button', { name: 'Start Medium match' }));
     expect(props.onStart).toHaveBeenCalledWith('medium', 'classic-medium', 'seven');
@@ -158,7 +158,7 @@ describe('AISetup', () => {
     click('Cancel');
     click('Medium');
     click('Pick individually');
-    pick('Mira', 'advanced');
+    pick('Right', 'advanced');
     click('Cancel');
     click('Hard');
     expect(screen.getByRole('combobox', { name: 'Rowan' })).toHaveValue('amazo-2');

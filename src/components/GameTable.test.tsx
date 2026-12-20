@@ -227,7 +227,7 @@ describe('GameTable', () => {
 
   it.each([
     { difficulty: 'medium', mediumModel: 'classic-medium',
-      names: ['Classic Medium #1', 'Classic Medium #2', 'Classic Medium #3'] },
+      names: ['Merlin #1', 'Merlin #2', 'Merlin #3'] },
     { difficulty: 'hard', opponentModels: { ember: 'council-t', rowan: 'darwin-2', mira: 'council-t' },
       names: ['Hiruzen #1', 'Darwin II', 'Hiruzen #2'] },
   ] as const)('uses the leaderboard names for $difficulty seats and trick cards', ({ names, ...setup }) => {

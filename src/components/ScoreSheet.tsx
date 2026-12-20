@@ -1,5 +1,5 @@
 import { catalog } from '../ai/catalog';
-import { opponents, type OpponentSelection } from '../game/opponents';
+import { opponentPositions, opponents, type OpponentSelection } from '../game/opponents';
 import { useRef, type RefObject } from 'react';
 
 import type { Difficulty, PlayerMetadata, RoundScoreRecord, Suit } from '../game/types';
@@ -58,7 +58,7 @@ export function ScoreSheet({
           <dl>
             {opponents.map(({ id, name }) => (
               <div key={id}>
-                <dt>{name}</dt>
+                <dt>{difficulty === 'medium' ? opponentPositions[id] : name}</dt>
                 <dd>{players.find((player) => player.id === id)?.name}</dd>
               </div>
             ))}
