@@ -24,6 +24,7 @@
 | 7.0 · Opponent-Adaptive | Complete | [Public score sheet model](training/OPPONENT.md), [40 opponents](reports/phase7.md) and two new Hard choices |
 | 8.0 · Move Selector | Complete | [8,192 simulated matches](training/SELECTOR.md) and [10,500 verified evaluation games](reports/phase8.md) |
 | 9.0 · Specialized players | Complete | [8 lineups, 52 players and 14,144 verified games](reports/phase9.md) |
+| Phase 9 · Elite and Champions | Complete | [10,920 new games and a comparison with the Open standings](reports/phase9-leagues.md) |
 | Human evaluation and analysis | Planned | Measure performance against expert players and add decision analysis |
 
 The non-learning policies set a target for training. Preserve the seeds and results of
@@ -44,6 +45,20 @@ and can change on new deals.
 See [training and reproduction](training/ROLES.md) for the three networks and
 [the evaluation protocol](reports/phase9-protocol.md) for tie handling. Run
 `python3.12 -m wizard_ai.phase9_report` to check the published results.
+
+### Elite and Champions leagues
+
+The [comparison](reports/phase9-leagues.md) uses the Open top 16 for Elite
+and the Open top eight for Champions. Every possible group of four plays on
+fresh deals. Each entrant gets 1,820 games per league. The Open standings
+still determine the Hard menu. See the [schedule](reports/phase9-leagues-protocol.md)
+and run `python3.12 -m wizard_ai.phase9_league_report` to verify all three standings.
+
+Move Selector won Elite and took second in Champions. Adaptive Ensemble finished
+second and first, respectively. Each winning margin was under one percentage
+point. The Open winner, Generation 2, placed tenth and seventh. Bid + Play
+Specialists rose from ninth in Open to fourth in Elite and missed Champions
+because qualification was fixed before the Elite games.
 
 ## Phase 8 · Move Selector
 

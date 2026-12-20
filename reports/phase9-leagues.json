@@ -1,0 +1,376 @@
+{
+  "elite": {
+    "seed": 13000000,
+    "lineups": 1820,
+    "passes": 1,
+    "games": 7280,
+    "shared_games": 364,
+    "standings": [
+      {
+        "rank": 1,
+        "name": "move-selector",
+        "label": "Move Selector",
+        "games": 1820,
+        "win_share": 0.28415750915750915,
+        "mean_score": 221.17032967032966,
+        "ci95": [
+          0.2672487814269883,
+          0.30106623688802997
+        ],
+        "outright": 483,
+        "shared": 70
+      },
+      {
+        "rank": 2,
+        "name": "ensemble",
+        "label": "Adaptive Ensemble",
+        "games": 1820,
+        "win_share": 0.27742673992673994,
+        "mean_score": 222.65934065934067,
+        "ci95": [
+          0.26060426824623917,
+          0.2942492116072407
+        ],
+        "outright": 475,
+        "shared": 62
+      },
+      {
+        "rank": 3,
+        "name": "roles-tb",
+        "label": "Trump + Bid Specialists",
+        "games": 1820,
+        "win_share": 0.2728021978021978,
+        "mean_score": 193.87362637362637,
+        "ci95": [
+          0.2559916033300512,
+          0.28961279227434433
+        ],
+        "outright": 459,
+        "shared": 77
+      },
+      {
+        "rank": 4,
+        "name": "roles-bp",
+        "label": "Bid + Play Specialists",
+        "games": 1820,
+        "win_share": 0.26071428571428573,
+        "mean_score": 182.5989010989011,
+        "ci95": [
+          0.24481151153523584,
+          0.2766170598933356
+        ],
+        "outright": 443,
+        "shared": 65
+      },
+      {
+        "rank": 5,
+        "name": "roles-b",
+        "label": "Bid Specialist · Ensemble Play",
+        "games": 1820,
+        "win_share": 0.25842490842490845,
+        "mean_score": 194.9010989010989,
+        "ci95": [
+          0.24326373432220058,
+          0.27358608252761635
+        ],
+        "outright": 439,
+        "shared": 65
+      },
+      {
+        "rank": 6,
+        "name": "roles-t",
+        "label": "Trump Specialist · Ensemble Play",
+        "games": 1820,
+        "win_share": 0.25769230769230766,
+        "mean_score": 210.57692307692307,
+        "ci95": [
+          0.2402670631077217,
+          0.2751175522768936
+        ],
+        "outright": 437,
+        "shared": 65
+      },
+      {
+        "rank": 7,
+        "name": "ppo",
+        "label": "Purely Self Trained · PPO",
+        "games": 1820,
+        "win_share": 0.2523809523809524,
+        "mean_score": 220.66483516483515,
+        "ci95": [
+          0.2369987268615406,
+          0.26776317790036414
+        ],
+        "outright": 424,
+        "shared": 72
+      },
+      {
+        "rank": 8,
+        "name": "zero-0",
+        "label": "Policy & Value Search · Generation 0",
+        "games": 1820,
+        "win_share": 0.24922161172161172,
+        "mean_score": 212.73076923076923,
+        "ci95": [
+          0.23324270580243261,
+          0.26520051764079083
+        ],
+        "outright": 422,
+        "shared": 64
+      },
+      {
+        "rank": 9,
+        "name": "league-ppo",
+        "label": "League Trained · PPO",
+        "games": 1820,
+        "win_share": 0.247985347985348,
+        "mean_score": 215.74175824175825,
+        "ci95": [
+          0.2326468197421539,
+          0.2633238762285421
+        ],
+        "outright": 419,
+        "shared": 66
+      },
+      {
+        "rank": 10,
+        "name": "zero-2",
+        "label": "Policy & Value Search · Generation 2",
+        "games": 1820,
+        "win_share": 0.24578754578754577,
+        "mean_score": 213.42307692307693,
+        "ci95": [
+          0.23030194234201296,
+          0.2612731492330786
+        ],
+        "outright": 409,
+        "shared": 79
+      },
+      {
+        "rank": 11,
+        "name": "league-dqn",
+        "label": "League Trained · DQN",
+        "games": 1820,
+        "win_share": 0.2455128205128205,
+        "mean_score": 215.25824175824175,
+        "ci95": [
+          0.22938745560864773,
+          0.2616381854169933
+        ],
+        "outright": 417,
+        "shared": 61
+      },
+      {
+        "rank": 12,
+        "name": "opponent-adaptive",
+        "label": "Opponent-Adaptive",
+        "games": 1820,
+        "win_share": 0.24514652014652014,
+        "mean_score": 216.71978021978023,
+        "ci95": [
+          0.22863230308929444,
+          0.26166073720374583
+        ],
+        "outright": 418,
+        "shared": 57
+      },
+      {
+        "rank": 13,
+        "name": "zero-3",
+        "label": "Policy & Value Search · Generation 3",
+        "games": 1820,
+        "win_share": 0.24162087912087912,
+        "mean_score": 210.56043956043956,
+        "ci95": [
+          0.22523618266530146,
+          0.25800557557645676
+        ],
+        "outright": 411,
+        "shared": 59
+      },
+      {
+        "rank": 14,
+        "name": "zero-1",
+        "label": "Policy & Value Search · Generation 1",
+        "games": 1820,
+        "win_share": 0.23933150183150184,
+        "mean_score": 212.97252747252747,
+        "ci95": [
+          0.22298668685741913,
+          0.25567631680558456
+        ],
+        "outright": 413,
+        "shared": 47
+      },
+      {
+        "rank": 15,
+        "name": "transformer",
+        "label": "Transformer",
+        "games": 1820,
+        "win_share": 0.21895604395604396,
+        "mean_score": 204.15934065934067,
+        "ci95": [
+          0.2031270251030881,
+          0.2347850628089998
+        ],
+        "outright": 375,
+        "shared": 48
+      },
+      {
+        "rank": 16,
+        "name": "hand-dqn",
+        "label": "Hand Score · DQN",
+        "games": 1820,
+        "win_share": 0.20283882783882784,
+        "mean_score": 203.5054945054945,
+        "ci95": [
+          0.18769609616484068,
+          0.217981559512815
+        ],
+        "outright": 337,
+        "shared": 66
+      }
+    ],
+    "leaders_at_shared_tables": {
+      "shares": {
+        "move-selector": 0.3090659340659341,
+        "ensemble": 0.266025641025641
+      },
+      "gap_ci95": [
+        -0.021725320544743285,
+        0.10780590662532936
+      ]
+    }
+  },
+  "champions": {
+    "seed": 14000000,
+    "lineups": 70,
+    "passes": 13,
+    "games": 3640,
+    "shared_games": 780,
+    "standings": [
+      {
+        "rank": 1,
+        "name": "ensemble",
+        "label": "Adaptive Ensemble",
+        "games": 1820,
+        "win_share": 0.26744505494505494,
+        "mean_score": 221.0989010989011,
+        "ci95": [
+          0.2517810264913232,
+          0.28310908339878665
+        ],
+        "outright": 446,
+        "shared": 85
+      },
+      {
+        "rank": 2,
+        "name": "move-selector",
+        "label": "Move Selector",
+        "games": 1820,
+        "win_share": 0.2586996336996337,
+        "mean_score": 221.4010989010989,
+        "ci95": [
+          0.24213823128521328,
+          0.27526103611405417
+        ],
+        "outright": 437,
+        "shared": 70
+      },
+      {
+        "rank": 3,
+        "name": "ppo",
+        "label": "Purely Self Trained · PPO",
+        "games": 1820,
+        "win_share": 0.2564102564102564,
+        "mean_score": 219.4065934065934,
+        "ci95": [
+          0.24022343250954636,
+          0.2725970803109664
+        ],
+        "outright": 432,
+        "shared": 71
+      },
+      {
+        "rank": 4,
+        "name": "roles-tb",
+        "label": "Trump + Bid Specialists",
+        "games": 1820,
+        "win_share": 0.2546245421245421,
+        "mean_score": 199.12087912087912,
+        "ci95": [
+          0.23953568219951982,
+          0.2697134020495644
+        ],
+        "outright": 431,
+        "shared": 67
+      },
+      {
+        "rank": 5,
+        "name": "roles-b",
+        "label": "Bid Specialist · Ensemble Play",
+        "games": 1820,
+        "win_share": 0.25004578754578755,
+        "mean_score": 193.24175824175825,
+        "ci95": [
+          0.23376943458221253,
+          0.2663221405093626
+        ],
+        "outright": 418,
+        "shared": 77
+      },
+      {
+        "rank": 6,
+        "name": "opponent-adaptive",
+        "label": "Opponent-Adaptive",
+        "games": 1820,
+        "win_share": 0.23965201465201466,
+        "mean_score": 216.46153846153845,
+        "ci95": [
+          0.22384288538043923,
+          0.2554611439235901
+        ],
+        "outright": 401,
+        "shared": 71
+      },
+      {
+        "rank": 7,
+        "name": "zero-2",
+        "label": "Policy & Value Search · Generation 2",
+        "games": 1820,
+        "win_share": 0.23965201465201466,
+        "mean_score": 212.25274725274724,
+        "ci95": [
+          0.22359365005001375,
+          0.2557103792540156
+        ],
+        "outright": 402,
+        "shared": 70
+      },
+      {
+        "rank": 8,
+        "name": "roles-t",
+        "label": "Trump Specialist · Ensemble Play",
+        "games": 1820,
+        "win_share": 0.23347069597069597,
+        "mean_score": 213.35164835164835,
+        "ci95": [
+          0.21791717265275387,
+          0.24902421928863808
+        ],
+        "outright": 392,
+        "shared": 68
+      }
+    ],
+    "leaders_at_shared_tables": {
+      "shares": {
+        "ensemble": 0.25790598290598293,
+        "move-selector": 0.26132478632478634
+      },
+      "gap_ci95": [
+        -0.04156263803173684,
+        0.03472503119413
+      ]
+    }
+  }
+}

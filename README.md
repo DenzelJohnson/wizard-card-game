@@ -16,18 +16,19 @@ rooms always use 7 → 1 → 7 for new games.
 | --- | --- | --- |
 | **Easy** | Start immediately with the original Easy opponents. | Classic Easy |
 | **Medium** | Choose from eight models, from Classic Medium through Simulates Possible Outcomes · 256 samples. | Classic Medium |
-| **Hard** | Choose among the eight league leaders, strongest finish first. | Policy & Value Search · Generation 2 |
+| **Hard** | Choose among the Open League’s top eight in finishing order. | Policy & Value Search · Generation 2 |
 
 Choose **Play vs AI** to continue a saved game or choose a difficulty.
 In Medium and Hard, select an **Opponent model** and start the match. The three
 opponents use the same strategy with separate hands and independent decisions.
 The score sheet shows your selection. Continuing or restarting keeps it.
 
-The [final rankings](reports/phase9.md#all-models) cover 52 players, including
+The [Open rankings](reports/phase9.md#all-models) cover 52 players, including
 the 44 earlier policies and eight combinations of trump, bidding and card-play
 specialists. Each model played 1,088 games. First-place credit splits equally
 among tied winners. The same eight Hard choices appear in friend rooms.
-Existing saves keep their original opponents.
+Existing saves keep their original opponents. See [all three leagues](reports/phase9-leagues.md)
+to compare these players against the top 16 and the top eight.
 
 | Place | Hard opponent | First-place share |
 |---:|---|---:|
