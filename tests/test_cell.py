@@ -45,3 +45,39 @@ class CellTests(unittest.TestCase):
             scores,
             bytes(x // 10 % 256 for block in replay(selected) for game in block for x in game),
         )
+
+    def test_published_results(self):
+        import json
+
+        from wizard_ai.cell import records
+        from wizard_ai.cell_report import REPORTS, render, results, sheets
+        from wizard_ai.phase16 import digest
+
+        training = json.loads((REPORTS / "cell-training.json").read_text())
+        self.assertEqual(
+            digest((REPORTS.parent / "research/weights/cell.json").read_bytes()), training["sha256"]
+        )
+        archives = sorted(
+            REPORTS.glob("cell-*-scores.zip"), key=lambda p: int(p.name.split("-")[1])
+        )
+        self.assertTrue(archives)
+        for candidate, path in enumerate(archives, 1):
+            self.assertEqual(path.name, f"cell-{candidate}-scores.zip")
+            with sheets(path) as root:
+                counted = results(root, candidate)
+                independent = Counter()
+                for k in range(SHARDS):
+                    for field, _, games in records(root, candidate, k):
+                        for row in games:
+                            if row[0] == max(row):
+                                independent[field] += 12 // row.count(row[0])
+            self.assertEqual(counted, json.loads((REPORTS / f"cell-{candidate}.json").read_text()))
+            self.assertEqual(render(counted), (REPORTS / f"cell-{candidate}.md").read_text())
+            self.assertEqual(counted["qualified"], qualifies(independent))
+            if counted["qualified"]:
+                self.assertEqual(candidate, len(archives))
+            for field, r in counted["fields"].items():
+                self.assertEqual(independent[field], r["units"])
+                self.assertAlmostEqual(r["first"], independent[field] / (12 * GAMES[field]))
+            self.assertEqual(len(counted["by_triple"]), 56)
+            self.assertEqual(len(counted["by_style"]), 11)

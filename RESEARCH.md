@@ -1,6 +1,6 @@
 # Wizard AI · Progress and evaluation
 
-[Play Hard mode](https://denzeljohnson.github.io/wizard-card-game/) · [Research tournament](reports/elite-results.md) · [League rankings](reports/phase16.md) · [Kakashi comparisons](reports/phase17.md)
+[Play Hard mode](https://denzeljohnson.github.io/wizard-card-game/) · [Research tournament](reports/elite-results.md) · [League rankings](reports/phase16.md) · [Kakashi comparisons](reports/phase17.md) · [Project Cell](reports/cell-1.md)
 
 | Stage | Status | Evidence |
 | --- | --- | --- |
@@ -34,12 +34,37 @@
 | 15 · Unseen opponents | Complete | [13,192 held-out games with 17 entries](reports/amazo.md) |
 | 16 · Ranking stability | Complete | [3.4 million games across four competitions](reports/phase16.md) and [interactive standings](reports/phase16.html) |
 | 17 · Kakashi and Kakashi II | Complete | [48,640 games with all 60 prior models and 11 scripted styles](reports/phase17.md), [training](training/KAKASHI.md) and [frozen protocol](reports/phase17-protocol.md) |
+| Project Cell | Complete | [Both targets met on the first attempt](reports/cell-1.md) in 16,000 games, [training details](training/CELL.md) and [test plan](reports/cell-protocol.md) |
 | Expert evaluation | Prepared for later | [Private trial runner and aggregate analysis](reports/human-evaluation.md) |
 
 The non-learning policies set a target for training. Preserve the seeds and results of
 each comparison in this repository. Evaluate future contenders on fresh deals as well
 as the fixed reference schedule. Keep training data separate from evaluation deals.
 We have not evaluated against human opponents yet.
+
+## Project Cell · Both targets met
+
+[Full results](reports/cell-1.md) · [Frozen test plan](reports/cell-protocol.md) ·
+[Model](research/cell.ts) · [Training](training/CELL.md) ·
+[Score archive](reports/cell-1-scores.zip)
+
+The first candidate, **Cell** (`cell-1`), qualified in both competitions in
+[one run](https://github.com/DenzelJohnson/wizard-card-game/actions/runs/50643659705).
+Development stopped at that candidate. Each match starts with all opponents
+unknown. Cell uses general predictions learned from PPO self-play, then updates
+its estimates from public bids, tricks and scores in that match. Each move is
+evaluated on the same simulated deals as its alternatives.
+
+| Competition | Full games | Target | First-place share | Approximate 95% interval |
+|---|---:|---:|---:|---:|
+| Gauntlet | 7,040 | 50% | **52.91%** | 51.88%–53.94% |
+| Champions | 8,960 | 26% | **30.04%** | 29.23%–30.86% |
+
+Each half also exceeded both targets. The qualification test used all eleven
+scripted styles and all 56 triples from the Phase 16 Champions field. Tied
+winners split first-place credit. The Python simulator reproduced all 160
+sampled games. These are simulated results against the specified pools.
+Cell is available through the research policy adapter.
 
 ## Phase 17 · Kakashi and Kakashi II
 
