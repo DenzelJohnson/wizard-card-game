@@ -3,7 +3,8 @@
 using U = unsigned;
 using Bits = unsigned long long;
 constexpr int J = 52, W = 53;
-constexpr int neural = 0, spend = 1, conserve = 2, attack = 3, styles = 4;
+constexpr int neural = 0, spend = 1, conserve = 2, attack = 3, hold = 4,
+              learned = 5, styles = 6;
 constexpr int B = 2048;
 extern "C" __attribute__((import_module("env"), import_name("exp"))) double
 fast_exp(double);
@@ -354,6 +355,12 @@ int simple(const Actions &a, const Public &p, int s, int style) {
                 (need  ? (win && (style != conserve || !p.pos) ? v : -v)
                  : win ? -v
                        : v);
+    if (style == hold) {
+      // Sometimes an opponent aims to keep control cards until the end.
+      score = (need && p.pos > 0 && win ? 100 : 0) - v;
+      if (!need && !win)
+        score = 100 + v;
+    }
     if (score > hi) {
       hi = score;
       best = i;
@@ -366,20 +373,64 @@ int forecast(const Public &p, const Hand &h, int s) {
   bidder.score(a, h, p, s, true);
   return a.best();
 }
+struct Posterior {
+  double mass[styles];
+  int draw(RNG &rand) const {
+    double x = rand.unit();
+    for (int i = 0; i < styles - 1; i++)
+      if ((x -= mass[i]) <= 0)
+        return i;
+    return styles - 1;
+  }
+  double normalize() {
+    double total = 0;
+    for (double a : mass)
+      total += a;
+    for (double &a : mass)
+      a /= total;
+    return total;
+  }
+  // Treat an opponent as one unknown player for an entire hypothetical
+  // hand. Each new observation can change both the distribution of
+  // remaining cards and our guess about how they will use those cards.
+  double update(Actions &a, const Public &p, const Hand &h, int s, int c,
+                double noise) {
+    actor.score(a, h, p, s, false);
+    int base = a.m[a.best()];
+    self.score(a, h, p, s, false);
+    int search = a.m[a.best()];
+    for (int k = 0; k < styles; k++) {
+      int expect = k == neural    ? base
+                   : k == learned ? search
+                                  : simple(a, p, s, k);
+      mass[k] *= noise / a.n + (1 - noise) * (expect == c);
+    }
+    return normalize();
+  }
+};
 struct Profile {
-  double logp[styles], probs[styles], drift[5];
+  Posterior mix;
+  double drift[5], noise, off, disagree, opportunities;
   int turns, errors;
   void reset() {
     *this = {};
-    logp[0] = 2.0;
-    drift[0] = drift[4] = 0.07;
-    drift[1] = drift[3] = 0.8;
-    drift[2] = 5;
+    mix.mass[neural] = .53;
+    mix.mass[learned] = .21;
+    mix.mass[spend] = .08;
+    mix.mass[conserve] = .08;
+    mix.mass[attack] = .05;
+    mix.mass[hold] = .05;
+    drift[0] = drift[4] = .05;
+    drift[1] = drift[3] = .66;
+    drift[2] = 4.7;
   }
   void observe(const Trace &r, int s) {
     Hand h = r.initial(s, {});
-    int off = r.start.bids[s] - forecast(r.start, h, s);
-    drift[max(0, min(4, off + 2))] += 1;
+    int d = r.start.bids[s] - forecast(r.start, h, s);
+    // A one-card hand tells us little about bids with seven cards.
+    double weight = min(1., r.start.size * .33);
+    drift[max(0, min(4, d + 2))] += weight;
+    off += min(2, __builtin_abs(d)) * weight;
     errors += __builtin_abs(r.start.bids[s] - r.now.won[s]);
     turns++;
     for (int i = 0; i < r.shown[s].n; i++) {
@@ -389,31 +440,33 @@ struct Profile {
       a.legal(h, p);
       if (a.n > 1) {
         actor.score(a, h, p, s, false);
-        for (int k = 0; k < styles; k++) {
-          int expect = k == neural ? a.m[a.best()] : simple(a, p, s, k);
-          logp[k] += (expect == c ? 0.88 : 0.);
-        }
+        int base = a.m[a.best()];
+        self.score(a, h, p, s, false);
+        if (base != c && a.m[a.best()] != c)
+          disagree++;
+        opportunities++;
+        mix.update(a, p, h, s, c, .60);
       }
       h.remove(c);
     }
   }
   void fit() {
-    double total = 0, sz = 0;
-    for (int k = 0; k < styles; k++)
-      total += probs[k] = fast_exp(logp[k]);
-    for (double &v : probs)
-      v /= total;
-    for (double v : drift)
-      sz += v;
-    for (double &v : drift)
-      v /= sz;
+    double sz = 0;
+    for (double a : drift)
+      sz += a;
+    for (double &a : drift)
+      a /= sz;
+    for (double &a : mix.mass)
+      a = .94 * a + .06 / styles;
+    noise = min(.68, .24 + .73 * (disagree + 2) / (opportunities + 10));
   }
-  int style(RNG &rand) const {
-    double x = rand.unit();
-    for (int i = 0; i < styles - 1; i++)
-      if ((x -= probs[i]) <= 0)
-        return i;
-    return styles - 1;
+  double deficit() const {
+    // Bid discrepancies and nonstandard plays help distinguish a run of
+    // bad luck from persistent misses. All inputs come from this match.
+    double err = (errors - .40 * turns) / (5 + turns);
+    double unusual = (off - .16 * turns) / (4 + turns);
+    double moves = (disagree - .16 * opportunities) / (10 + opportunities);
+    return max(0., min(13., 13 * err + 14 * unusual + 17 * moves));
   }
   int bid(int b, int size, RNG &rand) const {
     double x = rand.unit();
@@ -422,10 +475,12 @@ struct Profile {
         return min(size, max(0, b + i - 2));
     return b;
   }
-  double likelihood(const Trace &r, int s, const Hand &left) const {
+  double likelihood(const Trace &r, int s, const Hand &left,
+                    Posterior &post) const {
+    post = mix;
     Hand h = r.initial(s, left);
     int b = forecast(r.start, h, s);
-    double w = .015;
+    double w = .009;
     for (int i = 0; i < 5; i++)
       if (min(h.n, max(0, b + i - 2)) == r.start.bids[s])
         w += drift[i];
@@ -436,15 +491,8 @@ struct Profile {
       int c = r.shown[s].c[i];
       Actions a;
       a.legal(h, p);
-      if (a.n > 1) {
-        actor.score(a, h, p, s, false);
-        double match = 0;
-        for (int k = 0; k < styles; k++) {
-          int expect = k == neural ? a.m[a.best()] : simple(a, p, s, k);
-          match += probs[k] * (expect == c);
-        }
-        w *= .48 / a.n + .52 * match;
-      }
+      if (a.n > 1)
+        w *= post.update(a, p, h, s, c, noise);
       h.remove(c);
     }
     return w;
@@ -453,6 +501,7 @@ struct Profile {
 // Each proposal uses indices into the unseen deck, so duplicate special
 // cards are counted separately. Reject collisions across the three seats.
 struct Proposal {
+  Posterior post;
   Hand h;
   Bits used;
   double cdf;
@@ -519,7 +568,7 @@ struct Deck {
         w.used |= 1ull << index;
         w.h.add(cards[index]);
       }
-      b.total += who.likelihood(r, s, w.h);
+      b.total += who.likelihood(r, s, w.h, w.post);
       w.cdf = b.total;
     }
   }
@@ -528,6 +577,8 @@ struct Deck {
 struct World {
   Hand hands[4];
   int styles[4], bids[4];
+  U salt[4];
+  double explore[4];
 };
 struct Objective {
   int me, round;
@@ -540,11 +591,7 @@ struct Objective {
     double sum = 0;
     for (int i = 0; i < 4; i++) {
       auto &who = seats[i];
-      // Shrink error estimates toward a common opening prior. An opponent
-      // who keeps missing contracts has fewer expected points still to earn.
-      double weakness =
-          i == s ? 0 : max(0., (who.errors - .4 * who.turns) / (6 + who.turns));
-      adjusted[i] = p.scores[i] - remaining * min(10., 20 * weakness);
+      adjusted[i] = p.scores[i] - (i == s ? 0 : remaining * who.deficit());
       sum += fast_exp((adjusted[i] - p.scores[s]) / scale);
     }
     double win = 1 / sum;
@@ -598,8 +645,15 @@ double roll(const Public &now, World world, const Objective &obj, int action,
       a.legal(h, p);
       if (a.n == 1)
         c = a.m[0];
-      else if (s == obj.me || world.styles[s] == neural) {
-        (s == obj.me ? self : actor).score(a, h, p, s, false);
+      else if (s != obj.me &&
+               RNG{world.salt[s] ^ U(p.played + 1) * 0x9e3779b9u}.unit() <
+                   world.explore[s]) {
+        RNG r{world.salt[s] + U(p.played) * 0x85ebca6bu};
+        c = a.m[r.below(a.n)];
+      } else if (s == obj.me || world.styles[s] == neural ||
+                 world.styles[s] == learned) {
+        (s == obj.me || world.styles[s] == learned ? self : actor)
+            .score(a, h, p, s, false);
         c = a.m[a.best()];
       } else
         c = simple(a, p, s, world.styles[s]);
@@ -612,6 +666,8 @@ double roll(const Public &now, World world, const Objective &obj, int action,
 
 // Frames 0..4 are phase, acting seat, policy randomness, budget and the
 // number of completed public hands. The current hand starts at offset 8.
+static double valueOfBid;
+extern "C" double estimate() { return valueOfBid; }
 extern "C" int choose() {
   bool bid = io[0] == 0;
   int me = io[1], base = io[3];
@@ -644,7 +700,7 @@ extern "C" int choose() {
   obj.init(p, me, seats);
   Deck deck;
   deck.fill(trace, own);
-  int count = min(B, base * (bid ? 6 : 4) * (p.round == 13 ? 2 : 1));
+  int count = min(B, base * (bid ? 9 : 7) * (p.round == 13 ? 2 : 1));
   int a = (me + 1) & 3, b = (me + 2) & 3, c = (me + 3) & 3;
   if (!bid)
     for (int s = 0; s < 4; s++)
@@ -688,6 +744,9 @@ extern "C" int choose() {
         auto &z = banks[c].sample(rand);
         if ((x.used | y.used) & z.used)
           continue;
+        w.styles[a] = x.post.draw(rand);
+        w.styles[b] = y.post.draw(rand);
+        w.styles[c] = z.post.draw(rand);
         w.hands[a] = x.h;
         w.hands[b] = y.h;
         w.hands[c] = z.h;
@@ -698,8 +757,12 @@ extern "C" int choose() {
         break;
     }
     for (int s = 0; s < 4; s++)
-      if (s != me)
-        w.styles[s] = seats[s].style(rand);
+      if (s != me) {
+        if (bid)
+          w.styles[s] = seats[s].mix.draw(rand);
+        w.explore[s] = max(.015, seats[s].noise - .34);
+        w.salt[s] = rand.next();
+      }
     for (int k = 0; k < actions.n; k++)
       sums[k] += roll(p, w, obj, actions.m[k], bid);
     done++;
@@ -718,5 +781,6 @@ extern "C" int choose() {
         best = i;
       }
     }
+  valueOfBid = high;
   return actions.m[best];
 }

@@ -24,6 +24,7 @@ function guide(kind, step) {
   return guides.get(path);
 }
 export function move({ model, view, seed, samples }) {
+  if (model === 'cell-3') return ascent(view, seed, samples, 3);
   if (model === 'cell-2') return ascent(view, seed, samples);
   if (model === 'cell-1') return cell(view, seed, samples);
   if (model === 'kakashi' || model === 'kakashi-2') return kakashi(model, view, seed, samples);

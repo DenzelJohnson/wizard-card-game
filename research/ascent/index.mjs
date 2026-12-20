@@ -7,10 +7,12 @@ import { exactOne } from '../../src/ai/engine/exact.ts';
 import ppo from '../../src/ai/engine/ppo-actor.json' with { type: 'json' };
 import future from '../weights/ascent.json' with { type: 'json' };
 
-let sim;
-function engine() {
-  if (sim) return sim;
-  const code = new WebAssembly.Module(readFileSync(new URL('./engine.wasm', import.meta.url)));
+const simulators = new Map();
+function engine(version) {
+  if (simulators.has(version)) return simulators.get(version);
+  const code = new WebAssembly.Module(
+    readFileSync(new URL(version === 2 ? './engine.wasm' : './engine-3.wasm', import.meta.url)),
+  );
   const { exports: wasm } = new WebAssembly.Instance(code, { env: Math });
   const packed = new Float32Array(wasm.memory.buffer, wasm.weights(), 3 * 2112);
   [ppo.bid, ppo.play, future].forEach((w, i) => {
@@ -18,17 +20,22 @@ function engine() {
     packed.set(w, 2112 * i);
   });
   wasm.init();
-  sim = { frame: new Int32Array(wasm.memory.buffer, wasm.frame(), 1024), choose: wasm.choose };
+  const sim = {
+    estimate: wasm.estimate,
+    frame: new Int32Array(wasm.memory.buffer, wasm.frame(), 1024),
+    choose: wasm.choose,
+  };
+  simulators.set(version, sim);
   return sim;
 }
 
-export function ascent(view, seed, samples = 64) {
+export function ascent(view, seed, samples = 64, version = 2) {
   const moves = choices(view);
   if (moves.length === 1) return moves[0];
-  if (view.phase === 'trump') return greedy(ppo, view);
+  if (view.phase === 'trump' && (version === 2 || view.hand.length === 1)) return greedy(ppo, view);
   const play = view.phase === 'play';
   if (!play && view.hand.length === 1) return Number(exactOne(view) > 3 / 7);
-  const { frame, choose } = engine();
+  const { frame, choose, estimate } = engine(version);
   const round = view.round ?? 1,
     prior = (view.results ?? []).slice(0, round - 1);
   if (
@@ -70,6 +77,22 @@ export function ascent(view, seed, samples = 64) {
   prior.forEach((h, i) =>
     write(i + 1, h.plays, h.plays.length, 52, h.trump, 0, [], h.scores, h.bids, i + 1),
   );
+  if (view.phase === 'trump') {
+    // Compare the best bid attainable in each suit on matched random deals.
+    const prior = greedy(ppo, view);
+    let best = prior,
+      high = -Infinity;
+    for (const suit of moves) {
+      frame[9] = suit;
+      choose();
+      const value = estimate() + (suit === prior ? 0.45 : 0);
+      if (value > high) {
+        high = value;
+        best = suit;
+      }
+    }
+    return best;
+  }
   const action = choose();
   if (!moves.includes(action)) throw Error('Invalid rollout action');
   return action;

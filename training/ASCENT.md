@@ -32,7 +32,28 @@ exact calculator. Trump selection uses the original PPO. The match utility
 estimates remaining competition from scores and past misses, and uses split
 first-place credit in the final hand with a small score-margin tiebreaker.
 
-### Reproduction
+## Candidate 3
+
+The third candidate keeps the same predictor and changes the search. It
+maintains a joint distribution over possible hands and six general playing
+styles. A card observed midway through the hand can change both beliefs.
+The model allows mistakes and estimates how often each opponent varies their
+play. A new estimate of future scoring combines previous contract misses,
+unusual bids and unexpected plays, all from the current match.
+
+When the upcard is a Wizard and there are at least two cards in hand, the
+dealer compares the best estimated bid for each of the four legal suits
+on matched simulations. It gives a small preference to the PPO trump.
+The default budget increases to 576 deals per bid and 448 per play,
+doubled in the final hand. The one-card hand is unchanged.
+
+## Reproduction
+
+Use the frozen commit of the desired trial for its exact build script and
+C++ source. [Candidate 2 source](https://github.com/DenzelJohnson/wizard-card-game/blob/775efe1cd197e237c5b78637895800ef94ea9564/research/ascent/engine.cpp)
+builds `engine.wasm`. Candidate 3 builds `engine-3.wasm`. The current
+adapter selects each original frozen binary by version. Substitute the
+chosen candidate number for 2 in the trial commands below.
 
 Use Node 24.24.0 x64 and Python 3.12 for tournament replays. Pretrained
 weights and the WebAssembly build are checked in. To regenerate training

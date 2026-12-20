@@ -31,10 +31,10 @@ jobs:
       - name: Play 800 full games and audit every deal
         env:
           SHARD: ${{ matrix.shard }}
-        run: python3 -m wizard_ai.cell --candidate 2 --root scores --shard "$SHARD"
+        run: python3 -m wizard_ai.cell --candidate 3 --root scores --shard "$SHARD"
       - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
         with:
-          name: cell-2-${{ matrix.shard }}
+          name: cell-3-${{ matrix.shard }}
           path: scores/
           if-no-files-found: error
           retention-days: 7

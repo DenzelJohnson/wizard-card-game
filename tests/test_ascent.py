@@ -18,11 +18,17 @@ class AscentTests(unittest.TestCase):
             self.assertTrue(qualifies(short, 1))
 
     def test_independent_decisions(self):
-        subprocess.run(
-            ["node", "--experimental-strip-types", "research/ascent/check.mjs"],
-            cwd=ROOT,
-            check=True,
-        )
+        for version in (2, 3):
+            subprocess.run(
+                [
+                    "node",
+                    "--experimental-strip-types",
+                    "research/ascent/check.mjs",
+                    f"cell-{version}",
+                ],
+                cwd=ROOT,
+                check=True,
+            )
 
     def test_follow_up(self):
         previous = {seed for k in range(SHARDS) for _, (seed, _, _) in schedule(1, k)}
