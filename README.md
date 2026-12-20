@@ -24,6 +24,9 @@ Trained** players remain available for comparison.
 
 **League Trained · PPO** and **League Trained · DQN** each played 8,192
 additional matches against the four mathematical and hybrid opponents.
+Choose **League Hybrid · Mathematical/PPO** or **League Hybrid · Mathematical/DQN**
+to combine one of those trained players with the original hybrids’ search.
+The network chooses trump and the search can change its preferred bid or card.
 
 On your turn in solo Hard mode, tap the **?** in the bottom-right corner to
 highlight a suggested trump suit, bid or card. Tap again to hide it. You
@@ -31,11 +34,11 @@ choose the move. Hints use **Hybrid · Mathematical/DQN** regardless of the
 selected opponent and can see only your hand and public information.
 Hints are unavailable in Easy, Medium and online rooms.
 
-All 18 models run in the browser without an account or training setup.
+All 20 models run in the browser without an account or training setup.
 **Purely Mathematical** remains the default. Each selection shows its rank
 and share of first place against the same three benchmark opponents.
 
-[Model rankings and direct matchups](reports/league.md) · [AI progress and setup](RESEARCH.md) ·
+[Model rankings and direct matchups](reports/league-hybrids.md) · [AI progress and setup](RESEARCH.md) ·
 [Original benchmark results](reports/phase-2.md)
 
 ## Requirements

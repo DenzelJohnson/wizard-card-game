@@ -104,7 +104,8 @@ describe('hybrid decisions', () => {
     throw new Error('Unexpected random deal');
   };
 
-  it.each(['hybrid-ppo', 'hybrid-dqn'] as const)('%s keeps exact and forced decisions', (id) => {
+  const hybrids = ['hybrid-ppo', 'hybrid-dqn', 'league-hybrid-ppo', 'league-hybrid-dqn'] as const;
+  it.each(hybrids)('%s keeps exact and forced decisions', (id) => {
     const one = { ...view, hand: [31], up: 53 };
     expect(decide(id, one, noSampling)).toBe(0);
     const ending: View = {
@@ -128,7 +129,15 @@ describe('hybrid decisions', () => {
     expect(bids([6, 14, 23, 51, 53], 53, 1)).toEqual([3, 3, 2, 3, 2]);
   });
 
-  it('can find distinct plays even when both networks prefer the same card', () => {
+  it('uses league preferences alongside the simulated bids', () => {
+    const players = ['math', 'league-ppo', 'league-dqn', ...hybrids] as const;
+    const bids = (hand: number[], up: number, trump: number) =>
+      players.map((id) => decide(id, { ...view, hand, up, trump }, rng(92)));
+    expect(bids([6, 7, 11, 12, 26], 52, -1)).toEqual([3, 1, 1, 1, 2, 2, 2]);
+    expect(bids([5, 10, 24, 37, 39], 15, 1)).toEqual([2, 1, 1, 1, 2, 1, 1]);
+  });
+
+  it('can find distinct plays with the original and league weights on the same deals', () => {
     const v: View = {
       ...view,
       phase: 'play',
@@ -138,5 +147,7 @@ describe('hybrid decisions', () => {
     };
     const players = ['math', 'ppo', 'dqn', 'hybrid-ppo', 'hybrid-dqn'] as const;
     expect(players.map((id) => decide(id, v, rng(92)))).toEqual([17, 51, 51, 18, 13]);
+    const league = ['league-ppo', 'league-dqn', 'league-hybrid-ppo', 'league-hybrid-dqn'] as const;
+    expect(league.map((id) => decide(id, v, rng(92)))).toEqual([51, 46, 13, 18]);
   });
 });

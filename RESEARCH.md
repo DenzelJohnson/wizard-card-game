@@ -1,6 +1,6 @@
 # Wizard AI · Progress and evaluation
 
-[Play Hard mode](https://denzeljohnson.github.io/wizard-card-game/) · [Current rankings](reports/league.md)
+[Play Hard mode](https://denzeljohnson.github.io/wizard-card-game/) · [Current rankings](reports/league-hybrids.md)
 
 | Stage | Status | Evidence |
 | --- | --- | --- |
@@ -11,6 +11,7 @@
 | Self-play DQN | Complete | [89,600 training matches, 11,200 benchmark games and 4,800 direct games](reports/dqn.md) |
 | Mathematical/PPO and Mathematical/DQN | Complete | [12,800 benchmark games and 5,600 direct games](reports/hybrids.md) |
 | League training | Complete | [16,384 training matches and 24,000 verified evaluation games](reports/league.md) |
+| League hybrids | Complete | [16,000 benchmark games and 7,200 direct games](reports/league-hybrids.md) |
 | Solo Hard hints | Complete | [Hybrid Mathematical/DQN suggestions](src/ai/hard.ts) for trump, bids and plays |
 | Human evaluation and analysis | Planned | Measure performance against expert players and add decision analysis |
 
@@ -28,14 +29,18 @@ The browser and the tournament use the same [DQN network](src/ai/engine/dqn-netw
 and [PPO actor](src/ai/engine/ppo-actor.json). Training dependencies are optional.
 See the [DQN instructions](training/DQN.md) and [PPO instructions](training/README.md).
 
-The hybrids use those same weights to guide [mathematical search](src/ai/engine/search.ts).
-The [league runs](training/LEAGUE.md) fine-tune the two independent self-play
-networks against the four search players. The [current panel](reports/league-panel.json)
-drives the Hard picker. Both new players face all 16 earlier opponents in the
-[direct games](reports/league-direct.json). A [separate test](reports/league-transfer.json)
-compares each with its original network against the four training opponents on
-fresh deals. See the [results](reports/league.md) and earlier [hybrid](reports/hybrids.md),
-[DQN](reports/dqn.md), [PPO](reports/phase-3.md) and [mathematical](reports/phase-25.md) reports.
+The [original hybrids](reports/hybrids.md) use the self-play networks to guide
+[mathematical search](src/ai/engine/search.ts). The [league runs](training/LEAGUE.md)
+fine-tuned the networks against four search players. The [league report](reports/league.md)
+compares those standalone players with their self-play predecessors, including
+a [separate test against the training opponents](reports/league-transfer.json).
+
+The [league hybrids](reports/league-hybrids.md) use the same search settings
+with the two league networks. The [20-model benchmark](reports/league-hybrids-panel.json)
+drives the Hard dropdown. Both new hybrids played at every table in the
+[direct games](reports/league-hybrids-direct.json), facing all 18 earlier models.
+See also the [DQN](reports/dqn.md), [PPO](reports/phase-3.md) and
+[mathematical](reports/phase-25.md) reports.
 
 ## Phase 2.5 and Hard mode
 

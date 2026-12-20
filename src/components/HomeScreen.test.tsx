@@ -81,7 +81,7 @@ describe('HomeScreen', () => {
     const select = screen.getByRole('combobox', { name: 'Opponent model' });
     expect(select).toHaveValue('math');
     expect(screen.getByRole('link', { name: /benchmark rankings/ })).toHaveTextContent(
-      'Rank 3 of 18',
+      'Rank 5 of 20',
     );
     expect(screen.getByText(/55.52% win share/)).toBeInTheDocument();
     expect(screen.getByRole('option', { name: /Purely Self Trained · PPO/ })).toBeEnabled();
@@ -90,6 +90,8 @@ describe('HomeScreen', () => {
     expect(screen.getByRole('option', { name: 'Hybrid · Mathematical/DQN' })).toBeEnabled();
     expect(screen.getByRole('option', { name: 'League Trained · PPO' })).toBeEnabled();
     expect(screen.getByRole('option', { name: 'League Trained · DQN' })).toBeEnabled();
+    expect(screen.getByRole('option', { name: 'League Hybrid · Mathematical/PPO' })).toBeEnabled();
+    expect(screen.getByRole('option', { name: 'League Hybrid · Mathematical/DQN' })).toBeEnabled();
     fireEvent.change(select, { target: { value: 'statistical' } });
     expect(screen.getByText(/33.04% win share/)).toBeInTheDocument();
     fireEvent.click(screen.getByRole('button', { name: 'Start Hard match' }));
@@ -97,12 +99,14 @@ describe('HomeScreen', () => {
   });
 
   it.each([
-    ['hybrid-dqn', '58.29%', 'Rank 1 of 18'],
-    ['hybrid-ppo', '57.25%', 'Rank 2 of 18'],
-    ['league-dqn', '50.52%', 'Rank 5 of 18'],
-    ['ppo', '48.56%', 'Rank 6 of 18'],
-    ['league-ppo', '47.85%', 'Rank 7 of 18'],
-    ['dqn', '47.15%', 'Rank 8 of 18'],
+    ['league-hybrid-dqn', '59.88%', 'Rank 1 of 20'],
+    ['hybrid-dqn', '58.29%', 'Rank 2 of 20'],
+    ['league-hybrid-ppo', '58.29%', 'Rank 2 of 20'],
+    ['hybrid-ppo', '57.25%', 'Rank 4 of 20'],
+    ['league-dqn', '50.52%', 'Rank 7 of 20'],
+    ['ppo', '48.56%', 'Rank 8 of 20'],
+    ['league-ppo', '47.85%', 'Rank 9 of 20'],
+    ['dqn', '47.15%', 'Rank 10 of 20'],
   ])('shows the trained %s result and starts the selected policy', (model, share, rank) => {
     const props = renderHome();
     fireEvent.click(screen.getByRole('button', { name: 'Hard' }));

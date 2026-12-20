@@ -35,9 +35,15 @@ DQN_TABLES = tuple(("dqn", *pair) for pair in BENCHMARK_PAIRS)
 NEURAL_PAIR = ("ppo", "dqn")
 HYBRID_PAIR = ("hybrid-ppo", "hybrid-dqn")
 LEAGUE_PAIR = ("league-ppo", "league-dqn")
+LEAGUE_HYBRID_PAIR = ("league-hybrid-ppo", "league-hybrid-dqn")
 HYBRID_TABLES = tuple((*HYBRID_PAIR, *pair) for pair in (*BENCHMARK_PAIRS, NEURAL_PAIR))
 LEAGUE_TABLES = tuple(
     (*LEAGUE_PAIR, *pair) for pair in (*BENCHMARK_PAIRS, NEURAL_PAIR, HYBRID_PAIR)
+)
+
+LEAGUE_HYBRID_TABLES = tuple(
+    (*LEAGUE_HYBRID_PAIR, *pair)
+    for pair in (*BENCHMARK_PAIRS, NEURAL_PAIR, HYBRID_PAIR, LEAGUE_PAIR)
 )
 
 
@@ -59,10 +65,13 @@ def run(
     dqn: bool = False,
     hybrids: bool = False,
     league: bool = False,
+    league_hybrids: bool = False,
 ):
-    if sum((dqn, hybrids, league)) > 1:
+    if sum((dqn, hybrids, league, league_hybrids)) > 1:
         raise ValueError("choose one direct comparison")
-    if league:
+    if league_hybrids:
+        lineups, comparison = LEAGUE_HYBRID_TABLES, "league_hybrids"
+    elif league:
         lineups, comparison = LEAGUE_TABLES, "league"
     elif hybrids:
         lineups, comparison = HYBRID_TABLES, "hybrids"
@@ -115,6 +124,9 @@ if __name__ == "__main__":
     schedule.add_argument(
         "--league", action="store_true", help="include both league players at every table"
     )
+    schedule.add_argument(
+        "--league-hybrids", action="store_true", help="include both league hybrids at every table"
+    )
     parser.add_argument("--seed", type=int)
     parser.add_argument("--blocks", type=int, default=100)
     parser.add_argument("--workers", type=int, default=4)
@@ -122,12 +134,24 @@ if __name__ == "__main__":
     args = parser.parse_args()
     if args.out.exists():
         parser.error("output must be a new file")
-    default_seed = 650000 if args.hybrids else 630000 if args.dqn else 530000
-    if args.league:
+    default_seed = 530000
+    if args.dqn:
+        default_seed = 630000
+    elif args.hybrids:
+        default_seed = 650000
+    elif args.league:
         default_seed = 670000
+    elif args.league_hybrids:
+        default_seed = 690000
     seed = args.seed if args.seed is not None else default_seed
     report = run(
-        seed, args.blocks, args.workers, dqn=args.dqn, hybrids=args.hybrids, league=args.league
+        seed,
+        args.blocks,
+        args.workers,
+        dqn=args.dqn,
+        hybrids=args.hybrids,
+        league=args.league,
+        league_hybrids=args.league_hybrids,
     )
     with args.out.open("x") as f:
         json.dump(report, f, indent=2)

@@ -84,4 +84,14 @@ export const catalog: Record<Model, { name: string; description: string }> = {
     description:
       'Started with self-play DQN, then trained against both mathematical players and both hybrids. It picks the move with the highest learned value.',
   },
+  'league-hybrid-ppo': {
+    name: 'League Hybrid · Mathematical/PPO',
+    description:
+      'League-trained PPO chooses trump and suggests bids and plays. Mathematical search tests those choices against simulated deals.',
+  },
+  'league-hybrid-dqn': {
+    name: 'League Hybrid · Mathematical/DQN',
+    description:
+      'League-trained DQN chooses trump and scores each legal bid and play. Mathematical search weighs those scores against simulated deals.',
+  },
 };

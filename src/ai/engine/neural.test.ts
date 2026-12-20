@@ -86,6 +86,19 @@ it('each hybrid uses its own network to choose a suit when a Wizard turns up', (
   expect(decide('hybrid-dqn', trump, noSampling)).toBe(decide('dqn', trump, noSampling));
 });
 
+it('each league hybrid uses its matching league checkpoint when choosing trump', () => {
+  const noSampling = () => {
+    throw new Error('Unexpected random deal');
+  };
+  const trump = { ...phases[1], round: 11, hand: [3, 5, 19, 44, J] };
+  expect(decide('hybrid-ppo', trump, noSampling)).toBe(2);
+  expect(decide('hybrid-dqn', trump, noSampling)).toBe(1);
+  expect(decide('league-ppo', trump, noSampling)).toBe(1);
+  expect(decide('league-dqn', trump, noSampling)).toBe(0);
+  expect(decide('league-hybrid-ppo', trump, noSampling)).toBe(decide('league-ppo', trump, noSampling));
+  expect(decide('league-hybrid-dqn', trump, noSampling)).toBe(decide('league-dqn', trump, noSampling));
+});
+
 it('uses the fine-tuned weights for every phase without search or exploration', () => {
   const noSampling = () => {
     throw new Error('League players should use only the trained network');

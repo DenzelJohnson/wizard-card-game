@@ -8,6 +8,15 @@ from pathlib import Path
 from random import Random
 
 from wizard_ai import Simulation
+from wizard_ai.panel import CANDIDATES
+from wizard_ai.phase3 import (
+    DQN_TABLES,
+    HYBRID_TABLES,
+    LEAGUE_HYBRID_TABLES,
+    LEAGUE_TABLES,
+    TABLES,
+    run,
+)
 from wizard_ai.phase25 import Engine
 from wizard_ai.rules import Suit
 from wizard_ai.simulator import Phase
@@ -153,57 +162,47 @@ class RolloutTests(unittest.TestCase):
             self.assertEqual(stats["hits"], hits)
             self.assertAlmostEqual(stats["credit"], credit)
 
-    def test_all_previous_models_face_ppo_directly(self):
-        from wizard_ai.panel import CANDIDATES
-        from wizard_ai.phase3 import TABLES
-
+    def test_all_previous_models_face_ppo_and_dqn_directly(self):
+        benchmarks = set(CANDIDATES) - {
+            "ppo",
+            "dqn",
+            "hybrid-ppo",
+            "hybrid-dqn",
+            "league-ppo",
+            "league-dqn",
+            "league-hybrid-ppo",
+            "league-hybrid-dqn",
+        }
         self.assertTrue(all(len(group) == 3 for group in TABLES))
-        self.assertCountEqual(
-            [p for group in TABLES for p in group],
-            set(CANDIDATES)
-            - {"ppo", "dqn", "hybrid-ppo", "hybrid-dqn", "league-ppo", "league-dqn"},
-        )
-
-    def test_dqn_faces_ppo_alongside_every_other_model(self):
-        from wizard_ai.panel import CANDIDATES
-        from wizard_ai.phase3 import DQN_TABLES
-
+        self.assertCountEqual([p for group in TABLES for p in group], benchmarks)
         self.assertTrue(all(len(group) == 3 and group[0] == "dqn" for group in DQN_TABLES))
-        self.assertCountEqual(
-            [p for group in DQN_TABLES for p in group[1:]],
-            set(CANDIDATES)
-            - {"ppo", "dqn", "hybrid-ppo", "hybrid-dqn", "league-ppo", "league-dqn"},
-        )
+        self.assertCountEqual([p for group in DQN_TABLES for p in group[1:]], benchmarks)
 
-    def test_hybrids_face_every_previous_opponent_together(self):
-        from wizard_ai.panel import CANDIDATES
-        from wizard_ai.phase3 import HYBRID_TABLES, run
+    def test_each_new_pair_faces_every_previous_opponent_together(self):
+        # Walk backwards through releases so the historical schedules stay reproducible.
+        earlier = set(CANDIDATES)
+        for flag, tables, pair in (
+            ("league_hybrids", LEAGUE_HYBRID_TABLES, {"league-hybrid-ppo", "league-hybrid-dqn"}),
+            ("league", LEAGUE_TABLES, {"league-ppo", "league-dqn"}),
+            ("hybrids", HYBRID_TABLES, {"hybrid-ppo", "hybrid-dqn"}),
+        ):
+            with self.subTest(schedule=flag):
+                self.assertTrue(pair <= earlier)
+                earlier -= pair
+                self.assertTrue(all(len(t) == 4 and set(t[:2]) == pair for t in tables))
+                self.assertCountEqual([p for table in tables for p in table[2:]], earlier)
+                report = run(45, 1, 1, **{flag: True})
+                self.assertEqual(report["games"], 4 * len(tables))
+                self.assertEqual({s["name"] for s in report[flag]["standings"]}, pair)
+                result = report[flag]["pair"]
+                self.assertEqual(
+                    result["ahead"] + result["tied"] + result["behind"], report["games"]
+                )
+                # All rotations and tables share a single deal.
+                self.assertIsNone(result["gap_ci95"])
 
-        hybrids = {"hybrid-ppo", "hybrid-dqn"}
-        self.assertTrue(all(len(t) == 4 and set(t[:2]) == hybrids for t in HYBRID_TABLES))
-        self.assertCountEqual(
-            [p for table in HYBRID_TABLES for p in table[2:]],
-            set(CANDIDATES) - hybrids - {"league-ppo", "league-dqn"},
-        )
-        report = run(45, 1, 1, hybrids=True)
-        self.assertEqual(report["games"], 4 * len(HYBRID_TABLES))
-        self.assertEqual({s["name"] for s in report["hybrids"]["standings"]}, hybrids)
-        pair = report["hybrids"]["pair"]
-        self.assertEqual(pair["ahead"] + pair["tied"] + pair["behind"], report["games"])
-        self.assertIsNone(pair["gap_ci95"])  # All rotations and tables share a single deal.
-
-    def test_league_players_share_every_table_and_face_all_previous_models(self):
-        from wizard_ai.panel import CANDIDATES
-        from wizard_ai.phase3 import LEAGUE_TABLES, run
-
-        pair = {"league-ppo", "league-dqn"}
-        self.assertTrue(all(len(t) == 4 and set(t[:2]) == pair for t in LEAGUE_TABLES))
-        self.assertCountEqual(
-            [p for table in LEAGUE_TABLES for p in table[2:]], set(CANDIDATES) - pair
-        )
-        report = run(46, 1, 1, league=True)
-        self.assertEqual(report["games"], 4 * len(LEAGUE_TABLES))
-        self.assertEqual({s["name"] for s in report["league"]["standings"]}, pair)
-        self.assertIsNone(report["league"]["pair"]["gap_ci95"])
+    def test_cannot_mix_direct_schedules(self):
         with self.assertRaises(ValueError):
             run(46, 1, 1, league=True, hybrids=True)
+        with self.assertRaises(ValueError):
+            run(46, 1, 1, league_hybrids=True, league=True)

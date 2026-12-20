@@ -30,19 +30,30 @@ export const models = [
   'hybrid-dqn',
   'league-ppo',
   'league-dqn',
+  'league-hybrid-ppo',
+  'league-hybrid-dqn',
 ] as const;
 export type Model = (typeof models)[number];
+
+// Pair trump selection and search guidance with the same frozen checkpoint.
+type Guide = { kind: 'ppo'; weights: typeof actor } | { kind: 'dqn'; weights: typeof network };
+const guides: Partial<Record<Model, Guide>> = {
+  'hybrid-ppo': { kind: 'ppo', weights: actor },
+  'hybrid-dqn': { kind: 'dqn', weights: network },
+  'league-hybrid-ppo': { kind: 'ppo', weights: leaguePpo },
+  'league-hybrid-dqn': { kind: 'dqn', weights: leagueDqn },
+};
 
 // Score only the legal root actions. Never encode a sampled opponent hand.
 // Temperatures put typical PPO logit gaps and DQN value gaps on similar
 // scales. The maximum adjustment is one trick bonus in hand points.
-function preferences(model: 'hybrid-ppo' | 'hybrid-dqn', v: View, options: number[]) {
+function preferences(guide: Guide, v: View, options: number[]) {
   const x = new Float32Array(INPUT);
   encode(v, options, x);
-  const ppo = model === 'hybrid-ppo';
+  const ppo = guide.kind === 'ppo';
   const scores = ppo
-    ? logits(actor[v.phase], x, options.length)
-    : qValues(network[v.phase], x, options.length);
+    ? logits(guide.weights[v.phase], x, options.length)
+    : qValues(guide.weights[v.phase], x, options.length);
   const top = Math.max(...scores);
   const temperature = ppo ? 6 : 0.1;
   return new Map(options.map((a, i) => [a, 10 * Math.expm1((scores[i] - top) / temperature)]));
@@ -71,9 +82,10 @@ export function decide(
     return decide('random', v, random);
   }
   const n = v.hand.length;
+  const guide = guides[model];
   if (v.phase === 'trump') {
-    if (model === 'hybrid-ppo') return greedy(actor, v);
-    if (model === 'hybrid-dqn') return chooseDqn(network, v);
+    if (guide?.kind === 'ppo') return greedy(guide.weights, v);
+    if (guide?.kind === 'dqn') return chooseDqn(guide.weights, v);
     return model === 'random' ? Math.floor(random() * 4) : chooseSuit(v.hand);
   }
   const bidding = v.phase === 'bid';
@@ -100,8 +112,7 @@ export function decide(
   }
   if (n === 1) return Number(exactOne(v, 'match') > 3 / 7);
   if (!bidding && n === 2 && v.table.length === 3) return best(options, (c) => exactLastTwo(v, c));
-  const prior =
-    model === 'hybrid-ppo' || model === 'hybrid-dqn' ? preferences(model, v, options) : undefined;
+  const prior = guide ? preferences(guide, v, options) : undefined;
   const mode = model === 'flat' ? 'flat' : 'math';
   const tree = mode === 'math' && !bidding && n >= 4;
   return search(

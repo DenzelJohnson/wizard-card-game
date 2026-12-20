@@ -181,6 +181,8 @@ for (const [model, label] of [
   ['hybrid-dqn', 'Hybrid · Mathematical/DQN'],
   ['league-ppo', 'League Trained · PPO'],
   ['league-dqn', 'League Trained · DQN'],
+  ['league-hybrid-ppo', 'League Hybrid · Mathematical/PPO'],
+  ['league-hybrid-dqn', 'League Hybrid · Mathematical/DQN'],
 ]) {
   test(`plays a hand with the released ${model} model and resumes its score sheet`, async ({ page }, testInfo) => {
     const base = String(testInfo.project.use.baseURL);
@@ -189,7 +191,7 @@ for (const [model, label] of [
     const picker = page.getByRole('combobox', { name: 'Opponent model' });
     await picker.selectOption(model);
     await expect(picker).toHaveValue(model);
-    await expect(page.getByRole('link', { name: /benchmark rankings/ })).toContainText(/Rank [0-9]+ of 18/);
+    await expect(page.getByRole('link', { name: /benchmark rankings/ })).toContainText(/Rank [0-9]+ of 20/);
     await expectNoDocumentOverflow(page);
     await page.getByRole('button', { name: 'Start Hard match' }).click();
     await reachHumanPhase(page, 'bidding');
