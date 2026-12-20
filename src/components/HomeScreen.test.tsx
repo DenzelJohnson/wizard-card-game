@@ -10,9 +10,8 @@ const leaders = [
   { name: 'cell-2', label: 'Komugi', detail: 'Learning from completed hands' },
   { name: 'cell-1', label: 'Meruem', detail: 'Adapting to unfamiliar opponents' },
   { name: 'darwin-2', label: 'Darwin II', detail: 'Against different styles of humans' },
-  { name: 'move-selector', label: 'Darwin', detail: 'Move Scout', places: ['#4', '#2', '#2'] },
-  { name: 'amazo-2', label: 'Amazo S2', detail: 'All Around Balanced' },
   { name: 'council-t', label: 'Hiruzen', detail: 'Against other AIs' },
+  { name: 'amazo-2', label: 'Amazo S2', detail: 'All Around Balanced' },
   { name: 'zero-2', label: 'Doctor Strange', detail: 'Zero G2', places: ['#1', '#7', '#DNQ'] },
   { name: 'roles-tb', label: 'Blackbeard', detail: 'Trump & Bid Experts', places: ['#5', '#4', '#1'] },
   { name: 'roles-b', label: 'The Penguin', detail: 'Bid Expert / Ensemble Play', places: ['#2', '#5', '#6'] },
@@ -115,12 +114,12 @@ describe('AISetup', () => {
     expect(props.onStart).toHaveBeenCalledWith('medium', 'statistical', 'seven');
   });
 
-  it('lists exactly the twelve Hard models in order with their flame ratings', () => {
+  it('lists exactly the eleven Hard models in order with their flame ratings', () => {
     const props = renderSetup();
     fireEvent.click(screen.getByRole('button', { name: 'Hard' }));
     const select = screen.getByRole('combobox', { name: 'Opponent model' });
     expect(select).toHaveValue(leaders[0].name);
-    const levels = [5, 5, 5, 5, 4, 4, 3, 3, 3, 2, 2, 1];
+    const levels = [5, 5, 5, 4, 4, 4, 3, 3, 2, 2, 1];
     const options = screen.getAllByRole('option') as HTMLOptionElement[];
     expect(options.map((option) => option.value)).toEqual(leaders.map((row) => row.name));
     expect(options.map((option) => option.textContent)).toEqual(
