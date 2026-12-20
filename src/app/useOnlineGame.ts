@@ -334,6 +334,23 @@ export function useOnlineGame(options: OnlineGameOptions = {}): OnlineGameContro
 
   const subscriptionEnabled = status === 'lobby' || status === 'game';
 
+  // A join or start can race Realtime subscription setup. Only poll while
+  // waiting in the lobby, and let each read finish before scheduling another.
+  useEffect(() => {
+    if (status !== 'lobby') return;
+    let stopped = false;
+    const refreshLobby = async () => {
+      const isHost = roomRef.current?.host_user_id === userId;
+      await Promise.all([refreshMembers(), isHost ? undefined : refreshRoom()]);
+      if (!stopped) timer = setTimeout(refreshLobby, reconcileMs);
+    };
+    let timer = setTimeout(refreshLobby, reconcileMs);
+    return () => {
+      stopped = true;
+      clearTimeout(timer);
+    };
+  }, [reconcileMs, refreshMembers, refreshRoom, status, userId]);
+
   useEffect(() => {
     const currentRoom = roomRef.current;
     if (currentRoom === null || userId === null || !subscriptionEnabled) return;

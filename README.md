@@ -154,6 +154,27 @@ locked immediately, and no bid values are shown until every human has submitted;
 adds any computer bids and reveals the completed round together. During card play, cards that
 cannot legally be played are disabled and visibly greyed out.
 
+### Checking the live multiplayer service
+
+If the site loads but players cannot create or join rooms, check the
+[hosted Supabase project](https://supabase.com/dashboard/project/efibspovzdykavswvdwm).
+If it is paused, resume the existing project and wait for restoration to finish.
+Sign-in can start working before the room tables and functions are ready.
+The normal GitHub Pages tests use a separate, disposable database.
+
+With the project dependencies and Playwright Chromium installed, run this live check
+from the repository root. It uses two anonymous browser sessions to create a private
+room, join it, place sealed bids and play a card. It leaves the test match afterward.
+
+```sh
+PLAYWRIGHT_BASE_URL=https://denzeljohnson.github.io/wizard-card-game/ \
+  npm run test:e2e -- --project=desktop-chromium --grep 'creates a private room'
+```
+
+While waiting in the lobby, each browser rechecks membership every four seconds
+in case it missed a Realtime update. Guests also check whether the match has started.
+These checks stop when play begins or the player leaves.
+
 ## Save, resume, and settings
 
 An unfinished match is saved automatically in browser `localStorage` after accepted game-state

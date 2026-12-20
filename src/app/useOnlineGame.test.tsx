@@ -89,6 +89,51 @@ describe('useOnlineGame', () => {
     expect(onlineBackend.subscribe).toHaveBeenCalledTimes(1);
   });
 
+  it('recovers a missed join in the lobby and stops checking after leaving', async () => {
+    vi.useFakeTimers();
+    try {
+      const loadMembers = vi.fn().mockResolvedValueOnce([members[0]]).mockResolvedValue(members);
+      const onlineBackend = backend({ loadMembers });
+      const { result } = renderHook(() => useOnlineGame({ backend: onlineBackend }));
+
+      await act(async () => result.current.createRoom({ displayName: 'Denzel', difficulty: 'easy', humanSeatCount: 2 }));
+      expect(result.current.members).toHaveLength(1);
+      await act(async () => { await vi.advanceTimersByTimeAsync(4_000); });
+      expect(result.current.members).toEqual(members);
+
+      act(() => result.current.leave());
+      await act(async () => { await vi.advanceTimersByTimeAsync(8_000); });
+      expect(loadMembers).toHaveBeenCalledTimes(2);
+    } finally {
+      vi.useRealTimers();
+    }
+  });
+
+  it('loads the guest’s private state when the game-start notification is missed', async () => {
+    vi.useFakeTimers();
+    try {
+      const saved = { state: createMatch(42), revision: 1 };
+      const onlineBackend = backend({
+        ensureUser: vi.fn().mockResolvedValue('guest'),
+        loadRoom: vi.fn().mockResolvedValueOnce(room).mockResolvedValue({ ...room, revision: 1, status: 'playing' }),
+        loadPlayerState: vi.fn().mockResolvedValue(saved),
+      });
+      const { result } = renderHook(() => useOnlineGame({ backend: onlineBackend }));
+
+      await act(async () => result.current.joinRoom({ displayName: 'Alex', roomCode: 'ABC123' }));
+      expect(result.current.status).toBe('lobby');
+      await act(async () => { await vi.advanceTimersByTimeAsync(4_000); });
+      expect(result.current.status).toBe('game');
+      expect(onlineBackend.loadPlayerState).toHaveBeenCalledWith(room.id, 'guest');
+      expect(result.current.state).toEqual(saved.state);
+
+      await act(async () => { await vi.advanceTimersByTimeAsync(8_000); });
+      expect(onlineBackend.loadRoom).toHaveBeenCalledTimes(2);
+    } finally {
+      vi.useRealTimers();
+    }
+  });
+
   it('creates a room and commits a private state for every person when the host starts', async () => {
     const onlineBackend = backend();
     const { result } = renderHook(() => useOnlineGame({ backend: onlineBackend, seedFactory: () => 42 }));
