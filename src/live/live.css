@@ -1,0 +1,146 @@
+.live {
+  width: min(100%, 38rem);
+  display: grid;
+  gap: .85rem;
+  margin: auto;
+  padding: .8rem clamp(.75rem, 3.5vw, 1.4rem) 3rem;
+  overflow-wrap: anywhere;
+}
+
+.live h1 {
+  padding-right: 3.5rem;
+  margin: 0;
+  line-height: 2.9rem;
+  font-size: clamp(1.45rem, 6vw, 2rem);
+  color: var(--color-gold-bright);
+}
+
+.live h2, .live p { margin: 0; }
+.live h2 { font-size: 1.35rem; line-height: 1.25; }
+.live > small, .live-setup small { text-align: center; }
+.live small { line-height: 1.4; }
+.live > small, .live-panel small, .live-advice small { color: #e6d6b8; }
+
+.live-panel, .live-advice {
+  display: grid;
+  gap: .75rem;
+  background: linear-gradient(140deg, #123d34, #082722);
+  border: 1px solid #957238;
+  border-radius: 1rem;
+  padding: 1rem;
+  box-shadow: var(--shadow-soft);
+  min-width: 0;
+}
+
+.live-panel h2, .live-status h2 { color: var(--color-gold-bright); }
+.live-status, .live-dialog header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: .5rem;
+}
+.live-status button { max-width: 48%; }
+.live button { padding: .4rem .65rem; font-weight: 650; line-height: 1.28; }
+.live .button--primary { font-weight: 750; }
+.live .button--primary:disabled { opacity: .58; }
+.live-advice {
+  background: linear-gradient(110deg, #361825, #23101c);
+  gap: .4rem;
+  border-left: .25rem solid var(--color-gold);
+}
+.live-advice > span {
+  color: var(--color-gold-bright);
+  text-transform: uppercase;
+  letter-spacing: .14em;
+  font-size: .76rem;
+  font-weight: 800;
+}
+.live-advice strong { font: bold 1.55rem/1.2 var(--font-display); }
+.live-setup { display: grid; gap: .85rem; }
+.live-setup label { display: grid; font-weight: 600; gap: .2rem; }
+.live input, .live select {
+  min-width: 0;
+  width: 100%;
+  min-height: 2.8rem;
+  border-radius: .6rem;
+  border: 1px solid #b29259;
+  background: #fff5dd;
+  color: var(--color-ink);
+  padding-inline: .6rem;
+  font-size: 1rem;
+}
+.live table { border-collapse: collapse; table-layout: fixed; width: 100%; }
+.live th, .live td {
+  font-size: .92rem;
+  text-align: center;
+  border-bottom: 1px solid #f1dfb830;
+  padding: .25rem 0;
+}
+.live-panel > table th:first-child { width: 40%; text-align: left; }
+.live td select { max-width: 4rem; padding-inline: .25rem; }
+.live thead { color: var(--color-gold-bright); }
+.live summary { cursor: pointer; padding: .5rem 0; }
+.live hr { border: none; height: 1px; background: #f1dfb838; margin: 0; }
+.live-actions, .live-suits, .live-ranks {
+  display: grid;
+  grid-template-columns: repeat(2,minmax(0,1fr));
+  gap: .45rem;
+}
+.live-suits { grid-template-columns: repeat(4,1fr); font-size: 1.65rem; }
+.live-suits button[aria-pressed=true] {
+  outline: 2px solid var(--color-gold-bright);
+  background: white;
+  box-shadow: inset 0 0 0 3px #644316;
+}
+.live [data-suit=hearts], .live [data-suit=diamonds] { color: var(--color-suit-red); }
+.live-ranks { grid-template-columns: repeat(auto-fit,minmax(2.75rem,1fr)); }
+.live-picker { display: grid; gap: .65rem; }
+.live-chips { display: flex; align-items: center; gap: .5rem; flex-wrap: wrap; }
+.live-chips:empty { display: none; }
+.live-chips button { padding: .25rem .4rem; }
+.live-card {
+  display: inline-block;
+  border-radius: .35rem;
+  padding: .16rem .34rem;
+  background: var(--color-parchment-light);
+  color: var(--color-ink);
+  font: bold 1.15rem/1.4 var(--font-display);
+}
+.live-dialog[open] {
+  display: grid;
+  gap: .75rem;
+  width: min(calc(100vw - 1rem),38rem);
+  max-height: 96dvh;
+  padding: .9rem;
+  border-width: .28rem;
+}
+.live-dialog video, .live-dialog canvas {
+  width: 100%;
+  max-height: 44dvh;
+  object-fit: contain;
+  background: var(--color-night);
+  border-radius: .6rem;
+}
+.live-dialog canvas { max-height: 28dvh; }
+.live-dialog [role=alert] { color: var(--color-burgundy-dark); font-weight: 650; }
+@media (min-width: 42rem) {
+  .live { padding-top: 2rem; }
+  .live-panel { padding: 1.5rem; }
+}
+
+/* Keep the entire select tappable on WebKit, even in the narrow bid column. */
+.live select {
+  appearance: none;
+  height: 2.8rem;
+  padding-right: 1.5rem;
+  background-image: linear-gradient(45deg, transparent 50%, #513b22 50%),
+    linear-gradient(135deg, #513b22 50%, transparent 50%);
+  background-position: right .85rem center, right .5rem center;
+  background-size: .36rem .36rem;
+  background-repeat: no-repeat;
+}
+.live td select { padding-inline: .45rem 1.35rem; }
+.live-chips button[aria-pressed=true] {
+  color: var(--color-cream);
+  background: var(--color-felt);
+}

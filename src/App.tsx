@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { lazy, Suspense, useState } from 'react';
 import { SiteMenu, type Destination } from './components/SiteMenu';
 import type { Difficulty, RoundFormat } from './game/types';
 import { opponentSelection, type OpponentSelection } from './game/opponents';
@@ -8,10 +8,12 @@ import { GameTable } from './components/GameTable';
 import { AISetup, HomeScreen } from './components/HomeScreen';
 import { OnlineLobby } from './components/OnlineLobby';
 
+const LiveAssistant = lazy(() => import('./live/LiveAssistant'));
+
 export function App() {
   const game = useWizardGame();
   const online = useOnlineGame();
-  const [showAI, setShowAI] = useState(false);
+  const [page, setPage] = useState<Destination>('home');
   const phase = online.state?.phase ?? game.state?.phase;
   const navigate = (page: Destination) => {
     if (online.status === 'entry' && page === 'friends') return;
@@ -25,7 +27,7 @@ export function App() {
     if (phase === 'round-result' && !window.confirm('Abandon this match?')) return;
     if (online.status !== 'closed') online.leave();
     if (game.screen === 'game') game.abandonGame();
-    setShowAI(page === 'ai');
+    setPage(page);
     if (page === 'friends') online.open();
   };
   const live = phase && phase !== 'match-result' && phase !== 'round-result';
@@ -86,12 +88,18 @@ export function App() {
           )
         }
         onHome={() => {
-          setShowAI(false);
+          setPage('home');
           game.abandonGame();
         }}
       />
     );
-  } else if (showAI) {
+  } else if (page === 'assistant') {
+    screen = (
+      <Suspense fallback={<p role="status">Opening Live AI Assistant…</p>}>
+        <LiveAssistant />
+      </Suspense>
+    );
+  } else if (page === 'ai') {
     screen = (
       <AISetup
         hasSavedGame={game.hasSavedGame}

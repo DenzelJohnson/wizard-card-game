@@ -10,6 +10,31 @@ rooms always use 7 → 1 → 7 for new games.
 [Play Wizard](https://denzeljohnson.github.io/wizard-card-game/) ·
 [View the public repository](https://github.com/DenzelJohnson/wizard-card-game)
 
+## Live AI Assistant
+
+On a phone or iPad, open **Menu → Live AI Assistant** to follow a physical
+four-player game. Enter your name first, then the other players clockwise,
+and choose the first dealer. Isagi uses the 7 → 1 → 7 schedule.
+
+1. Scan your whole hand, then the face-up card. Keep the cards upright in
+   good light with the top-left corners visible. The experimental reader looks
+   for a rank above ♣ ♦ ♥ ♠, a W for Wizard or an unsuited J for Jester.
+   Check the detections and add any missed cards manually before confirming.
+2. With a Wizard up, record the dealer’s trump choice. Isagi recommends
+   a suit if you deal and suggests a bid once trump is known. Record actual bids.
+3. Scan the table during each trick. Tap only new cards in play order, then
+   confirm. Confirm plays before your turn to get advice. Tap your actual card
+   in your hand or include it in the next table scan. Undo incorrect plays.
+4. Use **Give it your best shot** to estimate a decision with missing information.
+   Guesses never enter the match record. Fill in missing bids to score the round.
+   **Edit round & scores** lets you correct totals or start another round.
+   Changing rounds clears the current deal and removes history from the target
+   round onward.
+
+Camera access requires HTTPS or localhost. Capture stops the camera. Frames
+are processed in memory on the device. The browser saves one live match
+locally, separately from solo saves. **New live game** clears that record.
+
 ## Play against a model
 
 | Solo mode | Opponents | Default |

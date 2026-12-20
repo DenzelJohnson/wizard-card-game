@@ -1,7 +1,13 @@
 import { useEffect, useRef, useState } from 'react';
 import { RulesDialog } from './RulesDialog';
 
-export type Destination = 'home' | 'ai' | 'friends';
+export type Destination = 'home' | 'ai' | 'friends' | 'assistant';
+
+function mobileDevice() {
+  return /iPhone|iPod|iPad|Android.*Mobile/i.test(navigator.userAgent) ||
+    (navigator.maxTouchPoints > 1 && /Macintosh/i.test(navigator.userAgent)) ||
+    (navigator.maxTouchPoints > 0 && window.matchMedia?.('(pointer: coarse) and (max-width: 600px)').matches);
+}
 
 export function SiteMenu({ navigate }: { navigate: (page: Destination) => void }) {
   const [open, setOpen] = useState(false);
@@ -72,6 +78,11 @@ export function SiteMenu({ navigate }: { navigate: (page: Destination) => void }
             <button type="button" onClick={() => go('friends')}>
               Play vs Friends
             </button>
+            {mobileDevice() && (
+              <button type="button" onClick={() => go('assistant')}>
+                Live AI Assistant
+              </button>
+            )}
             <button
               type="button"
               onClick={() => {
