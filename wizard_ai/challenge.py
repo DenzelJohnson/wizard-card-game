@@ -15,6 +15,7 @@ from .tournament import _interval, play_block, summarize
 
 PANELS = ("fixed", "elite", "mixed", "direct")
 SEEDS = {
+    "decisions": (9400000, 9500000, 9600000, 9700000),
     "adaptive": (8500000, 8600000, 8700000, 8800000),
     "screen": (430000, 4400000, 4500000, 4600000),
     "confirm": (4700000, 4800000, 4900000, 4950000),
