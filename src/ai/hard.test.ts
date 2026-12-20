@@ -78,7 +78,7 @@ it('rejects an unknown model ID in a save', () => {
   expect(loadGame(localStorage).ok).toBe(false);
 });
 
-it('advises the human through all three phases using only the Hybrid DQN private view', () => {
+it('advises the human through all three phases using only the League Hybrid DQN private view', () => {
   let state = createMatch(56, 'hard', 'random');
   const stages = new Set<string>();
   while (state.phase !== 'round-result') {
@@ -102,7 +102,7 @@ it('advises the human through all three phases using only the Hybrid DQN private
       // Check the exact model choice independently of the UI and selected opponent.
       const view = privateView(state);
       const seed = 0x48e135a9 + 16 * state.round + state.completedTricks.length;
-      const expected = decide('hybrid-dqn', view, rng(seed));
+      const expected = decide('league-hybrid-dqn', view, rng(seed));
       if (hint?.type === 'CHOOSE_TRUMP') expect(hint.suit).toBe(SUITS[expected]);
       if (hint?.type === 'PLACE_BID') expect(hint.bid).toBe(expected);
       if (hint?.type === 'PLAY_CARD') {

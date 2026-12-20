@@ -212,7 +212,8 @@ test('Hard help highlights trump, bid and a legal card without making a move', a
   await page.getByRole('button', { name: 'Hard', exact: true }).click();
   await page.getByRole('combobox', { name: 'Opponent model' }).selectOption('random');
   await page.getByRole('button', { name: 'Start Hard match' }).click();
-  const help = page.getByRole('button', { name: 'Show hint from Hybrid Mathematical/DQN' });
+  const help = page.getByRole('button', { name: 'Show hint from League Hybrid Mathematical/DQN' });
+  await expect(help).toHaveAttribute('title', 'Get a hint from League Hybrid Mathematical/DQN');
   for (const [phase, area] of [
     ['choose-trump', '.trump-panel'],
     ['bidding', '.bid-panel'],
@@ -232,7 +233,9 @@ test('Hard help highlights trump, bid and a legal card without making a move', a
     await expect(marked).toHaveCount(1);
     await expect(marked).toBeEnabled();
     await expect(gameState(page)).toHaveAttribute('data-phase', phase);
-    await expect(page.locator('.move-hint')).toHaveText(/^(Bid|Play|Choose) /);
+    await expect(page.locator('.move-hint')).toHaveText(
+      phase === 'choose-trump' ? 'Choose Spades' : /^(Bid|Play) /,
+    );
     await expectNoDocumentOverflow(page);
     await screenshot(page, `hint-${phase}-${testInfo.project.name}.png`);
     const text = await page.locator('.move-hint').textContent();

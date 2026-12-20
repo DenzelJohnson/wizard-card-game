@@ -58,6 +58,8 @@ export function chooseHardAction(state: GameState, random?: Random) {
   return { action, rng: state.rng };
 }
 
+export const HINT_MODEL = 'league-hybrid-dqn';
+
 export function canShowHint(state: GameState) {
   return (
     state.difficulty === 'hard' &&
@@ -75,7 +77,7 @@ export function hardHint(state: GameState) {
   // Reopening the same hint is stable and never advances either the deal
   // stream or the random stream used for computer decisions.
   const seed = 0x48e135a9 + 16 * state.round + state.completedTricks.length;
-  return decision(state, 'hybrid-dqn', rng(seed));
+  return decision(state, HINT_MODEL, rng(seed));
 }
 
 type Decision = Extract<GameAction, { playerId: PlayerId }>;

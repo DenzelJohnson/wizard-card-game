@@ -131,6 +131,7 @@ final checkpoint from update 256 and make decisions without running a search.
 ## Solo hints
 
 In solo Hard mode, tap the **?** at the bottom right on your turn. The
-highlight and text show what Hybrid Mathematical/DQN recommends for trump,
-a bid or a card. This works with any opponent selection. The hint sees only
-your cards and public information. You can dismiss it or make any legal move.
+highlight and text now show [League Hybrid Mathematical/DQN](league-hybrids.md)
+recommendations for trump, bids and card play. This works with any opponent
+selection. The hint sees only your cards and public information. You can
+dismiss it or make any legal move.

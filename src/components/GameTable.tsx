@@ -1,4 +1,5 @@
-import { canShowHint, hardHint } from '../ai/hard';
+import { catalog } from '../ai/catalog';
+import { canShowHint, hardHint, HINT_MODEL } from '../ai/hard';
 import { handSize } from '../game/format';
 import { useEffect, useRef, useState } from 'react';
 
@@ -36,6 +37,7 @@ export interface GameTableProps {
   readonly simultaneousOnlineBidding?: boolean;
 }
 
+const hintModelName = catalog[HINT_MODEL].name.replace(' · ', ' ');
 const HAND_SUIT_ORDER = { spades: 0, hearts: 1, clubs: 2, diamonds: 3 } as const;
 
 export function GameTable({
@@ -188,8 +190,8 @@ export function GameTable({
         <button
           type="button"
           className="move-help"
-          title="Get a hint from Hybrid Mathematical/DQN"
-          aria-label="Show hint from Hybrid Mathematical/DQN"
+          title={`Get a hint from ${hintModelName}`}
+          aria-label={`Show hint from ${hintModelName}`}
           aria-pressed={!!suggestion}
           onClick={() => setHint(suggestion ? null : { state, action: hardHint(state) })}
         >

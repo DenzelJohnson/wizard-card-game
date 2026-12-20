@@ -12,7 +12,7 @@
 | Mathematical/PPO and Mathematical/DQN | Complete | [12,800 benchmark games and 5,600 direct games](reports/hybrids.md) |
 | League training | Complete | [16,384 training matches and 24,000 verified evaluation games](reports/league.md) |
 | League hybrids | Complete | [16,000 benchmark games and 7,200 direct games](reports/league-hybrids.md) |
-| Solo Hard hints | Complete | [Hybrid Mathematical/DQN suggestions](src/ai/hard.ts) for trump, bids and plays |
+| Solo Hard hints | Complete | [League Hybrid Mathematical/DQN suggestions](src/ai/hard.ts) for trump, bids and plays |
 | Human evaluation and analysis | Planned | Measure performance against expert players and add decision analysis |
 
 The non-learning policies set a target for training. Preserve the seeds and results of

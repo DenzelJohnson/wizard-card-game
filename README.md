@@ -30,7 +30,7 @@ The network chooses trump and the search can change its preferred bid or card.
 
 On your turn in solo Hard mode, tap the **?** in the bottom-right corner to
 highlight a suggested trump suit, bid or card. Tap again to hide it. You
-choose the move. Hints use **Hybrid · Mathematical/DQN** regardless of the
+choose the move. Hints use **League Hybrid · Mathematical/DQN** regardless of the
 selected opponent and can see only your hand and public information.
 Hints are unavailable in Easy, Medium and online rooms.
 

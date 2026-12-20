@@ -940,11 +940,12 @@ it('only offers help during a solo Hard human decision and clears it on the next
   rerender(<GameTable {...props} allowHints />);
   fireEvent.click(help()!);
   expect(onAction).not.toHaveBeenCalled();
-  expect(screen.getByRole('status')).toHaveTextContent('Choose Hearts');
+  // On this deal the original Hybrid DQN chose hearts. The league version chooses spades.
+  expect(screen.getByRole('status')).toHaveTextContent('Choose Spades');
   fireEvent.click(screen.getByRole('button', { name: '♣ Clubs' }));
   expect(onAction).toHaveBeenCalledWith({ type: 'CHOOSE_TRUMP', playerId: 'human', suit: 'clubs' });
   const next = reduceGame(state, onAction.mock.calls[0][0]);
   rerender(<GameTable {...props} state={next} legalActions={legalActions(next)} allowHints />);
   expect(help()).toBeNull();
-  expect(screen.queryByText('Choose Hearts')).toBeNull();
+  expect(screen.queryByText('Choose Spades')).toBeNull();
 });
