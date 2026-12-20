@@ -5,6 +5,7 @@ import { decide, models } from '../src/ai/engine/index.ts';
 import { rng } from '../src/ai/engine/rules.ts';
 import { matchWin } from './matchWin.ts';
 const guides = new Map();
+const networks = new Map();
 function guide(kind, step) {
   const path = step ? `./weights/${kind}-${step}.json` : `../src/ai/engine/league-${kind}.json`;
   if (!guides.has(path)) {
@@ -16,13 +17,24 @@ function guide(kind, step) {
 async function move({ model, view, seed, samples }) {
   const random = rng(seed);
   if (models.includes(model)) return decide(model, view, random, samples);
-  const hybrid = /^(win|belief)-(ppo|dqn)(?:-(\d+))?$/.exec(model);
+  const hybrid = /^(hand|win|belief)-(ppo|dqn)(?:-(\d+))?$/.exec(model);
   if (hybrid) {
     const [, mode, kind, step] = hybrid;
     const likelihood = mode === 'belief' ? (await import('./belief.ts')).belief(view) : undefined;
-    return matchWin(guide(kind, step), view, random, samples, likelihood);
+    return matchWin(guide(kind, step), view, random, samples, likelihood, mode === 'hand');
   }
   if (model === 'transformer') return (await import('./transformer.ts')).transformer(view);
+  if (model === 'ensemble') return (await import('./ensemble.ts')).ensemble(view, random, samples);
+  if (/^zero-[0-3]$/.test(model)) {
+    const { analyze } = await import('./zero.ts');
+    if (model !== 'zero-0' && !networks.has(model)) {
+      networks.set(
+        model,
+        JSON.parse(readFileSync(new URL('./weights/' + model + '.json', import.meta.url), 'utf8')),
+      );
+    }
+    return analyze(view, random, samples, networks.get(model)).action;
+  }
   throw Error('Unknown model ' + model);
 }
 for await (const line of createInterface({ input: process.stdin })) {

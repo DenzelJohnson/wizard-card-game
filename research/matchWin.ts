@@ -38,6 +38,7 @@ export function matchWin(
   random: Random,
   samples = 64,
   likelihood?: SearchOptions['likelihood'],
+  control = false,
 ) {
   const moves = choices(v);
   if (moves.length === 1) return moves[0];
@@ -46,8 +47,8 @@ export function matchWin(
   const fallback = v.phase === 'bid' ? advancedBid(v) : advanced(v, moves);
   const budget = v.phase === 'play' && v.hand.length >= 4 ? samples * moves.length : samples;
   return search(v, moves, fallback, random, budget, 'math', prior, {
-    payoff: outcome(v),
+    payoff: control ? undefined : outcome(v),
     likelihood,
-    terminal: v.round === 13,
+    terminal: !control && v.round === 13,
   });
 }
