@@ -1,0 +1,1935 @@
+{
+  "shared": {
+    "games_per_player": 3840,
+    "standings": [
+      {
+        "id": "kakashi-2",
+        "label": "Kakashi II",
+        "first": 0.2802951388888889,
+        "ci95": [
+          0.2683495253169014,
+          0.2922407524608764
+        ],
+        "mean": 213.765625
+      },
+      {
+        "id": "kakashi",
+        "label": "Kakashi",
+        "first": 0.26558159722222224,
+        "ci95": [
+          0.2535929284845526,
+          0.27757026595989187
+        ],
+        "mean": 219.796875
+      }
+    ],
+    "pairs": [
+      {
+        "a": "kakashi",
+        "b": "kakashi-2",
+        "gap": -0.014713541666666666,
+        "ci95": [
+          -0.03447264981516612,
+          0.005045566481832794
+        ]
+      }
+    ],
+    "score_comparison": [
+      1827,
+      136,
+      1877
+    ]
+  },
+  "overall": {
+    "games_per_player": 8960,
+    "standings": [
+      {
+        "id": "kakashi-2",
+        "label": "Kakashi II",
+        "first": 0.3503080469877345,
+        "ci95": [
+          0.34202228564338527,
+          0.3585938083320837
+        ],
+        "mean": 218.0447950487013
+      },
+      {
+        "id": "darwin-2",
+        "label": "Darwin II",
+        "first": 0.3492449607683983,
+        "ci95": [
+          0.34080564828127585,
+          0.3576842732555207
+        ],
+        "mean": 213.20684523809524
+      },
+      {
+        "id": "kakashi",
+        "label": "Kakashi",
+        "first": 0.3471137152777778,
+        "ci95": [
+          0.3386659239718859,
+          0.3555615065836697
+        ],
+        "mean": 226.0599465638528
+      },
+      {
+        "id": "move-selector",
+        "label": "Darwin",
+        "first": 0.34613461625180375,
+        "ci95": [
+          0.3377834498558103,
+          0.3544857826477972
+        ],
+        "mean": 225.92351528679654
+      },
+      {
+        "id": "council-t",
+        "label": "Hiruzen",
+        "first": 0.34187353445165947,
+        "ci95": [
+          0.3335637551847462,
+          0.35018331371857275
+        ],
+        "mean": 225.14972267316017
+      }
+    ],
+    "pairs": [
+      {
+        "a": "kakashi",
+        "b": "kakashi-2",
+        "gap": -0.00319433170995671,
+        "ci95": [
+          -0.011560971958407815,
+          0.005172308538494395
+        ],
+        "simultaneous": [
+          -0.01418996086141277,
+          0.007801297441499351
+        ]
+      },
+      {
+        "a": "kakashi",
+        "b": "council-t",
+        "gap": 0.005240180826118326,
+        "ci95": [
+          -0.002749435016979075,
+          0.013229796669215727
+        ],
+        "simultaneous": [
+          -0.005259954265689954,
+          0.015740315917926608
+        ]
+      },
+      {
+        "a": "kakashi",
+        "b": "move-selector",
+        "gap": 0.0009790990259740263,
+        "ci95": [
+          -0.005133717028215204,
+          0.007091915080163257
+        ],
+        "simultaneous": [
+          -0.007054503042117156,
+          0.009012701094065208
+        ]
+      },
+      {
+        "a": "kakashi-2",
+        "b": "council-t",
+        "gap": 0.008434512536075035,
+        "ci95": [
+          -0.0002856104098027442,
+          0.017154635481952812
+        ],
+        "simultaneous": [
+          -0.003025671626346104,
+          0.019894696698496174
+        ]
+      },
+      {
+        "a": "kakashi-2",
+        "b": "darwin-2",
+        "gap": 0.001063086219336219,
+        "ci95": [
+          -0.0048711842789713345,
+          0.006997356717643772
+        ],
+        "simultaneous": [
+          -0.006735867213123841,
+          0.008862039651796279
+        ]
+      }
+    ]
+  },
+  "matched": {
+    "mixed": {
+      "games_per_player": 2560,
+      "standings": [
+        {
+          "id": "kakashi",
+          "label": "Kakashi",
+          "first": 0.322265625,
+          "ci95": [
+            0.30589746231734455,
+            0.33863378768265545
+          ],
+          "mean": 222.78515625
+        },
+        {
+          "id": "kakashi-2",
+          "label": "Kakashi II",
+          "first": 0.32174479166666664,
+          "ci95": [
+            0.306182739030744,
+            0.3373068443025893
+          ],
+          "mean": 213.7734375
+        },
+        {
+          "id": "move-selector",
+          "label": "Darwin",
+          "first": 0.31595052083333336,
+          "ci95": [
+            0.2999609659316601,
+            0.3319400757350066
+          ],
+          "mean": 222.02734375
+        },
+        {
+          "id": "council-t",
+          "label": "Hiruzen",
+          "first": 0.31516927083333335,
+          "ci95": [
+            0.29992757282272303,
+            0.33041096884394366
+          ],
+          "mean": 221.19921875
+        },
+        {
+          "id": "darwin-2",
+          "label": "Darwin II",
+          "first": 0.31223958333333335,
+          "ci95": [
+            0.29622334770580566,
+            0.32825581896086103
+          ],
+          "mean": 207.51953125
+        }
+      ],
+      "pairs": [
+        {
+          "a": "kakashi",
+          "b": "kakashi-2",
+          "gap": 0.0005208333333333333,
+          "ci95": [
+            -0.01596994197389048,
+            0.01701160864055715
+          ]
+        },
+        {
+          "a": "kakashi",
+          "b": "council-t",
+          "gap": 0.007096354166666667,
+          "ci95": [
+            -0.008205709361741493,
+            0.022398417695074824
+          ]
+        },
+        {
+          "a": "kakashi",
+          "b": "move-selector",
+          "gap": 0.006315104166666667,
+          "ci95": [
+            -0.005268706506032535,
+            0.01789891483936587
+          ]
+        },
+        {
+          "a": "kakashi-2",
+          "b": "council-t",
+          "gap": 0.006575520833333333,
+          "ci95": [
+            -0.009838515853729912,
+            0.02298955752039658
+          ]
+        },
+        {
+          "a": "kakashi-2",
+          "b": "darwin-2",
+          "gap": 0.009505208333333333,
+          "ci95": [
+            -0.002022432356819438,
+            0.0210328490234861
+          ]
+        }
+      ]
+    },
+    "champions": {
+      "games_per_player": 3584,
+      "standings": [
+        {
+          "id": "kakashi",
+          "label": "Kakashi",
+          "first": 0.2503255208333333,
+          "ci95": [
+            0.23935973816355208,
+            0.2612913035031145
+          ],
+          "mean": 221.02678571428572
+        },
+        {
+          "id": "darwin-2",
+          "label": "Darwin II",
+          "first": 0.24958147321428573,
+          "ci95": [
+            0.2383578431551075,
+            0.26080510327346396
+          ],
+          "mean": 205.57756696428572
+        },
+        {
+          "id": "council-t",
+          "label": "Hiruzen",
+          "first": 0.2474423363095238,
+          "ci95": [
+            0.23671784969928317,
+            0.25816682291976445
+          ],
+          "mean": 222.03404017857142
+        },
+        {
+          "id": "kakashi-2",
+          "label": "Kakashi II",
+          "first": 0.2466982886904762,
+          "ci95": [
+            0.23556077120245775,
+            0.25783580617849466
+          ],
+          "mean": 211.04631696428572
+        },
+        {
+          "id": "move-selector",
+          "label": "Darwin",
+          "first": 0.24358258928571427,
+          "ci95": [
+            0.23275963486730133,
+            0.2544055437041272
+          ],
+          "mean": 220.84263392857142
+        }
+      ],
+      "pairs": [
+        {
+          "a": "kakashi",
+          "b": "kakashi-2",
+          "gap": 0.003627232142857143,
+          "ci95": [
+            -0.009044357053807336,
+            0.01629882133952162
+          ]
+        },
+        {
+          "a": "kakashi",
+          "b": "council-t",
+          "gap": 0.002883184523809524,
+          "ci95": [
+            -0.008716780801085565,
+            0.014483149848704613
+          ]
+        },
+        {
+          "a": "kakashi",
+          "b": "move-selector",
+          "gap": 0.006742931547619048,
+          "ci95": [
+            -0.0025301018132908287,
+            0.016015964908528926
+          ]
+        },
+        {
+          "a": "kakashi-2",
+          "b": "council-t",
+          "gap": -0.0007440476190476191,
+          "ci95": [
+            -0.01378644473049364,
+            0.0122983494923984
+          ]
+        },
+        {
+          "a": "kakashi-2",
+          "b": "darwin-2",
+          "gap": -0.002883184523809524,
+          "ci95": [
+            -0.011812717953546551,
+            0.006046348905927503
+          ]
+        }
+      ]
+    },
+    "gauntlet": {
+      "games_per_player": 2816,
+      "standings": [
+        {
+          "id": "darwin-2",
+          "label": "Darwin II",
+          "first": 0.48591382575757575,
+          "ci95": [
+            0.46983563301349135,
+            0.5019920185016602
+          ],
+          "mean": 226.5234375
+        },
+        {
+          "id": "kakashi-2",
+          "label": "Kakashi II",
+          "first": 0.4824810606060606,
+          "ci95": [
+            0.466617177365805,
+            0.4983449438463162
+          ],
+          "mean": 229.3146306818182
+        },
+        {
+          "id": "move-selector",
+          "label": "Darwin",
+          "first": 0.47887073863636365,
+          "ci95": [
+            0.462905914388491,
+            0.4948355628842363
+          ],
+          "mean": 234.9005681818182
+        },
+        {
+          "id": "kakashi",
+          "label": "Kakashi",
+          "first": 0.46875,
+          "ci95": [
+            0.4528088123916575,
+            0.4846911876083425
+          ],
+          "mean": 234.36789772727272
+        },
+        {
+          "id": "council-t",
+          "label": "Hiruzen",
+          "first": 0.4630089962121212,
+          "ci95": [
+            0.446451583615839,
+            0.47956640880840345
+          ],
+          "mean": 232.2159090909091
+        }
+      ],
+      "pairs": [
+        {
+          "a": "kakashi",
+          "b": "kakashi-2",
+          "gap": -0.013731060606060606,
+          "ci95": [
+            -0.027784216067402768,
+            0.00032209485528155585
+          ]
+        },
+        {
+          "a": "kakashi",
+          "b": "council-t",
+          "gap": 0.005741003787878788,
+          "ci95": [
+            -0.008604494046502884,
+            0.020086501622260458
+          ]
+        },
+        {
+          "a": "kakashi",
+          "b": "move-selector",
+          "gap": -0.010120738636363636,
+          "ci95": [
+            -0.02089686333857894,
+            0.0006553860658516687
+          ]
+        },
+        {
+          "a": "kakashi-2",
+          "b": "council-t",
+          "gap": 0.019472064393939392,
+          "ci95": [
+            0.0038246948084753978,
+            0.03511943397940338
+          ]
+        },
+        {
+          "a": "kakashi-2",
+          "b": "darwin-2",
+          "gap": -0.0034327651515151515,
+          "ci95": [
+            -0.013646336024118595,
+            0.006780805721088291
+          ]
+        }
+      ]
+    }
+  },
+  "direct": {
+    "head-to-head": {
+      "games_per_player": 1920,
+      "standings": [
+        {
+          "id": "kakashi-2",
+          "label": "Kakashi II",
+          "first": 0.3109375,
+          "ci95": [
+            0.2920862564505499,
+            0.32978874354945004
+          ],
+          "mean": 215.00520833333334
+        },
+        {
+          "id": "kakashi",
+          "label": "Kakashi",
+          "first": 0.2894965277777778,
+          "ci95": [
+            0.2708663288930952,
+            0.3081267266624604
+          ],
+          "mean": 220.30208333333334
+        }
+      ],
+      "pairs": [
+        {
+          "a": "kakashi",
+          "b": "kakashi-2",
+          "gap": -0.021440972222222222,
+          "ci95": [
+            -0.05300360817931967,
+            0.010121663734875226
+          ]
+        }
+      ],
+      "score_comparison": [
+        900,
+        67,
+        953
+      ]
+    },
+    "parents": {
+      "games_per_player": 960,
+      "standings": [
+        {
+          "id": "council-t",
+          "label": "Hiruzen",
+          "first": 0.25399305555555557,
+          "ci95": [
+            0.23268560724371998,
+            0.27530050386739113
+          ],
+          "mean": 223.19791666666666
+        },
+        {
+          "id": "kakashi",
+          "label": "Kakashi",
+          "first": 0.2512152777777778,
+          "ci95": [
+            0.2299242059736702,
+            0.2725063495818854
+          ],
+          "mean": 220.91666666666666
+        },
+        {
+          "id": "kakashi-2",
+          "label": "Kakashi II",
+          "first": 0.24895833333333334,
+          "ci95": [
+            0.22994920062154361,
+            0.26796746604512306
+          ],
+          "mean": 213.41666666666666
+        },
+        {
+          "id": "move-selector",
+          "label": "Darwin",
+          "first": 0.24583333333333332,
+          "ci95": [
+            0.2250093692487711,
+            0.26665729741789557
+          ],
+          "mean": 220.85416666666666
+        }
+      ],
+      "pairs": [
+        {
+          "a": "kakashi",
+          "b": "kakashi-2",
+          "gap": 0.0022569444444444447,
+          "ci95": [
+            -0.030746751410279563,
+            0.03526064029916845
+          ]
+        },
+        {
+          "a": "kakashi",
+          "b": "council-t",
+          "gap": -0.002777777777777778,
+          "ci95": [
+            -0.037679701753406014,
+            0.032124146197850464
+          ]
+        },
+        {
+          "a": "kakashi",
+          "b": "move-selector",
+          "gap": 0.005381944444444444,
+          "ci95": [
+            -0.02937654251597701,
+            0.0401404314048659
+          ]
+        },
+        {
+          "a": "kakashi-2",
+          "b": "council-t",
+          "gap": -0.0050347222222222225,
+          "ci95": [
+            -0.03766855341447025,
+            0.027599108970025803
+          ]
+        }
+      ],
+      "score_comparison": [
+        474,
+        31,
+        455
+      ]
+    },
+    "parents-2": {
+      "games_per_player": 960,
+      "standings": [
+        {
+          "id": "darwin-2",
+          "label": "Darwin II",
+          "first": 0.26579861111111114,
+          "ci95": [
+            0.24535529847686713,
+            0.2862419237453551
+          ],
+          "mean": 208.57291666666666
+        },
+        {
+          "id": "council-t",
+          "label": "Hiruzen",
+          "first": 0.2517361111111111,
+          "ci95": [
+            0.23027428479540127,
+            0.2731979374268209
+          ],
+          "mean": 219.59375
+        },
+        {
+          "id": "kakashi-2",
+          "label": "Kakashi II",
+          "first": 0.2503472222222222,
+          "ci95": [
+            0.2292724440513813,
+            0.27142200039306313
+          ],
+          "mean": 211.63541666666666
+        },
+        {
+          "id": "kakashi",
+          "label": "Kakashi",
+          "first": 0.23211805555555556,
+          "ci95": [
+            0.2115604613666191,
+            0.252675649744492
+          ],
+          "mean": 217.66666666666666
+        }
+      ],
+      "pairs": [
+        {
+          "a": "kakashi",
+          "b": "kakashi-2",
+          "gap": -0.018229166666666668,
+          "ci95": [
+            -0.05254676631547835,
+            0.016088432982145007
+          ]
+        },
+        {
+          "a": "kakashi",
+          "b": "council-t",
+          "gap": -0.019618055555555555,
+          "ci95": [
+            -0.05354847759748612,
+            0.01431236648637501
+          ]
+        },
+        {
+          "a": "kakashi-2",
+          "b": "council-t",
+          "gap": -0.001388888888888889,
+          "ci95": [
+            -0.0365344805145457,
+            0.03375670273676792
+          ]
+        },
+        {
+          "a": "kakashi-2",
+          "b": "darwin-2",
+          "gap": -0.01545138888888889,
+          "ci95": [
+            -0.04875266240029285,
+            0.01784988462251507
+          ]
+        }
+      ],
+      "score_comparison": [
+        453,
+        38,
+        469
+      ]
+    }
+  },
+  "rivals": {
+    "kakashi": {
+      "opponent-adaptive": {
+        "games": 128,
+        "higher": 60,
+        "equal": 11,
+        "lower": 57,
+        "first": 0.34375
+      },
+      "ensemble": {
+        "games": 128,
+        "higher": 57,
+        "equal": 6,
+        "lower": 65,
+        "first": 0.2578125
+      },
+      "random": {
+        "games": 128,
+        "higher": 128,
+        "equal": 0,
+        "lower": 0,
+        "first": 0.3515625
+      },
+      "classic-easy": {
+        "games": 128,
+        "higher": 128,
+        "equal": 0,
+        "lower": 0,
+        "first": 0.4140625
+      },
+      "classic-medium": {
+        "games": 128,
+        "higher": 98,
+        "equal": 1,
+        "lower": 29,
+        "first": 0.3984375
+      },
+      "basic": {
+        "games": 128,
+        "higher": 119,
+        "equal": 2,
+        "lower": 7,
+        "first": 0.43359375
+      },
+      "intermediate": {
+        "games": 128,
+        "higher": 100,
+        "equal": 4,
+        "lower": 24,
+        "first": 0.3190104166666667
+      },
+      "advanced": {
+        "games": 128,
+        "higher": 102,
+        "equal": 2,
+        "lower": 24,
+        "first": 0.3776041666666667
+      },
+      "statistical": {
+        "games": 128,
+        "higher": 96,
+        "equal": 7,
+        "lower": 25,
+        "first": 0.3515625
+      },
+      "stat-4": {
+        "games": 128,
+        "higher": 99,
+        "equal": 5,
+        "lower": 24,
+        "first": 0.3671875
+      },
+      "stat-64": {
+        "games": 128,
+        "higher": 100,
+        "equal": 5,
+        "lower": 23,
+        "first": 0.44921875
+      },
+      "stat-256": {
+        "games": 128,
+        "higher": 96,
+        "equal": 4,
+        "lower": 28,
+        "first": 0.3736979166666667
+      },
+      "flat": {
+        "games": 128,
+        "higher": 96,
+        "equal": 5,
+        "lower": 27,
+        "first": 0.41015625
+      },
+      "ppo": {
+        "games": 128,
+        "higher": 64,
+        "equal": 13,
+        "lower": 51,
+        "first": 0.3125
+      },
+      "dqn": {
+        "games": 128,
+        "higher": 75,
+        "equal": 5,
+        "lower": 48,
+        "first": 0.2890625
+      },
+      "math": {
+        "games": 128,
+        "higher": 96,
+        "equal": 1,
+        "lower": 31,
+        "first": 0.390625
+      },
+      "hybrid-ppo": {
+        "games": 128,
+        "higher": 69,
+        "equal": 4,
+        "lower": 55,
+        "first": 0.28125
+      },
+      "hybrid-dqn": {
+        "games": 128,
+        "higher": 72,
+        "equal": 8,
+        "lower": 48,
+        "first": 0.3515625
+      },
+      "league-ppo": {
+        "games": 128,
+        "higher": 61,
+        "equal": 2,
+        "lower": 65,
+        "first": 0.296875
+      },
+      "league-dqn": {
+        "games": 128,
+        "higher": 67,
+        "equal": 4,
+        "lower": 57,
+        "first": 0.30859375
+      },
+      "league-hybrid-ppo": {
+        "games": 128,
+        "higher": 83,
+        "equal": 5,
+        "lower": 40,
+        "first": 0.4296875
+      },
+      "league-hybrid-dqn": {
+        "games": 128,
+        "higher": 67,
+        "equal": 5,
+        "lower": 56,
+        "first": 0.2578125
+      },
+      "hand-ppo": {
+        "games": 128,
+        "higher": 75,
+        "equal": 4,
+        "lower": 49,
+        "first": 0.3046875
+      },
+      "win-ppo": {
+        "games": 128,
+        "higher": 68,
+        "equal": 8,
+        "lower": 52,
+        "first": 0.328125
+      },
+      "belief-ppo": {
+        "games": 128,
+        "higher": 76,
+        "equal": 3,
+        "lower": 49,
+        "first": 0.265625
+      },
+      "win-ppo-8192": {
+        "games": 128,
+        "higher": 67,
+        "equal": 2,
+        "lower": 59,
+        "first": 0.2682291666666667
+      },
+      "win-ppo-250000": {
+        "games": 128,
+        "higher": 74,
+        "equal": 2,
+        "lower": 52,
+        "first": 0.33984375
+      },
+      "win-ppo-500000": {
+        "games": 128,
+        "higher": 73,
+        "equal": 5,
+        "lower": 50,
+        "first": 0.3502604166666667
+      },
+      "win-ppo-1000000": {
+        "games": 128,
+        "higher": 66,
+        "equal": 3,
+        "lower": 59,
+        "first": 0.32421875
+      },
+      "hand-dqn": {
+        "games": 128,
+        "higher": 71,
+        "equal": 6,
+        "lower": 51,
+        "first": 0.3125
+      },
+      "win-dqn": {
+        "games": 128,
+        "higher": 66,
+        "equal": 7,
+        "lower": 55,
+        "first": 0.30078125
+      },
+      "belief-dqn": {
+        "games": 128,
+        "higher": 74,
+        "equal": 3,
+        "lower": 51,
+        "first": 0.29296875
+      },
+      "win-dqn-8192": {
+        "games": 128,
+        "higher": 79,
+        "equal": 8,
+        "lower": 41,
+        "first": 0.34375
+      },
+      "win-dqn-250000": {
+        "games": 128,
+        "higher": 86,
+        "equal": 3,
+        "lower": 39,
+        "first": 0.29296875
+      },
+      "win-dqn-500000": {
+        "games": 128,
+        "higher": 87,
+        "equal": 4,
+        "lower": 37,
+        "first": 0.3359375
+      },
+      "win-dqn-1000000": {
+        "games": 128,
+        "higher": 85,
+        "equal": 1,
+        "lower": 42,
+        "first": 0.3515625
+      },
+      "zero-0": {
+        "games": 128,
+        "higher": 69,
+        "equal": 6,
+        "lower": 53,
+        "first": 0.3125
+      },
+      "zero-1": {
+        "games": 128,
+        "higher": 64,
+        "equal": 6,
+        "lower": 58,
+        "first": 0.3190104166666667
+      },
+      "zero-2": {
+        "games": 128,
+        "higher": 55,
+        "equal": 5,
+        "lower": 68,
+        "first": 0.2578125
+      },
+      "zero-3": {
+        "games": 128,
+        "higher": 65,
+        "equal": 3,
+        "lower": 60,
+        "first": 0.3125
+      },
+      "transformer": {
+        "games": 128,
+        "higher": 60,
+        "equal": 6,
+        "lower": 62,
+        "first": 0.265625
+      },
+      "move-selector": {
+        "games": 128,
+        "higher": 67,
+        "equal": 3,
+        "lower": 58,
+        "first": 0.28125
+      },
+      "hybrid-bid": {
+        "games": 128,
+        "higher": 59,
+        "equal": 5,
+        "lower": 64,
+        "first": 0.2721354166666667
+      },
+      "ensemble-bid": {
+        "games": 128,
+        "higher": 72,
+        "equal": 4,
+        "lower": 52,
+        "first": 0.3385416666666667
+      },
+      "roles-t": {
+        "games": 128,
+        "higher": 67,
+        "equal": 6,
+        "lower": 55,
+        "first": 0.33203125
+      },
+      "roles-b": {
+        "games": 128,
+        "higher": 70,
+        "equal": 6,
+        "lower": 52,
+        "first": 0.3203125
+      },
+      "roles-p": {
+        "games": 128,
+        "higher": 63,
+        "equal": 7,
+        "lower": 58,
+        "first": 0.30859375
+      },
+      "roles-tb": {
+        "games": 128,
+        "higher": 63,
+        "equal": 3,
+        "lower": 62,
+        "first": 0.28125
+      },
+      "roles-tp": {
+        "games": 128,
+        "higher": 67,
+        "equal": 4,
+        "lower": 57,
+        "first": 0.3203125
+      },
+      "roles-bp": {
+        "games": 128,
+        "higher": 76,
+        "equal": 2,
+        "lower": 50,
+        "first": 0.3359375
+      },
+      "roles-tbp": {
+        "games": 128,
+        "higher": 73,
+        "equal": 10,
+        "lower": 45,
+        "first": 0.3359375
+      },
+      "roles-th": {
+        "games": 128,
+        "higher": 65,
+        "equal": 6,
+        "lower": 57,
+        "first": 0.27734375
+      },
+      "council-t": {
+        "games": 128,
+        "higher": 56,
+        "equal": 8,
+        "lower": 64,
+        "first": 0.31640625
+      },
+      "council-b": {
+        "games": 128,
+        "higher": 62,
+        "equal": 8,
+        "lower": 58,
+        "first": 0.2578125
+      },
+      "darwin-2": {
+        "games": 128,
+        "higher": 61,
+        "equal": 3,
+        "lower": 64,
+        "first": 0.2604166666666667
+      },
+      "doomsday-2": {
+        "games": 128,
+        "higher": 68,
+        "equal": 5,
+        "lower": 55,
+        "first": 0.26171875
+      },
+      "amazo": {
+        "games": 128,
+        "higher": 63,
+        "equal": 6,
+        "lower": 59,
+        "first": 0.30078125
+      },
+      "amazo-blind": {
+        "games": 128,
+        "higher": 66,
+        "equal": 9,
+        "lower": 53,
+        "first": 0.30859375
+      },
+      "amazo-1": {
+        "games": 128,
+        "higher": 59,
+        "equal": 9,
+        "lower": 60,
+        "first": 0.2890625
+      },
+      "amazo-2": {
+        "games": 128,
+        "higher": 62,
+        "equal": 2,
+        "lower": 64,
+        "first": 0.29296875
+      }
+    },
+    "kakashi-2": {
+      "opponent-adaptive": {
+        "games": 128,
+        "higher": 62,
+        "equal": 4,
+        "lower": 62,
+        "first": 0.35546875
+      },
+      "ensemble": {
+        "games": 128,
+        "higher": 55,
+        "equal": 3,
+        "lower": 70,
+        "first": 0.2734375
+      },
+      "random": {
+        "games": 128,
+        "higher": 128,
+        "equal": 0,
+        "lower": 0,
+        "first": 0.3671875
+      },
+      "classic-easy": {
+        "games": 128,
+        "higher": 128,
+        "equal": 0,
+        "lower": 0,
+        "first": 0.44140625
+      },
+      "classic-medium": {
+        "games": 128,
+        "higher": 105,
+        "equal": 2,
+        "lower": 21,
+        "first": 0.4375
+      },
+      "basic": {
+        "games": 128,
+        "higher": 118,
+        "equal": 1,
+        "lower": 9,
+        "first": 0.40625
+      },
+      "intermediate": {
+        "games": 128,
+        "higher": 102,
+        "equal": 1,
+        "lower": 25,
+        "first": 0.3671875
+      },
+      "advanced": {
+        "games": 128,
+        "higher": 95,
+        "equal": 0,
+        "lower": 33,
+        "first": 0.37890625
+      },
+      "statistical": {
+        "games": 128,
+        "higher": 95,
+        "equal": 4,
+        "lower": 29,
+        "first": 0.40625
+      },
+      "stat-4": {
+        "games": 128,
+        "higher": 91,
+        "equal": 2,
+        "lower": 35,
+        "first": 0.3203125
+      },
+      "stat-64": {
+        "games": 128,
+        "higher": 86,
+        "equal": 1,
+        "lower": 41,
+        "first": 0.3515625
+      },
+      "stat-256": {
+        "games": 128,
+        "higher": 89,
+        "equal": 3,
+        "lower": 36,
+        "first": 0.375
+      },
+      "flat": {
+        "games": 128,
+        "higher": 80,
+        "equal": 4,
+        "lower": 44,
+        "first": 0.37109375
+      },
+      "ppo": {
+        "games": 128,
+        "higher": 61,
+        "equal": 6,
+        "lower": 61,
+        "first": 0.32421875
+      },
+      "dqn": {
+        "games": 128,
+        "higher": 64,
+        "equal": 7,
+        "lower": 57,
+        "first": 0.234375
+      },
+      "math": {
+        "games": 128,
+        "higher": 83,
+        "equal": 5,
+        "lower": 40,
+        "first": 0.30078125
+      },
+      "hybrid-ppo": {
+        "games": 128,
+        "higher": 66,
+        "equal": 4,
+        "lower": 58,
+        "first": 0.28515625
+      },
+      "hybrid-dqn": {
+        "games": 128,
+        "higher": 72,
+        "equal": 4,
+        "lower": 52,
+        "first": 0.3984375
+      },
+      "league-ppo": {
+        "games": 128,
+        "higher": 66,
+        "equal": 3,
+        "lower": 59,
+        "first": 0.30078125
+      },
+      "league-dqn": {
+        "games": 128,
+        "higher": 66,
+        "equal": 2,
+        "lower": 60,
+        "first": 0.3359375
+      },
+      "league-hybrid-ppo": {
+        "games": 128,
+        "higher": 77,
+        "equal": 4,
+        "lower": 47,
+        "first": 0.3828125
+      },
+      "league-hybrid-dqn": {
+        "games": 128,
+        "higher": 67,
+        "equal": 6,
+        "lower": 55,
+        "first": 0.28125
+      },
+      "hand-ppo": {
+        "games": 128,
+        "higher": 74,
+        "equal": 5,
+        "lower": 49,
+        "first": 0.2955729166666667
+      },
+      "win-ppo": {
+        "games": 128,
+        "higher": 70,
+        "equal": 8,
+        "lower": 50,
+        "first": 0.27734375
+      },
+      "belief-ppo": {
+        "games": 128,
+        "higher": 76,
+        "equal": 2,
+        "lower": 50,
+        "first": 0.30859375
+      },
+      "win-ppo-8192": {
+        "games": 128,
+        "higher": 71,
+        "equal": 2,
+        "lower": 55,
+        "first": 0.2838541666666667
+      },
+      "win-ppo-250000": {
+        "games": 128,
+        "higher": 72,
+        "equal": 2,
+        "lower": 54,
+        "first": 0.33984375
+      },
+      "win-ppo-500000": {
+        "games": 128,
+        "higher": 71,
+        "equal": 7,
+        "lower": 50,
+        "first": 0.31640625
+      },
+      "win-ppo-1000000": {
+        "games": 128,
+        "higher": 69,
+        "equal": 7,
+        "lower": 52,
+        "first": 0.3359375
+      },
+      "hand-dqn": {
+        "games": 128,
+        "higher": 65,
+        "equal": 7,
+        "lower": 56,
+        "first": 0.29296875
+      },
+      "win-dqn": {
+        "games": 128,
+        "higher": 71,
+        "equal": 2,
+        "lower": 55,
+        "first": 0.32421875
+      },
+      "belief-dqn": {
+        "games": 128,
+        "higher": 65,
+        "equal": 7,
+        "lower": 56,
+        "first": 0.26953125
+      },
+      "win-dqn-8192": {
+        "games": 128,
+        "higher": 71,
+        "equal": 6,
+        "lower": 51,
+        "first": 0.33203125
+      },
+      "win-dqn-250000": {
+        "games": 128,
+        "higher": 75,
+        "equal": 4,
+        "lower": 49,
+        "first": 0.265625
+      },
+      "win-dqn-500000": {
+        "games": 128,
+        "higher": 85,
+        "equal": 1,
+        "lower": 42,
+        "first": 0.296875
+      },
+      "win-dqn-1000000": {
+        "games": 128,
+        "higher": 78,
+        "equal": 2,
+        "lower": 48,
+        "first": 0.3359375
+      },
+      "zero-0": {
+        "games": 128,
+        "higher": 68,
+        "equal": 7,
+        "lower": 53,
+        "first": 0.3046875
+      },
+      "zero-1": {
+        "games": 128,
+        "higher": 62,
+        "equal": 6,
+        "lower": 60,
+        "first": 0.3385416666666667
+      },
+      "zero-2": {
+        "games": 128,
+        "higher": 56,
+        "equal": 8,
+        "lower": 64,
+        "first": 0.2955729166666667
+      },
+      "zero-3": {
+        "games": 128,
+        "higher": 54,
+        "equal": 8,
+        "lower": 66,
+        "first": 0.328125
+      },
+      "transformer": {
+        "games": 128,
+        "higher": 58,
+        "equal": 7,
+        "lower": 63,
+        "first": 0.30078125
+      },
+      "move-selector": {
+        "games": 128,
+        "higher": 67,
+        "equal": 6,
+        "lower": 55,
+        "first": 0.3359375
+      },
+      "hybrid-bid": {
+        "games": 128,
+        "higher": 54,
+        "equal": 5,
+        "lower": 69,
+        "first": 0.28515625
+      },
+      "ensemble-bid": {
+        "games": 128,
+        "higher": 65,
+        "equal": 4,
+        "lower": 59,
+        "first": 0.27734375
+      },
+      "roles-t": {
+        "games": 128,
+        "higher": 57,
+        "equal": 4,
+        "lower": 67,
+        "first": 0.30859375
+      },
+      "roles-b": {
+        "games": 128,
+        "higher": 77,
+        "equal": 2,
+        "lower": 49,
+        "first": 0.38671875
+      },
+      "roles-p": {
+        "games": 128,
+        "higher": 62,
+        "equal": 10,
+        "lower": 56,
+        "first": 0.30078125
+      },
+      "roles-tb": {
+        "games": 128,
+        "higher": 63,
+        "equal": 2,
+        "lower": 63,
+        "first": 0.2421875
+      },
+      "roles-tp": {
+        "games": 128,
+        "higher": 63,
+        "equal": 6,
+        "lower": 59,
+        "first": 0.33984375
+      },
+      "roles-bp": {
+        "games": 128,
+        "higher": 71,
+        "equal": 5,
+        "lower": 52,
+        "first": 0.33203125
+      },
+      "roles-tbp": {
+        "games": 128,
+        "higher": 68,
+        "equal": 5,
+        "lower": 55,
+        "first": 0.265625
+      },
+      "roles-th": {
+        "games": 128,
+        "higher": 68,
+        "equal": 2,
+        "lower": 58,
+        "first": 0.3359375
+      },
+      "council-t": {
+        "games": 128,
+        "higher": 57,
+        "equal": 5,
+        "lower": 66,
+        "first": 0.3307291666666667
+      },
+      "council-b": {
+        "games": 128,
+        "higher": 67,
+        "equal": 6,
+        "lower": 55,
+        "first": 0.28515625
+      },
+      "darwin-2": {
+        "games": 128,
+        "higher": 63,
+        "equal": 5,
+        "lower": 60,
+        "first": 0.296875
+      },
+      "doomsday-2": {
+        "games": 128,
+        "higher": 66,
+        "equal": 6,
+        "lower": 56,
+        "first": 0.25390625
+      },
+      "amazo": {
+        "games": 128,
+        "higher": 65,
+        "equal": 2,
+        "lower": 61,
+        "first": 0.30078125
+      },
+      "amazo-blind": {
+        "games": 128,
+        "higher": 61,
+        "equal": 4,
+        "lower": 63,
+        "first": 0.296875
+      },
+      "amazo-1": {
+        "games": 128,
+        "higher": 56,
+        "equal": 5,
+        "lower": 67,
+        "first": 0.2955729166666667
+      },
+      "amazo-2": {
+        "games": 128,
+        "higher": 61,
+        "equal": 6,
+        "lower": 61,
+        "first": 0.296875
+      }
+    }
+  },
+  "styles": {
+    "kakashi": {
+      "gambler": {
+        "games": 256,
+        "higher": 232,
+        "equal": 7,
+        "lower": 17,
+        "first": 0.521484375
+      },
+      "coward": {
+        "games": 256,
+        "higher": 232,
+        "equal": 5,
+        "lower": 19,
+        "first": 0.4765625
+      },
+      "bully": {
+        "games": 256,
+        "higher": 232,
+        "equal": 5,
+        "lower": 19,
+        "first": 0.447265625
+      },
+      "saboteur": {
+        "games": 256,
+        "higher": 196,
+        "equal": 7,
+        "lower": 53,
+        "first": 0.4407552083333333
+      },
+      "hoarder": {
+        "games": 256,
+        "higher": 210,
+        "equal": 11,
+        "lower": 35,
+        "first": 0.48046875
+      },
+      "sprinter": {
+        "games": 256,
+        "higher": 196,
+        "equal": 11,
+        "lower": 49,
+        "first": 0.408203125
+      },
+      "accountant": {
+        "games": 256,
+        "higher": 208,
+        "equal": 6,
+        "lower": 42,
+        "first": 0.443359375
+      },
+      "wildcard": {
+        "games": 256,
+        "higher": 223,
+        "equal": 2,
+        "lower": 31,
+        "first": 0.5325520833333334
+      },
+      "chameleon": {
+        "games": 256,
+        "higher": 223,
+        "equal": 3,
+        "lower": 30,
+        "first": 0.498046875
+      },
+      "beginner": {
+        "games": 256,
+        "higher": 227,
+        "equal": 2,
+        "lower": 27,
+        "first": 0.4765625
+      },
+      "opportunist": {
+        "games": 256,
+        "higher": 197,
+        "equal": 5,
+        "lower": 54,
+        "first": 0.4309895833333333
+      }
+    },
+    "kakashi-2": {
+      "gambler": {
+        "games": 256,
+        "higher": 233,
+        "equal": 3,
+        "lower": 20,
+        "first": 0.533203125
+      },
+      "coward": {
+        "games": 256,
+        "higher": 225,
+        "equal": 4,
+        "lower": 27,
+        "first": 0.462890625
+      },
+      "bully": {
+        "games": 256,
+        "higher": 232,
+        "equal": 4,
+        "lower": 20,
+        "first": 0.48046875
+      },
+      "saboteur": {
+        "games": 256,
+        "higher": 189,
+        "equal": 7,
+        "lower": 60,
+        "first": 0.45703125
+      },
+      "hoarder": {
+        "games": 256,
+        "higher": 204,
+        "equal": 6,
+        "lower": 46,
+        "first": 0.478515625
+      },
+      "sprinter": {
+        "games": 256,
+        "higher": 188,
+        "equal": 6,
+        "lower": 62,
+        "first": 0.4368489583333333
+      },
+      "accountant": {
+        "games": 256,
+        "higher": 201,
+        "equal": 7,
+        "lower": 48,
+        "first": 0.470703125
+      },
+      "wildcard": {
+        "games": 256,
+        "higher": 225,
+        "equal": 6,
+        "lower": 25,
+        "first": 0.529296875
+      },
+      "chameleon": {
+        "games": 256,
+        "higher": 220,
+        "equal": 2,
+        "lower": 34,
+        "first": 0.470703125
+      },
+      "beginner": {
+        "games": 256,
+        "higher": 229,
+        "equal": 0,
+        "lower": 27,
+        "first": 0.48828125
+      },
+      "opportunist": {
+        "games": 256,
+        "higher": 201,
+        "equal": 6,
+        "lower": 49,
+        "first": 0.4993489583333333
+      }
+    },
+    "council-t": {
+      "gambler": {
+        "games": 256,
+        "higher": 236,
+        "equal": 3,
+        "lower": 17,
+        "first": 0.51953125
+      },
+      "coward": {
+        "games": 256,
+        "higher": 231,
+        "equal": 5,
+        "lower": 20,
+        "first": 0.49609375
+      },
+      "bully": {
+        "games": 256,
+        "higher": 236,
+        "equal": 2,
+        "lower": 18,
+        "first": 0.46875
+      },
+      "saboteur": {
+        "games": 256,
+        "higher": 189,
+        "equal": 7,
+        "lower": 60,
+        "first": 0.4251302083333333
+      },
+      "hoarder": {
+        "games": 256,
+        "higher": 205,
+        "equal": 3,
+        "lower": 48,
+        "first": 0.439453125
+      },
+      "sprinter": {
+        "games": 256,
+        "higher": 187,
+        "equal": 8,
+        "lower": 61,
+        "first": 0.3606770833333333
+      },
+      "accountant": {
+        "games": 256,
+        "higher": 210,
+        "equal": 5,
+        "lower": 41,
+        "first": 0.4778645833333333
+      },
+      "wildcard": {
+        "games": 256,
+        "higher": 224,
+        "equal": 2,
+        "lower": 30,
+        "first": 0.5078125
+      },
+      "chameleon": {
+        "games": 256,
+        "higher": 220,
+        "equal": 6,
+        "lower": 30,
+        "first": 0.466796875
+      },
+      "beginner": {
+        "games": 256,
+        "higher": 232,
+        "equal": 3,
+        "lower": 21,
+        "first": 0.4973958333333333
+      },
+      "opportunist": {
+        "games": 256,
+        "higher": 197,
+        "equal": 7,
+        "lower": 52,
+        "first": 0.43359375
+      }
+    },
+    "move-selector": {
+      "gambler": {
+        "games": 256,
+        "higher": 236,
+        "equal": 6,
+        "lower": 14,
+        "first": 0.556640625
+      },
+      "coward": {
+        "games": 256,
+        "higher": 231,
+        "equal": 2,
+        "lower": 23,
+        "first": 0.482421875
+      },
+      "bully": {
+        "games": 256,
+        "higher": 232,
+        "equal": 6,
+        "lower": 18,
+        "first": 0.447265625
+      },
+      "saboteur": {
+        "games": 256,
+        "higher": 195,
+        "equal": 8,
+        "lower": 53,
+        "first": 0.4654947916666667
+      },
+      "hoarder": {
+        "games": 256,
+        "higher": 213,
+        "equal": 6,
+        "lower": 37,
+        "first": 0.48828125
+      },
+      "sprinter": {
+        "games": 256,
+        "higher": 193,
+        "equal": 12,
+        "lower": 51,
+        "first": 0.4212239583333333
+      },
+      "accountant": {
+        "games": 256,
+        "higher": 211,
+        "equal": 10,
+        "lower": 35,
+        "first": 0.4641927083333333
+      },
+      "wildcard": {
+        "games": 256,
+        "higher": 224,
+        "equal": 4,
+        "lower": 28,
+        "first": 0.5188802083333334
+      },
+      "chameleon": {
+        "games": 256,
+        "higher": 228,
+        "equal": 2,
+        "lower": 26,
+        "first": 0.50390625
+      },
+      "beginner": {
+        "games": 256,
+        "higher": 228,
+        "equal": 2,
+        "lower": 26,
+        "first": 0.48046875
+      },
+      "opportunist": {
+        "games": 256,
+        "higher": 199,
+        "equal": 6,
+        "lower": 51,
+        "first": 0.4388020833333333
+      }
+    },
+    "darwin-2": {
+      "gambler": {
+        "games": 256,
+        "higher": 235,
+        "equal": 3,
+        "lower": 18,
+        "first": 0.533203125
+      },
+      "coward": {
+        "games": 256,
+        "higher": 219,
+        "equal": 3,
+        "lower": 34,
+        "first": 0.462890625
+      },
+      "bully": {
+        "games": 256,
+        "higher": 229,
+        "equal": 4,
+        "lower": 23,
+        "first": 0.486328125
+      },
+      "saboteur": {
+        "games": 256,
+        "higher": 187,
+        "equal": 8,
+        "lower": 61,
+        "first": 0.4524739583333333
+      },
+      "hoarder": {
+        "games": 256,
+        "higher": 199,
+        "equal": 9,
+        "lower": 48,
+        "first": 0.458984375
+      },
+      "sprinter": {
+        "games": 256,
+        "higher": 194,
+        "equal": 4,
+        "lower": 58,
+        "first": 0.4407552083333333
+      },
+      "accountant": {
+        "games": 256,
+        "higher": 204,
+        "equal": 10,
+        "lower": 42,
+        "first": 0.494140625
+      },
+      "wildcard": {
+        "games": 256,
+        "higher": 226,
+        "equal": 4,
+        "lower": 26,
+        "first": 0.5436197916666666
+      },
+      "chameleon": {
+        "games": 256,
+        "higher": 217,
+        "equal": 2,
+        "lower": 37,
+        "first": 0.4798177083333333
+      },
+      "beginner": {
+        "games": 256,
+        "higher": 226,
+        "equal": 1,
+        "lower": 29,
+        "first": 0.505859375
+      },
+      "opportunist": {
+        "games": 256,
+        "higher": 197,
+        "equal": 8,
+        "lower": 51,
+        "first": 0.4869791666666667
+      }
+    }
+  }
+}

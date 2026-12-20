@@ -58,6 +58,13 @@ def train(data, index):
         "holdout": {
             "chose_darwin": int(select.sum()),
             "chose_hiruzen": int((~select).sum()),
+            "by_phase": {
+                phase: {
+                    "chose_hiruzen": int(((test[:, col] == 1) & ~select).sum()),
+                    "chose_darwin": int(((test[:, col] == 1) & select).sum()),
+                }
+                for phase, col in [("bid", 7), ("play", 8)]
+            },
             "vs_hiruzen": paired(chosen - test[:, 3], test[:, 0]),
             "vs_darwin": paired(chosen - test[:, 5], test[:, 0]),
             "features": test[parity, 6:].tolist(),

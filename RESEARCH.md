@@ -1,6 +1,6 @@
 # Wizard AI · Progress and evaluation
 
-[Play Hard mode](https://denzeljohnson.github.io/wizard-card-game/) · [Research tournament](reports/elite-results.md) · [Current rankings](reports/phase16.md)
+[Play Hard mode](https://denzeljohnson.github.io/wizard-card-game/) · [Research tournament](reports/elite-results.md) · [League rankings](reports/phase16.md) · [Kakashi comparisons](reports/phase17.md)
 
 | Stage | Status | Evidence |
 | --- | --- | --- |
@@ -33,12 +33,35 @@
 | 14 · Competitive self-play | Complete | [S1](reports/phase14-1.json) and [S2](reports/phase14-2.json), each trained for 1,024 additional games |
 | 15 · Unseen opponents | Complete | [13,192 held-out games with 17 entries](reports/amazo.md) |
 | 16 · Ranking stability | Complete | [3.4 million games across four competitions](reports/phase16.md) and [interactive standings](reports/phase16.html) |
+| 17 · Kakashi and Kakashi II | Complete | [48,640 games with all 60 prior models and 11 scripted styles](reports/phase17.md), [training](training/KAKASHI.md) and [frozen protocol](reports/phase17-protocol.md) |
 | Expert evaluation | Prepared for later | [Private trial runner and aggregate analysis](reports/human-evaluation.md) |
 
 The non-learning policies set a target for training. Preserve the seeds and results of
 each comparison in this repository. Evaluate future contenders on fresh deals as well
 as the fixed reference schedule. Keep training data separate from evaluation deals.
 We have not evaluated against human opponents yet.
+
+## Phase 17 · Kakashi and Kakashi II
+
+[Matched comparison and individual rivals](reports/phase17.md) ·
+[Training](training/KAKASHI.md) · [Protocol](reports/phase17-protocol.md) ·
+[Score archive](reports/phase17-scores.zip)
+
+Kakashi pairs Hiruzen with Darwin. Kakashi II pairs Hiruzen with Darwin II.
+Both keep Hiruzen’s trump choice. Each learned when to switch between its
+parents’ proposed bids and plays from a separate set of 4,096 simulated matches.
+
+The [tournament](https://github.com/DenzelJohnson/wizard-card-game/actions/runs/50640967393)
+completed 48,640 fresh games. All 384 sampled games matched the separate Python
+simulator. Each of the five contenders faced the same deals and seat rotations
+in three fields. The two challengers also played 3,840 games together.
+
+Kakashi led in the mixed (32.23%) and Champions (25.03%) fields. Darwin II led
+the Gauntlet (48.59%). Weighting the three fields equally put Kakashi II first
+at 35.03%, 0.11 percentage points above Darwin II. Kakashi finished third at
+34.71%, 0.10 points above Darwin. All five planned comparisons had simultaneous
+95% intervals spanning zero. This leaves the improvement over either parent
+uncertain. Both models remain available for research. The Hard lineup is unchanged.
 
 ## Phase 16 · Ranking stability
 

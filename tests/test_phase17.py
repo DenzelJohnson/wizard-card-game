@@ -86,7 +86,9 @@ class KakashiTests(unittest.TestCase):
             self.assertEqual(info["selected"], max(info["validation"], key=info["validation"].get))
             checked = info["holdout"]
             for p in ("chose_hiruzen", "chose_darwin"):
-                self.assertGreater(checked[p], 0)
+                self.assertEqual(checked[p], sum(row[p] for row in checked["by_phase"].values()))
+                for row in checked["by_phase"].values():
+                    self.assertGreater(row[p], 0)
 
     def test_reject_corrupt_shard(self):
         with tempfile.TemporaryDirectory() as tmp:
@@ -95,3 +97,41 @@ class KakashiTests(unittest.TestCase):
             (root / "phase17-00.json").write_text("{}")
             with self.assertRaises(ValueError):
                 read(root, 0)
+
+    def test_matched_comparisons_keep_rotations_and_weight_fields_equally(self):
+        from wizard_ai.phase17_report import summarize
+
+        a, b = PLAYERS[:2]
+        # First field has two blocks, second has four. Each block is four games.
+        table = summarize(
+            [
+                [{a: (48, 400), b: (24, 200)}] * 2,
+                [{a: (12, 0), b: (12, 0)}] * 4,
+            ]
+        )
+        self.assertEqual(table["games_per_player"], 24)
+        self.assertEqual(table["standings"][0]["first"], 0.625)
+        self.assertEqual(table["standings"][0]["mean"], 50)
+        self.assertEqual(table["pairs"][0]["gap"], 0.25)
+        self.assertEqual(table["pairs"][0]["simultaneous"], [0.25, 0.25])
+
+    def test_recount_archived_comparisons(self):
+        from wizard_ai.phase17_report import render, results, sheets
+
+        reports = ROOT / "reports"
+        with sheets(reports / "phase17-scores.zip") as root:
+            report = results(root)
+        self.assertEqual(report, json.loads((reports / "phase17.json").read_text()))
+        self.assertEqual(render(report), (reports / "phase17.md").read_text())
+        self.assertEqual(report["overall"]["games_per_player"], 8960)
+        self.assertEqual(len(report["overall"]["pairs"]), 5)
+        self.assertEqual(sum(report["shared"]["score_comparison"]), 3840)
+        for p in PLAYERS[:2]:
+            self.assertEqual(set(report["rivals"][p]), set(ORIGINAL))
+            for r in report["rivals"][p].values():
+                self.assertEqual(r["games"], 128)
+                self.assertEqual(r["higher"] + r["equal"] + r["lower"], 128)
+            for r in report["styles"][p].values():
+                self.assertEqual(r["games"], 256)
+        for panel in ("parents", "parents-2"):
+            self.assertAlmostEqual(sum(r["first"] for r in report["direct"][panel]["standings"]), 1)

@@ -70,6 +70,16 @@
       "holdout": {
         "chose_darwin": 1505,
         "chose_hiruzen": 1049,
+        "by_phase": {
+          "bid": {
+            "chose_hiruzen": 111,
+            "chose_darwin": 321
+          },
+          "play": {
+            "chose_hiruzen": 938,
+            "chose_darwin": 1184
+          }
+        },
         "vs_hiruzen": {
           "gap": 0.4531611162890416,
           "ci95": [
@@ -406,6 +416,16 @@
       "holdout": {
         "chose_darwin": 2337,
         "chose_hiruzen": 1136,
+        "by_phase": {
+          "bid": {
+            "chose_hiruzen": 239,
+            "chose_darwin": 481
+          },
+          "play": {
+            "chose_hiruzen": 897,
+            "chose_darwin": 1856
+          }
+        },
         "vs_hiruzen": {
           "gap": 0.053705673524019254,
           "ci95": [
