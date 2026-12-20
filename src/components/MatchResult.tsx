@@ -86,6 +86,7 @@ export function MatchResult({ state, onNewMatch, onHome, showNewMatch = true }: 
       </div>
       <ScoreSheet
         open={scoreSheetOpen}
+        model={state.hardModel}
         players={state.players}
         roundScores={state.roundScores}
         onClose={() => setScoreSheetOpen(false)}

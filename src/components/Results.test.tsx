@@ -162,6 +162,15 @@ describe('RoundSummary', () => {
 });
 
 describe('MatchResult', () => {
+  it('keeps the Hard opponent name on the final score sheet', () => {
+    const state = stateWithScores({ phase: 'match-result', difficulty: 'hard', hardModel: 'ppo' });
+    render(<MatchResult state={state} onNewMatch={vi.fn()} onHome={vi.fn()} />);
+    fireEvent.click(screen.getByRole('button', { name: 'Score Sheet' }));
+    expect(screen.getByRole('dialog', { name: 'Score sheet' })).toHaveTextContent(
+      'Hard · Purely Self Trained · PPO',
+    );
+  });
+
   it('announces one winner, sorts standings by score, and invokes result actions', () => {
     const onNewMatch = vi.fn();
     const onHome = vi.fn();
