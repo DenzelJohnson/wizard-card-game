@@ -25,6 +25,7 @@
 | 8.0 · Move Selector | Complete | [8,192 simulated matches](training/SELECTOR.md) and [10,500 verified evaluation games](reports/phase8.md) |
 | 9.0 · Specialized players | Complete | [8 lineups, 52 players and 14,144 verified games](reports/phase9.md) |
 | Phase 9 · Elite and Champions | Complete | [10,920 new games and a comparison with the Open standings](reports/phase9-leagues.md) |
+| Phase 9 · Champions with Elite qualifiers | Complete | [3,640 games and all seven Bid + Play matchups](reports/phase9-elite-champions.md) |
 | Human evaluation and analysis | Planned | Measure performance against expert players and add decision analysis |
 
 The non-learning policies set a target for training. Preserve the seeds and results of
@@ -59,6 +60,17 @@ second and first, respectively. Each winning margin was under one percentage
 point. The Open winner, Generation 2, placed tenth and seventh. Bid + Play
 Specialists rose from ninth in Open to fourth in Elite and missed Champions
 because qualification was fixed before the Elite games.
+
+### Champions with the Elite top eight
+
+In the [rerun](reports/phase9-elite-champions.md), Bid + Play Specialists
+finished third with 25.75% of first-place credit. It won 439 games outright
+and came last outright 572 times in 1,820 games. Its mean score of 187.46 was
+the lowest in the field. At shared tables it earned more first-place credit
+than five of its seven rivals. Trump + Bid Specialists led Move Selector by
+just one third of a win after splitting ties. These are close tournament
+results on fresh deals. Run `python3.12 -m wizard_ai.phase9_champions` to check
+the standings and matchup tables against the scores.
 
 ## Phase 8 · Move Selector
 

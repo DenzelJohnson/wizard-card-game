@@ -5,8 +5,10 @@ from itertools import combinations
 
 from wizard_ai.elite import ROOT
 from wizard_ai.phase9 import CYCLES, START, TABLES
+from wizard_ai.phase9_champions import FOCUS, LEAGUE, matchups
+from wizard_ai.phase9_champions import outputs as champions_outputs
 from wizard_ai.phase9_league_report import evaluate, outputs
-from wizard_ai.phase9_leagues import REPORTS, open_board, schedule, simulate
+from wizard_ai.phase9_leagues import REPORTS, open_board, qualifying_board, schedule, simulate
 from wizard_ai.phase25 import Engine
 
 
@@ -20,9 +22,15 @@ class LeagueComparison(unittest.TestCase):
         for league, size, repeat, pair_games in (
             ("elite", 16, 1, 364),
             ("champions", 8, 13, 780),
+            (LEAGUE, 8, 13, 780),
         ):
-            tasks = schedule(league, self.board)
-            qualifiers = [r["name"] for r in self.board["standings"][:size]]
+            board = qualifying_board(league)
+            tasks = schedule(league, board)
+            qualifiers = [r["name"] for r in board["standings"][:size]]
+            if league == LEAGUE:
+                open_eight = {r["name"] for r in self.board["standings"][:8]}
+                self.assertEqual(set(qualifiers) - open_eight, {FOCUS, "zero-0"})
+                self.assertEqual(open_eight - set(qualifiers), {"zero-2", "opponent-adaptive"})
             self.assertEqual(
                 Counter(g for _, g in tasks),
                 Counter({g: repeat for g in combinations(qualifiers, 4)}),
@@ -84,8 +92,33 @@ class LeagueComparison(unittest.TestCase):
 
     def test_replay_published_deals(self):
         with Engine(tool=ROOT / "research/policy.mjs") as engine:
-            for league in ("elite", "champions"):
+            for league in ("elite", "champions", LEAGUE):
                 lines = (REPORTS / f"phase9-{league}.jsonl").read_text().splitlines()
                 for line in (lines[0], lines[-1]):
                     seed, group, scores = json.loads(line)
                     self.assertEqual(simulate(seed, group, engine), [seed, group, scores])
+
+    def test_shared_games_distinguish_first_place_from_outscoring_a_rival(self):
+        group = ["a", FOCUS, "b", "c"]
+        scores = [[40, 30, 20, 10], [10, 40, 40, 10], [10, 20, 30, 40], [10] * 4]
+        result = {"shared_games": 4, "standings": [{"name": n} for n in group]}
+        pair = matchups([json.dumps([0, group, scores])], result)["c"]
+        self.assertEqual(pair["bid_play_share"], 0.75 / 4)
+        self.assertEqual(pair["rival_share"], 1.25 / 4)
+        self.assertEqual((pair["higher"], pair["equal"], pair["lower"]), (2, 1, 1))
+
+    def test_elite_champions_rebuild_and_reconcile(self):
+        for name, data in champions_outputs().items():
+            self.assertEqual((REPORTS / name).read_text(), data)
+        result = json.loads((REPORTS / f"phase9-{LEAGUE}.json").read_text())
+        pairs = result["bid_play_matchups"]
+        rows = {r["name"]: r for r in result["standings"]}
+        self.assertEqual(set(pairs), set(rows) - {FOCUS})
+        self.assertEqual(result["games"], 3640)
+        self.assertEqual({r["games"] for r in rows.values()}, {1820})
+        self.assertAlmostEqual(sum(r["win_share"] for r in rows.values()), 2)
+        for m in pairs.values():
+            self.assertEqual(m["higher"] + m["equal"] + m["lower"], 780)
+        self.assertAlmostEqual(
+            sum(m["bid_play_share"] for m in pairs.values()) / 7, rows[FOCUS]["win_share"]
+        )
