@@ -146,7 +146,7 @@ describe('chooseEasyAction', () => {
     }
   });
 
-  it('can reach every legal choice for a two-choice computer bidding state', () => {
+  it('can reach every legal choice for an opening seven-card hand', () => {
     const state = computerBiddingState();
     const choices = legalActions(state);
     const selected = new Set<string>();
@@ -158,7 +158,7 @@ describe('chooseEasyAction', () => {
       selected.add(JSON.stringify(result?.action));
     }
 
-    expect(choices).toHaveLength(2);
+    expect(choices).toHaveLength(8);
     expect(selected).toEqual(new Set(choices.map((action) => JSON.stringify(action))));
   });
 });

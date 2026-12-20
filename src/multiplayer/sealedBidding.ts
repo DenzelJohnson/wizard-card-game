@@ -1,3 +1,4 @@
+import { handSize } from '../game/format';
 import { estimateMediumBid } from '../ai/medium';
 import { nextRandom } from '../game/deck';
 import { nextPlayerId, reduceGame } from '../game/state';
@@ -46,7 +47,7 @@ function humanBidValues(
       !humanSeatIds.has(submission.playerId) ||
       !Number.isInteger(submission.bid) ||
       submission.bid < 0 ||
-      submission.bid > state.round ||
+      submission.bid > handSize(state) ||
       bids[submission.playerId] !== undefined
     ) {
       return null;
@@ -66,12 +67,12 @@ function botBidValues(
 
   for (const playerId of botSeatIds) {
     if (state.difficulty === 'medium') {
-      bids[playerId] = estimateMediumBid(state.hands[playerId], state.trump, state.round);
+      bids[playerId] = estimateMediumBid(state.hands[playerId], state.trump, handSize(state));
       continue;
     }
 
     const next = nextRandom(rng);
-    bids[playerId] = Math.floor(next.value * (state.round + 1));
+    bids[playerId] = Math.floor(next.value * (handSize(state) + 1));
     rng = next.state;
   }
 

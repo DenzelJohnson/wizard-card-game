@@ -45,7 +45,7 @@ export function OnlineLobby({
     return (
       <main className="online-screen" aria-labelledby="online-lobby-title">
         <section className="online-panel online-panel--lobby">
-          <p className="online-kicker">Private tavern table</p>
+          <p className="online-kicker">13 rounds · 7 → 1 → 7</p>
           <h1 id="online-lobby-title">Room {room.room_code}</h1>
           <p className="online-room-count">{members.length} of {room.human_seat_count} people joined</p>
           <ul className="online-roster" aria-label="Room players">
@@ -92,7 +92,7 @@ export function OnlineLobby({
   return (
     <main className="online-screen" aria-labelledby="online-entry-title">
       <section className="online-panel">
-        <p className="online-kicker">Gather your party</p>
+        <p className="online-kicker">13 rounds · 7 → 1 → 7</p>
         <h1 id="online-entry-title">Play Online</h1>
         <label className="online-field">
           <span>Your name</span>

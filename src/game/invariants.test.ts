@@ -80,7 +80,7 @@ describe('development game-state invariants', () => {
       [
         {
           ...bidding,
-          bids: [{ playerId: PLAYER_IDS[0], bid: bidding.round + 1 }],
+          bids: [{ playerId: PLAYER_IDS[0], bid: bidding.hands.human.length + 1 }],
         },
         /bid/i,
       ],

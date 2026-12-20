@@ -1,5 +1,6 @@
 import { describe, expect, it, vi } from 'vitest';
 
+import { createMatch } from '../game/state';
 import { createSupabaseBackend } from './backend';
 
 function fakeClient(rpcResult: unknown = [{ room_id: 'room-1', room_code: 'ABC123', seat_id: 'human' }]) {
@@ -38,6 +39,30 @@ describe('Supabase online backend', () => {
       p_difficulty: 'medium',
       p_human_seat_count: 3,
     });
+  });
+
+  it('uses the hand size as the RPC bid ceiling while keeping round numbers on reconnect', async () => {
+    const client = fakeClient(7);
+    const query = {
+      select: () => query,
+      eq: () => query,
+      maybeSingle: vi.fn(),
+    };
+    const backend = createSupabaseBackend({ ...client, from: () => query } as never);
+    const sizes = [7, 6, 5, 4, 3, 2, 1, 2, 3, 4, 5, 6, 7];
+    for (const [index, size] of sizes.entries()) {
+      const state = { ...createMatch(42), round: index + 1 };
+      await backend.commitState('id', 6, state, { guest: state });
+      const payload = client.rpc.mock.calls.at(-1)?.[1];
+      expect(payload.p_game_state.round).toBe(size);
+      expect(payload.p_player_states.guest.round).toBe(index + 1);
+      query.maybeSingle.mockResolvedValue({ data: { game_state: payload.p_game_state, revision: 7 }, error: null });
+      expect(await backend.loadHostState('id')).toEqual({ state, revision: 7 });
+    }
+    const classic = createMatch(7, 'easy', undefined, 'classic');
+    const oldGame = { ...classic, roundFormat: undefined };
+    query.maybeSingle.mockResolvedValue({ data: { game_state: oldGame, revision: 2 }, error: null });
+    expect(await backend.loadHostState('id')).toEqual({ state: classic, revision: 2 });
   });
 
   it('submits a player action with the state revision', async () => {

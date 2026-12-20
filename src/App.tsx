@@ -1,4 +1,4 @@
-import type { Difficulty } from './game/types';
+import type { Difficulty, RoundFormat } from './game/types';
 import type { Model } from './ai/engine';
 import { useWizardGame } from './app/useWizardGame';
 import { useOnlineGame } from './app/useOnlineGame';
@@ -14,9 +14,8 @@ export function App() {
     import.meta.env.DEV,
   );
 
-  const start = (difficulty: Difficulty, model?: Model) => {
-    if (model) game.startGame(difficulty, developmentSeed, model);
-    else game.startGame(difficulty, developmentSeed);
+  const start = (difficulty: Difficulty, model?: Model, roundFormat: RoundFormat = 'seven') => {
+    game.startGame(difficulty, developmentSeed, model, roundFormat);
   };
 
   if (online.status === 'game' && online.state !== null && online.localPlayerId !== null) {
@@ -61,7 +60,7 @@ export function App() {
         onAction={game.dispatchHuman}
         storageWarning={game.storageWarning}
         onContinueRound={game.acknowledgeRound}
-        onRestart={() => start(game.state?.difficulty ?? 'easy', game.state?.hardModel)}
+        onRestart={() => start(game.state?.difficulty ?? 'easy', game.state?.hardModel, game.state?.roundFormat)}
         onHome={game.abandonGame}
       />
     );

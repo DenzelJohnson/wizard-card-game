@@ -5,12 +5,13 @@ import { useRef, useState } from 'react';
 import { AccessibleDialog } from './AccessibleDialog';
 import { RulesDialog } from './RulesDialog';
 import { StorageWarning } from './StorageWarning';
-import type { Difficulty } from '../game/types';
+import type { Difficulty, RoundFormat } from '../game/types';
+import { readRoundFormat, saveRoundFormat } from '../storage/roundFormat';
 
 export interface HomeScreenProps {
   readonly hasSavedGame: boolean;
   readonly storageWarning: boolean;
-  readonly onStart: (difficulty: Difficulty, model?: Model) => void;
+  readonly onStart: (difficulty: Difficulty, model?: Model, roundFormat?: RoundFormat) => void;
   readonly onContinue: () => void;
   readonly onOnline?: () => void;
 }
@@ -30,6 +31,7 @@ export function HomeScreen({
   const [openDialog, setOpenDialog] = useState<'hard' | 'new-game' | 'rules' | null>(null);
   const hardRef = useRef<HTMLButtonElement>(null);
   const selectRef = useRef<HTMLSelectElement>(null);
+  const [roundFormat, setRoundFormat] = useState(readRoundFormat);
   const [model, setModel] = useState<Model>('math');
   const result = standings.find((row) => row.name === model);
   const rank = result && standings.findIndex((row) => row.win_share === result.win_share) + 1;
@@ -37,6 +39,11 @@ export function HomeScreen({
   const rulesButtonRef = useRef<HTMLButtonElement>(null);
   const cancelButtonRef = useRef<HTMLButtonElement>(null);
   const [pendingDifficulty, setPendingDifficulty] = useState<Difficulty>('easy');
+
+  const begin = (difficulty: Difficulty) => {
+    if (difficulty === 'hard') onStart('hard', model);
+    else onStart(difficulty, undefined, roundFormat);
+  };
 
   const startGame = (difficulty: Difficulty, trigger: HTMLButtonElement): void => {
     if (hasSavedGame) {
@@ -46,14 +53,12 @@ export function HomeScreen({
       return;
     }
 
-    if (difficulty === 'hard') onStart('hard', model);
-    else onStart(difficulty);
+    begin(difficulty);
   };
 
   const confirmNewGame = (): void => {
     setOpenDialog(null);
-    if (pendingDifficulty === 'hard') onStart('hard', model);
-    else onStart(pendingDifficulty);
+    begin(pendingDifficulty);
   };
 
   return (
@@ -69,7 +74,7 @@ export function HomeScreen({
             <span aria-hidden="true">✦</span> Wizard <span aria-hidden="true">✦</span>
           </h1>
           <p className="home-hero__subtitle">
-            Predict your tricks, command the trump suit, and outscore three rival spellcasters.
+            Predict your tricks and outscore three rival spellcasters.
           </p>
         </header>
 
@@ -83,6 +88,26 @@ export function HomeScreen({
 
         <section className="mode-selector" aria-labelledby="choose-mode-heading">
           <h2 id="choose-mode-heading">Choose a mode</h2>
+          <fieldset className="round-format">
+            <legend>Easy &amp; Medium rounds</legend>
+            <div className="round-format__options">
+              {(['seven', 'classic'] as const).map((format) => (
+                <label key={format}>
+                  <input
+                    type="radio"
+                    name="solo-round-format"
+                    value={format}
+                    checked={roundFormat === format}
+                    onChange={() => {
+                      setRoundFormat(format);
+                      saveRoundFormat(format);
+                    }}
+                  />
+                  <span>{format === 'seven' ? '7 → 1 → 7' : '1 → 15'}</span>
+                </label>
+              ))}
+            </div>
+          </fieldset>
           <div className="mode-selector__grid">
             <button
               className="mode-card mode-card--easy"
@@ -116,6 +141,7 @@ export function HomeScreen({
               <span className="mode-card__status">Choose model ▾</span>
             </button>
           </div>
+          <p className="round-format__note">Hard and online always use 7 → 1 → 7.</p>
         </section>
         <div className="home-screen__secondary-actions">
           <button className="button button--online" type="button" onClick={onOnline}>

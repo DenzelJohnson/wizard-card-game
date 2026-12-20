@@ -55,7 +55,7 @@ function dealtState(round = 3): GameState {
 
 function dealtInPhase(phase: 'choose-trump' | 'bidding'): GameState {
   for (let seed = 1; seed <= 10_000; seed += 1) {
-    const state = reduceGame(createMatch(seed), { type: 'DEAL_ROUND' });
+    const state = reduceGame(createMatch(seed, 'easy', undefined, 'classic'), { type: 'DEAL_ROUND' });
 
     if (state.phase === phase) {
       return state;
@@ -241,7 +241,7 @@ describe('browser save boundary', () => {
   });
 
   it('round-trips every reachable resumable state in a complete match', () => {
-    let state = createMatch(20_260_905);
+    let state = createMatch(20_260_905, 'easy', undefined, 'classic');
     let transitions = 0;
 
     while (state.phase !== 'match-result') {
@@ -269,7 +269,8 @@ describe('browser save boundary', () => {
       let sawJesterLead = false;
 
       for (let seed = 1; seed <= 20; seed += 1) {
-        let state = createMatch(seed);
+        const format = seed % 2 ? 'seven' : 'classic';
+        let state = createMatch(seed, 'easy', undefined, format);
 
         for (let transition = 0; state.phase !== 'match-result'; transition += 1) {
           const storage = new MemoryStorage();
@@ -291,7 +292,7 @@ describe('browser save boundary', () => {
           expect(transition).toBeLessThan(800);
         }
 
-        expect(state.roundScores).toHaveLength(15);
+        expect(state.roundScores).toHaveLength(format === 'seven' ? 13 : 15);
       }
 
       expect(sawWizardLead).toBe(true);

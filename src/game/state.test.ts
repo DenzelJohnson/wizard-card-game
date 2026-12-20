@@ -35,7 +35,7 @@ function roundOneWithUpCard(kind: 'suited' | 'wizard' | 'jester'): GameState {
 }
 
 function dealtRound(round: number, seed = 42): GameState {
-  const dealt = reduceGame({ ...createMatch(seed), round }, { type: 'DEAL_ROUND' });
+  const dealt = reduceGame({ ...createMatch(seed, 'easy', undefined, 'classic'), round }, { type: 'DEAL_ROUND' });
 
   return dealt.phase === 'choose-trump'
     ? reduceGame(dealt, { type: 'CHOOSE_TRUMP', playerId: dealt.dealerId, suit: 'hearts' })
@@ -144,7 +144,7 @@ describe('dealing and trump', () => {
     expect(dealt).not.toBe(initial);
     expect(initial).toEqual(snapshot);
     expect(PLAYER_IDS.map((playerId) => dealt.hands[playerId])).toSatisfy((hands: unknown[][]) =>
-      hands.every((hand) => hand.length === 1),
+      hands.every((hand) => hand.length === 7),
     );
     expect(expectedDealOrder.map((playerId) => dealt.hands[playerId][0].id)).toEqual(
       shuffled.slice(0, 4).map(({ id }) => id),
@@ -155,7 +155,7 @@ describe('dealing and trump', () => {
   });
 
   it('deals all 60 cards in round 15 without an up-card or trump', () => {
-    const setup: GameState = { ...createMatch(42), round: 15 };
+    const setup: GameState = { ...createMatch(42, 'easy', undefined, 'classic'), round: 15 };
     const dealt = reduceGame(setup, { type: 'DEAL_ROUND' });
 
     expect(PLAYER_IDS.map((playerId) => dealt.hands[playerId].length)).toEqual([15, 15, 15, 15]);
@@ -398,7 +398,7 @@ describe('round and match progression', () => {
   it('completes a deterministic 15-round match using only public legal actions', () => {
     const transitionLimit = 800;
     let transitionCount = 0;
-    let state = createMatch(20_260_905);
+    let state = createMatch(20_260_905, 'easy', undefined, 'classic');
     let observedRound15Deal = false;
     let observedRound15Scoring = false;
 

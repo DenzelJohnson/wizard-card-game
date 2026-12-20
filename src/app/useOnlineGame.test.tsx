@@ -193,6 +193,8 @@ describe('useOnlineGame', () => {
       { type: 'PLACE_BID', playerId: 'ember', bid: 1 },
       { type: 'PLACE_BID', playerId: 'ember', bid: 2 },
       { type: 'PLACE_BID', playerId: 'ember', bid: 3 },
+      { type: 'PLACE_BID', playerId: 'ember', bid: 4 },
+      { type: 'PLACE_BID', playerId: 'ember', bid: 5 },
     ]);
   });
 

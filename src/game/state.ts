@@ -14,13 +14,19 @@ import {
   type GameState,
   type PlayerId,
   type PlayerValues,
+  type RoundFormat,
   type RoundPlayerScore,
 } from './types';
 
 export const EVENT_LIMIT = 24;
 export { MAX_ROUNDS } from './format';
 
-export function createMatch(seed: number, difficulty: Difficulty = 'easy', hardModel: Model = 'math'): GameState {
+export function createMatch(
+  seed: number,
+  difficulty: Difficulty = 'easy',
+  hardModel: Model = 'math',
+  roundFormat: RoundFormat = 'seven',
+): GameState {
   const initialRng = createRng(seed);
   const dealerChoice = nextRandom(initialRng);
   const dealerId = PLAYER_IDS[Math.floor(dealerChoice.value * PLAYER_IDS.length)];
@@ -29,6 +35,7 @@ export function createMatch(seed: number, difficulty: Difficulty = 'easy', hardM
     schemaVersion: 1,
     matchId: `wizard-${initialRng.value.toString(16).padStart(8, '0')}`,
     difficulty,
+    roundFormat: difficulty === 'hard' ? 'seven' : roundFormat,
     ...(difficulty === 'hard' ? { hardModel } : {}),
     players: PLAYERS,
     phase: 'round-setup',
@@ -281,11 +288,11 @@ function acknowledgeTrick(state: GameState): GameState {
 }
 
 function acknowledgeRound(state: GameState): GameState {
-  if (!Number.isInteger(state.round) || state.round < 1 || state.round > roundLimit(state.difficulty)) {
+  if (!Number.isInteger(state.round) || state.round < 1 || state.round > roundLimit(state.roundFormat)) {
     return state;
   }
 
-  if (state.round === roundLimit(state.difficulty)) {
+  if (state.round === roundLimit(state.roundFormat)) {
     return appendEvent({ ...state, phase: 'match-result', activePlayerId: null }, 'Match complete.');
   }
 
@@ -312,7 +319,7 @@ function acknowledgeRound(state: GameState): GameState {
 }
 
 function dealRound(state: GameState): GameState {
-  if (!Number.isInteger(state.round) || state.round < 1 || state.round > roundLimit(state.difficulty)) {
+  if (!Number.isInteger(state.round) || state.round < 1 || state.round > roundLimit(state.roundFormat)) {
     return state;
   }
 

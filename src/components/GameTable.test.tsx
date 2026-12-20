@@ -16,7 +16,7 @@ const humanJester: Card = { id: 'human-jester', kind: 'jester' };
 
 function displayState(overrides: Partial<GameState> = {}): GameState {
   return {
-    ...createMatch(42),
+    ...createMatch(42, 'easy', undefined, 'classic'),
     phase: 'bidding',
     round: 3,
     dealerId: 'rowan',
@@ -48,7 +48,7 @@ function displayState(overrides: Partial<GameState> = {}): GameState {
 
 function findDealtState(predicate: (state: GameState) => boolean, round = 1): GameState {
   for (let seed = 0; seed < 20_000; seed += 1) {
-    const initial = { ...createMatch(seed), round };
+    const initial = { ...createMatch(seed, 'easy', undefined, 'classic'), round };
     const dealt = reduceGame(initial, { type: 'DEAL_ROUND' });
     if (predicate(dealt)) {
       return dealt;

@@ -17,6 +17,7 @@ export interface RngState {
 export const PLAYER_IDS = Object.freeze(['human', 'ember', 'rowan', 'mira'] as const);
 
 export type PlayerId = (typeof PLAYER_IDS)[number];
+export type RoundFormat = 'seven' | 'classic';
 export type Difficulty = 'easy' | 'medium' | 'hard';
 
 export interface PlayerMetadata {
@@ -84,6 +85,7 @@ export interface GameState {
   readonly schemaVersion: 1;
   readonly matchId: string;
   readonly difficulty: Difficulty;
+  readonly roundFormat: RoundFormat;
   readonly hardModel?: Model;
   readonly players: readonly PlayerMetadata[];
   readonly phase: GamePhase;

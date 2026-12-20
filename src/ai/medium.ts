@@ -1,3 +1,4 @@
+import { handSize } from '../game/format';
 import { legalActions } from '../game/state';
 import { strongestSuit, estimateMediumBid, pickMediumCard } from './mediumPolicy';
 export { estimateMediumBid } from './mediumPolicy';
@@ -28,7 +29,7 @@ export function chooseMediumAction(
     const suit = strongestSuit(state.hands[playerId]);
     action = choices.find((choice) => choice.type === 'CHOOSE_TRUMP' && choice.suit === suit);
   } else if (state.phase === 'bidding') {
-    const estimate = estimateMediumBid(state.hands[playerId], state.trump, state.round);
+    const estimate = estimateMediumBid(state.hands[playerId], state.trump, handSize(state));
     action = choices
       .filter(
         (choice): choice is Extract<GameAction, { type: 'PLACE_BID' }> =>

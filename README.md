@@ -1,8 +1,11 @@
 # Wizard Card Game
 
 Play solo against three computer opponents or open a private room for up to four people.
-**Easy** and **Medium** use the classic 15-round format. **Hard** opens a model picker for
-the 13-round game used in our AI tournaments.
+Every mode starts with the same **7 → 1 → 7** schedule used in our AI tournaments.
+On the home screen, **Easy & Medium rounds** lets you switch those two solo modes
+to **1 → 15**. The browser remembers your preference for new matches. Resuming
+or restarting a match keeps that match’s original schedule. Hard and online
+rooms always use 7 → 1 → 7 for new games.
 
 [Play Wizard](https://denzeljohnson.github.io/wizard-card-game/) ·
 [View the public repository](https://github.com/DenzelJohnson/wizard-card-game)
@@ -92,12 +95,12 @@ project URL. Development builds use `/`.
   the same four table positions to the people who join and use computers for the remaining seats.
 - The initial dealer is chosen by the seeded game randomizer. The dealer moves one seat clockwise
   after every round.
-- Easy, Medium and online rooms deal one card per player in round 1 and add one each round.
-- Hard deals **7, 6, 5, 4, 3, 2, 1, 2, 3, 4, 5, 6, 7**. Every round has an upcard,
-  including the last. The one-card round is private like every other round.
+- The default 13 rounds deal **7, 6, 5, 4, 3, 2, 1, 2, 3, 4, 5, 6, 7** cards per player.
+  Every round has an upcard, including the last. The one-card round is private.
+- The optional 15-round schedule starts at one card per player and adds one each round.
 - A suited face-up card sets its suit as trump. A face-up Jester creates a no-trump round. When a
   Wizard is face-up, the dealer chooses one of the four suits.
-- In classic play, round 15 deals all 60 cards, so it has no face-up card and no trump.
+- In the optional schedule, round 15 deals all 60 cards, so it has no face-up card and no trump.
 
 ### Bidding
 

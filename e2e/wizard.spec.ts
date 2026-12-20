@@ -54,6 +54,7 @@ test('creates a private room, joins from another browser, and starts a shared ga
 
   try {
     await host.goto(baseUrl);
+    await host.getByRole('radio', { name: '1 → 15' }).check();
     await host.getByRole('button', { name: 'Play Online' }).click();
     await host.getByLabel('Your name').fill('Denzel');
     await host.getByRole('button', { name: 'Create Room' }).click();
@@ -106,12 +107,16 @@ test('creates a private room, joins from another browser, and starts a shared ga
 
     await expect(host.getByRole('button', { name: /^Bid \d+$/ }).first()).toBeEnabled();
     await expect(guest.getByRole('button', { name: /^Bid \d+$/ }).first()).toBeEnabled();
-    await host.getByRole('button', { name: /^Bid \d+$/ }).first().click();
+    await expect(host.locator('.human-hand [data-card-id]')).toHaveCount(7);
+    await expect(guest.locator('.human-hand [data-card-id]')).toHaveCount(7);
+    await expect(host.locator('.bid-panel button')).toHaveCount(8);
+    await expect(guest.locator('.bid-panel button')).toHaveCount(8);
+    await host.getByRole('button', { name: 'Bid 7', exact: true }).click();
     await expect(host.getByRole('status')).toHaveText(/Bid locked/i);
     for (const text of await host.locator('.seat-table-stats').allTextContents()) {
       expect(text).not.toContain('Bid');
     }
-    await guest.getByRole('button', { name: /^Bid \d+$/ }).first().click();
+    await guest.getByRole('button', { name: 'Bid 5', exact: true }).click();
     await expect.poll(async () => (await readGameSnapshot(host)).phase).toBe('playing');
     await expect(host.getByLabel('Denzel round stats')).toContainText('Bid');
     await expect(guest.getByLabel('Alex round stats')).toContainText('Bid');
@@ -145,8 +150,33 @@ test('creates a private room, joins from another browser, and starts a shared ga
   }
 });
 
+test('defaults to seven and saves the Easy and Medium setting separately from the match', async ({ page }) => {
+  await openFresh(page, SEED_PATH);
+  const standard = page.getByRole('radio', { name: '7 → 1 → 7' });
+  const classic = page.getByRole('radio', { name: '1 → 15' });
+  await expect(standard).toBeChecked();
+  await page.getByRole('button', { name: 'Medium' }).click();
+  await reachHumanPhase(page, 'bidding');
+  await expect(page.locator('.human-hand [data-card-id]')).toHaveCount(7);
+  await expect(page.locator('.bid-panel button')).toHaveCount(8);
+  await page.reload();
+  await classic.check();
+  await page.reload();
+  await expect(classic).toBeChecked();
+  await page.getByRole('button', { name: 'Continue Game' }).click();
+  await reachHumanPhase(page, 'bidding');
+  await expect(page.locator('.human-hand [data-card-id]')).toHaveCount(7);
+  await page.reload();
+  await page.getByRole('button', { name: 'Easy' }).click();
+  await page.getByRole('button', { name: 'Start New Game' }).click();
+  await reachHumanPhase(page, 'bidding');
+  await expect(page.locator('.human-hand [data-card-id]')).toHaveCount(1);
+  await expect(page.locator('.bid-panel button')).toHaveCount(2);
+});
+
 test('selects a Hard model, resumes a seven-card deal and reveals bids together', async ({page},testInfo) => {
   await openFresh(page,SEED_PATH);
+  await page.getByRole('radio', { name: '1 → 15' }).check();
   await page.getByRole('button',{name:'Hard',exact:true}).click();
   const picker=page.getByRole('combobox',{name:'Opponent model'});
   await expect(picker).toHaveValue('math');
@@ -175,6 +205,7 @@ test('plays a seeded Easy match through all 15 rounds and final standings', asyn
 
   await openFresh(page, SEED_PATH);
   await screenshot(page, 'home-desktop.png');
+  await page.getByRole('radio', { name: '1 → 15' }).check();
   await page.getByRole('button', { name: 'Easy' }).click();
   await waitForHumanDecision(page);
   await screenshot(page, 'round-table-desktop.png');
@@ -228,6 +259,7 @@ test('plays a persisted Medium match through all 15 rounds', async ({ page }, te
   test.skip(testInfo.project.name !== 'desktop-chromium', 'desktop mode coverage');
 
   await openFresh(page, SEED_PATH);
+  await page.getByRole('radio', { name: '1 → 15' }).check();
   await page.getByRole('button', { name: 'Medium' }).click();
   await waitForHumanDecision(page);
 
@@ -376,7 +408,7 @@ test('keeps human hand cards full-color while choosing a bid', async ({ page }, 
 test('uses a thick purple highlight for trump cards in the human hand', async ({ page }, testInfo) => {
   test.skip(testInfo.project.name !== 'desktop-chromium', 'desktop trump styling coverage');
 
-  await openFresh(page, '/?seed=6');
+  await openFresh(page, SEED_PATH); // Ten of spades up, three of spades in hand.
   await page.getByRole('button', { name: 'Easy' }).click();
   await reachHumanPhase(page, 'bidding');
 
@@ -549,6 +581,7 @@ test('keeps the critical mobile flow contained with usable controls at 390px and
   await expect(hardButton).toBeFocused();
   await expectMinimumControlSize(page);
 
+  await page.getByRole('radio', { name: '1 → 15' }).check();
   await page.getByRole('button', { name: 'Easy' }).click();
   await reachHumanPhase(page, 'playing');
   await expectNoDocumentOverflow(page);
@@ -600,6 +633,7 @@ test('fits the complete desktop table and full hand inside the viewport', async 
   test.skip(testInfo.project.name !== 'desktop-chromium', 'desktop layout coverage');
 
   await openFresh(page, SEED_PATH);
+  await page.getByRole('radio', { name: '1 → 15' }).check();
   await page.getByRole('button', { name: 'Easy' }).click();
   await reachHumanPlayingRound(page, 15);
   await page.evaluate(() => window.scrollTo(0, 0));

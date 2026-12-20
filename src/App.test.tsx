@@ -68,7 +68,7 @@ describe('App', () => {
 
     expect(screen.getByRole('heading', { name: 'Wizard' })).toBeInTheDocument();
     fireEvent.click(screen.getByRole('button', { name: 'Easy' }));
-    expect(startGame).toHaveBeenCalledWith('easy', undefined);
+    expect(startGame).toHaveBeenCalledWith('easy', undefined, undefined, 'seven');
   });
 
   it('routes Medium mode to the controller', () => {
@@ -78,7 +78,7 @@ describe('App', () => {
 
     fireEvent.click(screen.getByRole('button', { name: 'Medium' }));
 
-    expect(startGame).toHaveBeenCalledWith('medium', undefined);
+    expect(startGame).toHaveBeenCalledWith('medium', undefined, undefined, 'seven');
   });
 
   it('passes a valid development URL seed to a new Easy match', () => {
@@ -89,7 +89,7 @@ describe('App', () => {
 
     fireEvent.click(screen.getByRole('button', { name: 'Easy' }));
 
-    expect(startGame).toHaveBeenCalledWith('easy', 42);
+    expect(startGame).toHaveBeenCalledWith('easy', 42, undefined, 'seven');
   });
 
   it('accepts a signed safe integer development seed', () => {
@@ -100,7 +100,7 @@ describe('App', () => {
 
     fireEvent.click(screen.getByRole('button', { name: 'Easy' }));
 
-    expect(startGame).toHaveBeenCalledWith('easy', -1);
+    expect(startGame).toHaveBeenCalledWith('easy', -1, undefined, 'seven');
   });
 
   it.each(['', '4.2', '12cards', '9007199254740992', '-9007199254740992'])(
@@ -113,7 +113,7 @@ describe('App', () => {
 
       fireEvent.click(screen.getByRole('button', { name: 'Easy' }));
 
-      expect(startGame).toHaveBeenCalledWith('easy', undefined);
+      expect(startGame).toHaveBeenCalledWith('easy', undefined, undefined, 'seven');
     },
   );
 
@@ -228,7 +228,7 @@ describe('App', () => {
     fireEvent.click(within(result).getByRole('button', { name: 'New Match' }));
     fireEvent.click(within(result).getByRole('button', { name: 'Return Home' }));
 
-    expect(startGame).toHaveBeenCalledWith(state.difficulty, undefined);
+    expect(startGame).toHaveBeenCalledWith(state.difficulty, undefined, undefined, 'seven');
     expect(abandonGame).toHaveBeenCalledOnce();
   });
 });

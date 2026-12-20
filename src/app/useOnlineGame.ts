@@ -1,3 +1,4 @@
+import { handSize } from '../game/format';
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 
 import { chooseEasyAction } from '../ai/easy';
@@ -502,7 +503,7 @@ export function useOnlineGame(options: OnlineGameOptions = {}): OnlineGameContro
     if (status !== 'game' || state === null || localPlayerId === null) return [];
     if (state.phase === 'bidding') {
       if (bidLocked) return [];
-      return Array.from({ length: state.round + 1 }, (_, bid) => ({
+      return Array.from({ length: handSize(state) + 1 }, (_, bid) => ({
         type: 'PLACE_BID' as const,
         playerId: localPlayerId,
         bid,
@@ -519,7 +520,7 @@ export function useOnlineGame(options: OnlineGameOptions = {}): OnlineGameContro
 
 function isOnlineBidAction(action: GameAction, state: GameState, seatId: PlayerId): action is Extract<GameAction, { readonly type: 'PLACE_BID' }> {
   return action.type === 'PLACE_BID' && state.phase === 'bidding' && action.playerId === seatId &&
-    Number.isInteger(action.bid) && action.bid >= 0 && action.bid <= state.round;
+    Number.isInteger(action.bid) && action.bid >= 0 && action.bid <= handSize(state);
 }
 
 function actionsEqual(left: GameAction, right: GameAction): boolean {

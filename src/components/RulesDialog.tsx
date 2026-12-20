@@ -42,32 +42,33 @@ export function RulesDialog({ open, onClose, returnFocusRef }: RulesDialogProps)
         <section>
           <h3>Objective</h3>
           <p>
-            Predict how many tricks you will win, then finish with the highest score. Easy, Medium
-            and online matches last 15 rounds. Hard matches last 13.
+            Predict how many tricks you will win, then finish with the highest score. Every mode
+            defaults to 13 rounds. Solo Easy and Medium also offer 15 rounds.
           </p>
         </section>
         <section>
           <h3>Deck and rounds</h3>
           <p>
-            The 60-card deck has 52 suited cards, four Wizards, and four Jesters. Classic matches
-            start with one card and add one each round, ending with 15. Hard mode starts at seven,
-            drops to one and returns to seven. The dealer moves clockwise after each round.
+            The 60-card deck has 52 suited cards, four Wizards, and four Jesters. Start with seven
+            cards each, drop to one and return to seven. For solo Easy or Medium, choose 1 → 15 on
+            the home screen to start with one card and add one each round. The dealer moves
+            clockwise after each round.
           </p>
         </section>
         <section>
           <h3>Trump</h3>
           <p>
             A suited up-card names trump. If the up-card is a Wizard, the dealer chooses a suit. A
-            Jester means no trump. The final round of a classic match has no up-card and no trump.
-            Hard mode flips a card every round.
+            Jester means no trump. In 7 → 1 → 7, flip a card every round. The final round of 1 → 15
+            uses all 60 cards and has no up-card and no trump.
           </p>
         </section>
         <section>
           <h3>Bidding</h3>
           <p>
-            In classic solo play, the player left of the dealer bids first and the dealer bids last.
-            Hard and online bids stay secret until everyone has bid. Bids are unrestricted. Choose
-            any whole number from zero through the number of cards in your hand.
+            In solo Easy and Medium, the player left of the dealer bids first and the dealer bids
+            last. Hard and online bids stay secret until everyone has bid. Bids are unrestricted.
+            Choose any whole number from zero through the number of cards in your hand.
           </p>
         </section>
         <section>

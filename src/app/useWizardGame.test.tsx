@@ -753,7 +753,7 @@ describe('useWizardGame', () => {
   });
 
   it('clears the resumable save when the final round is acknowledged', () => {
-    const saved = roundResultState(15);
+    const saved = roundResultState(13);
     const storage = new MemoryStorage(saved);
     const { result } = renderHook(() => useWizardGame({ storage }));
     act(() => result.current.continueGame());
@@ -767,7 +767,7 @@ describe('useWizardGame', () => {
   });
 
   it('keeps the completed match visible and warns when its save cannot be cleared', () => {
-    const saved = roundResultState(15);
+    const saved = roundResultState(13);
     const storage = new MemoryStorage(saved);
     storage.throwOnRemove = true;
     const { result } = renderHook(() => useWizardGame({ storage }));

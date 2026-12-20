@@ -1,5 +1,6 @@
 import type { RealtimeChannel, SupabaseClient } from '@supabase/supabase-js';
 
+import { handSize } from '../game/format';
 import type { GameAction, GameState } from '../game/types';
 import type { RoomMember } from './model';
 import { supabase } from './supabase';
@@ -27,6 +28,18 @@ export interface OnlineBackend {
   commitState(roomId: string, expectedRevision: number, state: GameState, playerStates: Readonly<Record<string, GameState>>): Promise<number>;
   submitAction(roomId: string, expectedRevision: number, action: GameAction): Promise<void>;
   subscribe(roomId: string, userId: string, isHost: boolean, handlers: SubscriptionHandlers): () => void;
+}
+
+// The existing room RPC uses the host JSON field "round" as the legal bid
+// ceiling. Keep the chronological number separately in this private payload.
+// Player snapshots and the engine always use chronological round numbers.
+function encodeHostState(state: GameState) {
+  return { ...state, roundNumber: state.round, round: handSize(state) };
+}
+
+function decodeHostState(stored: GameState & { roundNumber?: number }): GameState {
+  const { roundNumber, ...state } = stored;
+  return { ...state, round: roundNumber ?? state.round, roundFormat: state.roundFormat ?? 'classic' };
 }
 
 export function createSupabaseBackend(client: SupabaseClient = supabase): OnlineBackend {
@@ -77,7 +90,7 @@ export function createSupabaseBackend(client: SupabaseClient = supabase): Online
     async loadHostState(roomId) {
       const result = await client.from('wizard_game_states').select('game_state,revision').eq('room_id', roomId).maybeSingle();
       if (result.error !== null) throw result.error;
-      return result.data === null ? null : { state: result.data.game_state as GameState, revision: Number(result.data.revision) };
+      return result.data === null ? null : { state: decodeHostState(result.data.game_state), revision: Number(result.data.revision) };
     },
     async loadPlayerState(roomId, userId) {
       const result = await client.from('wizard_player_states').select('game_state,revision').eq('room_id', roomId).eq('user_id', userId).maybeSingle();
@@ -103,7 +116,7 @@ export function createSupabaseBackend(client: SupabaseClient = supabase): Online
         p_room_id: roomId,
         p_expected_revision: expectedRevision,
         p_status: state.phase === 'match-result' ? 'finished' : 'playing',
-        p_game_state: state,
+        p_game_state: encodeHostState(state),
         p_player_states: playerStates,
       });
       if (result.error !== null) throw result.error;

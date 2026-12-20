@@ -1,6 +1,7 @@
 import { fireEvent, render, screen } from '@testing-library/react';
-import { describe, expect, it, vi } from 'vitest';
+import { afterEach, describe, expect, it, vi } from 'vitest';
 
+import { ROUND_FORMAT_KEY } from '../storage/roundFormat';
 import { HomeScreen } from './HomeScreen';
 
 function renderHome(overrides: Partial<React.ComponentProps<typeof HomeScreen>> = {}) {
@@ -18,6 +19,32 @@ function renderHome(overrides: Partial<React.ComponentProps<typeof HomeScreen>> 
 }
 
 describe('HomeScreen', () => {
+  afterEach(() => localStorage.removeItem(ROUND_FORMAT_KEY));
+
+  it('remembers a shared Easy and Medium setting and never applies it to Hard', () => {
+    const props = renderHome();
+    expect(screen.getByRole('radio', { name: '7 → 1 → 7' })).toBeChecked();
+    fireEvent.click(screen.getByRole('radio', { name: '1 → 15' }));
+    for (const difficulty of ['Easy', 'Medium']) {
+      fireEvent.click(screen.getByRole('button', { name: difficulty }));
+      expect(props.onStart).toHaveBeenLastCalledWith(difficulty.toLowerCase(), undefined, 'classic');
+    }
+    expect(localStorage.getItem(ROUND_FORMAT_KEY)).toBe('classic');
+    fireEvent.click(screen.getByRole('button', { name: 'Hard' }));
+    fireEvent.click(screen.getByRole('button', { name: 'Start Hard match' }));
+    expect(props.onStart).toHaveBeenLastCalledWith('hard', 'math');
+  });
+
+  it('applies the selected format only after confirming a new solo game', () => {
+    localStorage.setItem(ROUND_FORMAT_KEY, 'classic');
+    const props = renderHome({ hasSavedGame: true });
+    expect(screen.getByRole('radio', { name: '1 → 15' })).toBeChecked();
+    fireEvent.click(screen.getByRole('button', { name: 'Medium' }));
+    expect(props.onStart).not.toHaveBeenCalled();
+    fireEvent.click(screen.getByRole('button', { name: 'Start New Game' }));
+    expect(props.onStart).toHaveBeenCalledWith('medium', undefined, 'classic');
+  });
+
   it('opens online multiplayer from the home screen', () => {
     const props = renderHome();
     fireEvent.click(screen.getByRole('button', { name: 'Play Online' }));
@@ -33,7 +60,7 @@ describe('HomeScreen', () => {
     expect(easyButton).toHaveTextContent(/^Easy$/);
     fireEvent.click(easyButton);
 
-    expect(props.onStart).toHaveBeenCalledWith('easy');
+    expect(props.onStart).toHaveBeenCalledWith('easy', undefined, 'seven');
   });
 
   it('offers Medium as an enabled rule-based mode', () => {
@@ -45,7 +72,7 @@ describe('HomeScreen', () => {
     expect(mediumButton).toHaveTextContent(/^Medium$/);
     fireEvent.click(mediumButton);
 
-    expect(props.onStart).toHaveBeenCalledWith('medium');
+    expect(props.onStart).toHaveBeenCalledWith('medium', undefined, 'seven');
   });
 
   it('lets all three rivals use the selected Hard model and keeps future choices disabled', () => {
@@ -99,7 +126,7 @@ describe('HomeScreen', () => {
 
     fireEvent.click(screen.getByRole('button', { name: 'Start New Game' }));
 
-    expect(props.onStart).toHaveBeenCalledWith('easy');
+    expect(props.onStart).toHaveBeenCalledWith('easy', undefined, 'seven');
     expect(screen.queryByRole('dialog')).not.toBeInTheDocument();
   });
 

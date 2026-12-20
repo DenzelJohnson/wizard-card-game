@@ -20,7 +20,7 @@ function decisionState(
   overrides: Partial<GameState> = {},
 ): GameState {
   return {
-    ...createMatch(42, 'medium'),
+    ...createMatch(42, 'medium', undefined, 'classic'),
     phase,
     round: hand.length,
     dealerId: 'ember',

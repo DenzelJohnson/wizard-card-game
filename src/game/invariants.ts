@@ -86,7 +86,7 @@ function assertTrickTotals(state: GameState): void {
 
 function assertCardOwnership(state: GameState): void {
   invariant(
-    Number.isInteger(state.round) && state.round >= 1 && state.round <= roundLimit(state.difficulty),
+    Number.isInteger(state.round) && state.round >= 1 && state.round <= roundLimit(state.roundFormat),
     'card count uses an invalid round',
   );
 

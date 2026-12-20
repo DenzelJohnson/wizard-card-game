@@ -5,7 +5,7 @@ import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { chooseEasyAction } from '../ai/easy';
 import { chooseMediumAction } from '../ai/medium';
 import { createMatch, legalActions as engineLegalActions, reduceGame } from '../game/state';
-import type { Difficulty, GameAction, GameState } from '../game/types';
+import type { Difficulty, GameAction, GameState, RoundFormat } from '../game/types';
 import { clearGame, loadGame, saveGame, type StorageLike } from '../storage/save';
 
 const COMPUTER_DECISION_DELAY_MS = 450;
@@ -38,7 +38,7 @@ export interface WizardGameController {
   readonly hasSavedGame: boolean;
   readonly storageWarning: boolean;
   readonly legalActions: readonly GameAction[];
-  startGame(difficulty?: Difficulty, seed?: number, model?: Model): void;
+  startGame(difficulty?: Difficulty, seed?: number, model?: Model, roundFormat?: RoundFormat): void;
   continueGame(): void;
   dispatchHuman(action: GameAction): void;
   acknowledgeRound(): void;
@@ -187,8 +187,8 @@ export function useWizardGame(options: WizardGameOptions = {}): WizardGameContro
   ]);
 
   const startGame = useCallback(
-    (difficulty: Difficulty = 'easy', seed?: number, model?: Model): void => {
-      const nextState = createMatch(seed ?? seedFactory(), difficulty, model);
+    (difficulty: Difficulty = 'easy', seed?: number, model?: Model, roundFormat?: RoundFormat): void => {
+      const nextState = createMatch(seed ?? seedFactory(), difficulty, model, roundFormat);
 
       resumeCandidateRef.current = null;
       currentStateRef.current = nextState;
