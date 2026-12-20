@@ -922,3 +922,29 @@ describe('GameTable', () => {
     expect(close).toHaveBeenCalledOnce();
   });
 });
+
+it('only offers help during a solo Hard human decision and clears it on the next move', () => {
+  const state = reduceGame(createMatch(56, 'hard', 'basic'), { type: 'DEAL_ROUND' });
+  const onAction = vi.fn();
+  const props = { state, legalActions: legalActions(state), onAction };
+  const help = () => screen.queryByRole('button', { name: /Show hint/ });
+  const { rerender } = render(<GameTable {...props} simultaneousOnlineBidding />);
+  expect(help()).toBeNull();
+  for (const difficulty of ['easy', 'medium'] as const) {
+    rerender(<GameTable {...props} state={{ ...state, difficulty }} allowHints />);
+    expect(help()).toBeNull();
+  }
+  const players = state.players.map((p) => p.id === 'ember' ? { ...p, isHuman: true } : p);
+  rerender(<GameTable {...props} state={{ ...state, players }} allowHints />);
+  expect(help()).toBeNull();
+  rerender(<GameTable {...props} allowHints />);
+  fireEvent.click(help()!);
+  expect(onAction).not.toHaveBeenCalled();
+  expect(screen.getByRole('status')).toHaveTextContent('Choose Hearts');
+  fireEvent.click(screen.getByRole('button', { name: '♣ Clubs' }));
+  expect(onAction).toHaveBeenCalledWith({ type: 'CHOOSE_TRUMP', playerId: 'human', suit: 'clubs' });
+  const next = reduceGame(state, onAction.mock.calls[0][0]);
+  rerender(<GameTable {...props} state={next} legalActions={legalActions(next)} allowHints />);
+  expect(help()).toBeNull();
+  expect(screen.queryByText('Choose Hearts')).toBeNull();
+});

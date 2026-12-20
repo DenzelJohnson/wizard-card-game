@@ -22,6 +22,12 @@ to prefer. DQN learns how much reward to expect from each move. Each network
 learned independently from 89,600 self-play matches. The original **Purely Self
 Trained** players remain available for comparison.
 
+On your turn in solo Hard mode, tap the **?** in the bottom-right corner to
+highlight a suggested trump suit, bid or card. Tap again to hide it. You
+choose the move. Hints use **Hybrid · Mathematical/DQN** regardless of the
+selected opponent and can see only your hand and public information.
+Hints are unavailable in Easy, Medium and online rooms.
+
 All 16 models run in the browser without an account or training setup.
 **Purely Mathematical** remains the default. Each selection shows its rank
 and share of first place against the same three benchmark opponents.

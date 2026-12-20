@@ -42,6 +42,7 @@ const RANK_SYMBOLS: Record<Rank, string> = {
 export interface PlayingCardProps {
   readonly card: Card;
   readonly playable: boolean;
+  readonly suggested?: boolean;
   readonly trumpSuit?: Suit | null;
   readonly onPlay?: () => void;
   readonly faceDown?: boolean;
@@ -70,6 +71,7 @@ export function suitSymbol(suit: Suit): string {
 export function PlayingCard({
   card,
   playable,
+  suggested,
   trumpSuit = null,
   onPlay,
   faceDown = false,
@@ -101,6 +103,7 @@ export function PlayingCard({
           playable ? ' playing-card--playable' : ' playing-card--disabled'
         }`}
         data-card-id={card.id}
+        data-suggested={suggested || undefined}
         data-kind={card.kind}
         data-suit={suit}
         data-testid={playable ? 'legal-card' : undefined}

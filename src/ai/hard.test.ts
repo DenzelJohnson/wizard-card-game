@@ -2,9 +2,10 @@ import { expect, it } from 'vitest';
 import { assertEssentialGameState } from '../game/invariants';
 import { createMatch, legalActions, reduceGame } from '../game/state';
 import { loadGame, saveGame } from '../storage/save';
-import { models } from './engine';
+import { decide, models } from './engine';
+import { SUITS } from '../game/types';
 import { rng } from './engine/rules';
-import { chooseHardAction, privateView } from './hard';
+import { chooseHardAction, hardHint, privateView } from './hard';
 
 it.each(models)('runs and restores a full 13-hand match with %s', (model) => {
   let state = createMatch(101, 'hard', model);
@@ -75,4 +76,46 @@ it('rejects an unknown model ID in a save', () => {
     JSON.stringify({ ...state, hardModel: 'hybrid' }),
   );
   expect(loadGame(localStorage).ok).toBe(false);
+});
+
+it('advises the human through all three phases using only the Hybrid DQN private view', () => {
+  let state = createMatch(56, 'hard', 'random');
+  const stages = new Set<string>();
+  while (state.phase !== 'round-result') {
+    const legal = legalActions(state);
+    const hint = hardHint(state);
+    if (
+      state.activePlayerId === 'human' &&
+      ['choose-trump', 'bidding', 'playing'].includes(state.phase)
+    ) {
+      stages.add(state.phase);
+      expect(legal).toContainEqual(hint);
+      const masked = {
+        ...state,
+        hardModel: 'ppo' as const,
+        hands: { human: state.hands.human, ember: [], rowan: [], mira: [] },
+        drawPile: [],
+        rng: { value: 1 },
+        bids: state.phase === 'bidding' ? [] : state.bids,
+      };
+      expect(hardHint(masked)).toEqual(hint);
+      // Check the exact model choice independently of the UI and selected opponent.
+      const view = privateView(state);
+      const seed = 0x48e135a9 + 16 * state.round + state.completedTricks.length;
+      const expected = decide('hybrid-dqn', view, rng(seed));
+      if (hint?.type === 'CHOOSE_TRUMP') expect(hint.suit).toBe(SUITS[expected]);
+      if (hint?.type === 'PLACE_BID') expect(hint.bid).toBe(expected);
+      if (hint?.type === 'PLAY_CARD') {
+        const card = state.hands.human.find((c) => c.id === hint.cardId)!;
+        expect(privateView({ ...state, hands: { ...state.hands, human: [card] } }).hand).toEqual([
+          expected,
+        ]);
+      }
+    } else {
+      expect(hint).toBeNull();
+    }
+    state = reduceGame(state, hint ?? legal[0]);
+  }
+  expect(stages).toEqual(new Set(['choose-trump', 'bidding', 'playing']));
+  expect(hardHint(state)).toBeNull();
 });

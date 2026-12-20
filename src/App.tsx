@@ -56,6 +56,7 @@ export function App() {
     return (
       <GameTable
         state={game.state}
+        allowHints
         legalActions={game.legalActions}
         onAction={game.dispatchHuman}
         storageWarning={game.storageWarning}

@@ -1,5 +1,6 @@
+import { canShowHint, hardHint } from '../ai/hard';
 import { handSize } from '../game/format';
-import { useEffect, useRef } from 'react';
+import { useEffect, useRef, useState } from 'react';
 
 import {
   useSounds,
@@ -12,7 +13,7 @@ import { BidPanel } from './BidPanel';
 import { GameMenu } from './GameMenu';
 import { MatchResult } from './MatchResult';
 import { PlayerSeat, type SeatPosition } from './PlayerSeat';
-import { PlayingCard } from './PlayingCard';
+import { PlayingCard, cardName, suitName } from './PlayingCard';
 import { RoundSummary } from './RoundSummary';
 import { StorageWarning } from './StorageWarning';
 import { TrickArea } from './TrickArea';
@@ -23,6 +24,7 @@ export interface GameTableProps {
   readonly legalActions: readonly GameAction[];
   readonly onAction: (action: GameAction) => void;
   readonly storageWarning?: boolean;
+  readonly allowHints?: boolean;
   readonly onContinueRound?: () => void;
   readonly onRestart?: () => void;
   readonly onHome?: () => void;
@@ -41,6 +43,7 @@ export function GameTable({
   legalActions,
   onAction,
   storageWarning = false,
+  allowHints = false,
   onContinueRound = doNothing,
   onRestart = doNothing,
   onHome = doNothing,
@@ -51,6 +54,13 @@ export function GameTable({
   onlineBidLocked = false,
   simultaneousOnlineBidding = false,
 }: GameTableProps) {
+  const [hint, setHint] = useState<{
+    state: GameState;
+    action: ReturnType<typeof hardHint>;
+  } | null>(null);
+  const helpAvailable = allowHints && localPlayerId === 'human' && canShowHint(state);
+  // Each move produces a new immutable state. Never carry a hint into the next decision.
+  const suggestion = helpAvailable && hint?.state === state ? hint.action : null;
   const browserSounds = useSounds(soundOptions);
   const activeSounds = sounds ?? browserSounds;
   const previousAudioStateRef = useRef(audioSnapshot(state));
@@ -174,6 +184,19 @@ export function GameTable({
         showRestart={canRestartMatch}
       />
 
+      {helpAvailable && (
+        <button
+          type="button"
+          className="move-help"
+          title="Get a hint from Hybrid Mathematical/DQN"
+          aria-label="Show hint from Hybrid Mathematical/DQN"
+          aria-pressed={!!suggestion}
+          onClick={() => setHint(suggestion ? null : { state, action: hardHint(state) })}
+        >
+          <span aria-hidden="true">?</span>
+        </button>
+      )}
+
       <TrickArea
         plays={state.currentTrick}
         players={state.players}
@@ -188,10 +211,19 @@ export function GameTable({
       {bidActions.length > 0 || trumpActions.length > 0 || (onlineBidLocked && state.phase === 'bidding') ? (
         <section className="decision-area" aria-label="Your decision">
           {bidActions.length > 0 || onlineBidLocked ? (
-            <BidPanel actions={bidActions} locked={onlineBidLocked} onAction={onAction} />
+            <BidPanel
+              actions={bidActions}
+              locked={onlineBidLocked}
+              suggestedBid={suggestion?.type === 'PLACE_BID' ? suggestion.bid : undefined}
+              onAction={onAction}
+            />
           ) : null}
           {trumpActions.length > 0 ? (
-            <TrumpPanel actions={trumpActions} onAction={onAction} />
+            <TrumpPanel
+              actions={trumpActions}
+              suggestedSuit={suggestion?.type === 'CHOOSE_TRUMP' ? suggestion.suit : undefined}
+              onAction={onAction}
+            />
           ) : null}
         </section>
       ) : null}
@@ -218,6 +250,11 @@ export function GameTable({
               state.hands[localPlayerId].length === 1 ? 'card' : 'cards'
             }`}
           >
+            {helpAvailable && (
+              <span className="move-hint" role="status" aria-live="polite">
+                {suggestion && hintLabel(state, suggestion)}
+              </span>
+            )}
             {sortHandForDisplay(state.hands[localPlayerId]).map((card) => {
               const action = localPlayAction(card, state, legalActions, localPlayerId);
               const canPlayNow = state.phase === 'playing' && state.activePlayerId === localPlayerId;
@@ -227,6 +264,7 @@ export function GameTable({
                   key={card.id}
                   card={card}
                   playable={action !== undefined}
+                  suggested={suggestion?.type === 'PLAY_CARD' && suggestion.cardId === card.id}
                   trumpSuit={state.trump}
                   disabledReason={canPlayNow ? 'must follow suit' : 'wait for your turn'}
                   onPlay={() => {
@@ -258,6 +296,13 @@ export function GameTable({
       </section>
     </main>
   );
+}
+
+function hintLabel(state: GameState, action: NonNullable<ReturnType<typeof hardHint>>) {
+  if (action.type === 'PLACE_BID') return `Bid ${action.bid}`;
+  if (action.type === 'CHOOSE_TRUMP') return `Choose ${suitName(action.suit)}`;
+  const card = state.hands.human.find((c) => c.id === action.cardId)!;
+  return `Play ${cardName(card)}`;
 }
 
 export function sortHandForDisplay(hand: readonly Card[]): Card[] {

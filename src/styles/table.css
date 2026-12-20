@@ -756,3 +756,77 @@
   grid-template-columns: repeat(2, minmax(0, 1fr));
   overflow-x: visible;
 }
+
+/* Counter the two table zoom levels so the help target stays 44 CSS pixels. */
+.move-help {
+  position: fixed;
+  z-index: calc(var(--z-status) + 2);
+  inset-inline-end: max(0.75rem, env(safe-area-inset-right));
+  inset-block-end: max(0.75rem, env(safe-area-inset-bottom));
+  display: grid;
+  place-items: center;
+  inline-size: 2.75rem;
+  block-size: 2.75rem;
+  padding: 0;
+  zoom: 1.6;
+  border: 2px solid var(--color-gold-bright);
+  border-radius: 50%;
+  color: var(--color-gold-bright);
+  background: radial-gradient(circle at 50% 25%, #245449, #082821);
+  box-shadow: 0 3px 10px #0008, inset 0 0 0 3px #0b221e;
+  font: bold 1.7rem/1 var(--font-display);
+}
+
+.move-help[aria-pressed="true"] {
+  color: #082821;
+  background: #87ffe1;
+  border-color: #e4fff5;
+}
+
+.human-hand { position: relative; }
+.move-hint {
+  position: absolute;
+  inset-block-start: 0.65rem;
+  inset-inline-start: 50%;
+  transform: translateX(-50%);
+  color: #a2ffe6;
+  font-size: 1.42rem;
+  line-height: 1.25;
+  font-weight: 800;
+  text-align: center;
+  pointer-events: none;
+}
+
+.decision-button[data-suggested] {
+  position: relative;
+  color: #07251f;
+  background: #87ffe1;
+}
+
+.decision-button[data-suggested],
+.human-hand button[data-suggested] {
+  box-shadow: 0 0 0 0.2rem #092620, 0 0 0 0.5rem #78ffda, 0 0 1.6rem 0.4rem #53f3c383;
+}
+
+.human-hand button[data-suggested] { z-index: 2; translate: 0 -0.65rem; }
+.decision-button[data-suggested]::after {
+  position: absolute;
+  inset-block-start: -0.95rem;
+  inset-inline-end: -0.7rem;
+  padding: 0.1rem 0.32rem;
+  border-radius: 50%;
+  color: #07251f;
+  background: #87ffe1;
+  content: "✦" / "";
+  line-height: 1.15;
+}
+
+@media (max-width: 45rem) {
+  .move-help { zoom: 4; }
+  .move-hint {
+    inset-block-start: 50%;
+    inset-inline: 38rem 15rem;
+    transform: translateY(-50%);
+    font-size: 2.8rem;
+  }
+}

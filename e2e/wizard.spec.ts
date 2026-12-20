@@ -202,6 +202,45 @@ for (const [model, label] of [
   });
 }
 
+test('Hard help highlights trump, bid and a legal card without making a move', async ({ page }, testInfo) => {
+  // Seed 56 puts the human on the button and turns up a Wizard.
+  await openFresh(page, '/?seed=56');
+  await page.getByRole('button', { name: 'Hard', exact: true }).click();
+  await page.getByRole('combobox', { name: 'Opponent model' }).selectOption('random');
+  await page.getByRole('button', { name: 'Start Hard match' }).click();
+  const help = page.getByRole('button', { name: 'Show hint from Hybrid Mathematical/DQN' });
+  for (const [phase, area] of [
+    ['choose-trump', '.trump-panel'],
+    ['bidding', '.bid-panel'],
+    ['playing', '.human-hand'],
+  ]) {
+    await expect(gameState(page)).toHaveAttribute('data-phase', phase);
+    await expect(help).toHaveAttribute('aria-pressed', 'false');
+    const marked = page.locator(area + ' button[data-suggested]');
+    await expect(marked).toHaveCount(0);
+    const box = await help.boundingBox();
+    const viewport = page.viewportSize()!;
+    expect(box!.width).toBeGreaterThanOrEqual(43);
+    expect(box!.x + box!.width).toBeGreaterThan(viewport.width - 25);
+    expect(box!.y + box!.height).toBeGreaterThan(viewport.height - 25);
+    await help.click();
+    await expect(help).toHaveAttribute('aria-pressed', 'true');
+    await expect(marked).toHaveCount(1);
+    await expect(marked).toBeEnabled();
+    await expect(gameState(page)).toHaveAttribute('data-phase', phase);
+    await expect(page.locator('.move-hint')).toHaveText(/^(Bid|Play|Choose) /);
+    await expectNoDocumentOverflow(page);
+    await screenshot(page, `hint-${phase}-${testInfo.project.name}.png`);
+    const text = await page.locator('.move-hint').textContent();
+    await help.click();
+    await expect(marked).toHaveCount(0);
+    await help.click();
+    await expect(page.locator('.move-hint')).toHaveText(text!);
+    await marked.click();
+  }
+  await expect(page.locator('[data-suggested]')).toHaveCount(0);
+});
+
 test('selects a Hard model, resumes a seven-card deal and reveals bids together', async ({page},testInfo) => {
   await openFresh(page,SEED_PATH);
   await page.getByRole('radio', { name: '1 → 15' }).check();

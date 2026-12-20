@@ -4,11 +4,12 @@ import { suitName, suitSymbol } from './PlayingCard';
 type TrumpAction = Extract<GameAction, { readonly type: 'CHOOSE_TRUMP' }>;
 
 export interface TrumpPanelProps {
+  readonly suggestedSuit?: TrumpAction['suit'];
   readonly actions: readonly TrumpAction[];
   readonly onAction: (action: TrumpAction) => void;
 }
 
-export function TrumpPanel({ actions, onAction }: TrumpPanelProps) {
+export function TrumpPanel({ actions, suggestedSuit, onAction }: TrumpPanelProps) {
   return (
     <fieldset className="decision-panel trump-panel">
       <legend>Choose trump</legend>
@@ -17,6 +18,7 @@ export function TrumpPanel({ actions, onAction }: TrumpPanelProps) {
           <button
             className="decision-button decision-button--suit"
             key={action.suit}
+            data-suggested={suggestedSuit === action.suit || undefined}
             type="button"
             onClick={() => onAction(action)}
           >

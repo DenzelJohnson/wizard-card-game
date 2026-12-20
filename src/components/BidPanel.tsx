@@ -3,12 +3,13 @@ import type { GameAction } from '../game/types';
 type BidAction = Extract<GameAction, { readonly type: 'PLACE_BID' }>;
 
 export interface BidPanelProps {
+  readonly suggestedBid?: BidAction['bid'];
   readonly actions: readonly BidAction[];
   readonly onAction: (action: BidAction) => void;
   readonly locked?: boolean;
 }
 
-export function BidPanel({ actions, locked = false, onAction }: BidPanelProps) {
+export function BidPanel({ actions, suggestedBid, locked = false, onAction }: BidPanelProps) {
   return (
     <fieldset className="decision-panel bid-panel">
       <legend>{locked ? 'Bid locked' : 'Choose your bid'}</legend>
@@ -20,6 +21,7 @@ export function BidPanel({ actions, locked = false, onAction }: BidPanelProps) {
             <button
               className="decision-button"
               key={`${action.playerId}-${action.bid}`}
+              data-suggested={suggestedBid === action.bid || undefined}
               type="button"
               onClick={() => onAction(action)}
             >

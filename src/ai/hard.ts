@@ -1,6 +1,13 @@
-import { decide } from './engine';
+import { decide, type Model } from './engine';
 import { J, W, rng, type Random, type View } from './engine/rules';
-import { PLAYER_IDS, SUITS, type Card, type GameAction, type GameState } from '../game/types';
+import {
+  PLAYER_IDS,
+  SUITS,
+  type Card,
+  type GameAction,
+  type GameState,
+  type PlayerId,
+} from '../game/types';
 
 const encode = (c: Card) =>
   c.kind === 'wizard' ? W : c.kind === 'jester' ? J : SUITS.indexOf(c.suit) * 13 + c.rank - 2;
@@ -42,10 +49,42 @@ export function chooseHardAction(state: GameState, random?: Random) {
     !['choose-trump', 'bidding', 'playing'].includes(state.phase)
   )
     return null;
-  const view = privateView(state);
   // Keep search noise independent of the deck, including after a saved game resumes.
-  const choice = decide(state.hardModel, view, random ?? rng(Math.floor(Math.random() * 2 ** 32)));
-  let action: GameAction;
+  const action = decision(
+    state,
+    state.hardModel,
+    random ?? rng(Math.floor(Math.random() * 2 ** 32)),
+  );
+  return { action, rng: state.rng };
+}
+
+export function canShowHint(state: GameState) {
+  return (
+    state.difficulty === 'hard' &&
+    !!state.hardModel &&
+    state.activePlayerId === 'human' &&
+    state.players.filter((p) => !p.isHuman).length === 3 &&
+    state.players.some((p) => p.id === 'human' && p.isHuman) &&
+    ['choose-trump', 'bidding', 'playing'].includes(state.phase) &&
+    (state.phase !== 'bidding' || !state.bids.some((b) => b.playerId === 'human'))
+  );
+}
+
+export function hardHint(state: GameState) {
+  if (!canShowHint(state)) return null;
+  // Reopening the same hint is stable and never advances either the deal
+  // stream or the random stream used for computer decisions.
+  const seed = 0x48e135a9 + 16 * state.round + state.completedTricks.length;
+  return decision(state, 'hybrid-dqn', rng(seed));
+}
+
+type Decision = Extract<GameAction, { playerId: PlayerId }>;
+
+function decision(state: GameState, model: Model, random: Random): Decision {
+  const view = privateView(state);
+  const playerId = PLAYER_IDS[view.seat];
+  const choice = decide(model, view, random);
+  let action: Decision;
   if (view.phase === 'trump') action = { type: 'CHOOSE_TRUMP', playerId, suit: SUITS[choice] };
   else if (view.phase === 'bid') action = { type: 'PLACE_BID', playerId, bid: choice };
   else
@@ -54,5 +93,5 @@ export function chooseHardAction(state: GameState, random?: Random) {
       playerId,
       cardId: state.hands[playerId].find((c) => encode(c) === choice)!.id,
     };
-  return { action, rng: state.rng };
+  return action;
 }
