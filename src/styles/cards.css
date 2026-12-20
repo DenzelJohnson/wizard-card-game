@@ -1,5 +1,6 @@
 .playing-card {
   --card-inline: clamp(4.8rem, 8vw, 7.15rem);
+  container-type: inline-size;
   position: relative;
   display: inline-grid;
   flex: 0 0 var(--card-inline);
@@ -12,7 +13,7 @@
   padding: 0;
   overflow: hidden;
   border: 0.16rem solid #efe1bf;
-  border-radius: clamp(0.45rem, 1vw, 0.72rem);
+  border-radius: clamp(4px, 0.8vmin, 12px);
   color: var(--color-suit-black);
   background:
     linear-gradient(135deg, rgb(255 255 255 / 82%), transparent 35%),
@@ -38,12 +39,12 @@ button.playing-card { cursor: default; }
   inline-size: 100%;
   block-size: 100%;
   place-items: center;
-  padding: clamp(0.3rem, 0.8vw, 0.6rem);
+  padding: 0;
 }
 
 .playing-card__corner {
   position: absolute;
-  inset-inline-start: clamp(0.28rem, 0.65vw, 0.52rem);
+  inset-inline-start: 6%;
   display: flex;
   align-items: center;
   flex-direction: column;
@@ -51,43 +52,46 @@ button.playing-card { cursor: default; }
   line-height: 0.82;
 }
 
-.playing-card__corner--top { inset-block-start: clamp(0.35rem, 0.7vw, 0.56rem); }
+.playing-card__corner--top { inset-block-start: 6%; }
 
 .playing-card__corner--bottom {
-  inset-block-end: clamp(0.35rem, 0.7vw, 0.56rem);
-  inset-inline: auto clamp(0.28rem, 0.65vw, 0.52rem);
+  inset-block-end: 6%;
+  inset-inline: auto 6%;
   transform: rotate(180deg);
 }
 
-.playing-card__rank { font-size: clamp(0.78rem, 1.7vw, 1.25rem); }
+.playing-card__rank { font-size: 22cqw; }
 
 .playing-card__suit {
-  margin-block-start: 0.16rem;
+  margin-block-start: 3cqw;
   font-family: Georgia, serif;
-  font-size: clamp(0.62rem, 1.4vw, 1rem);
+  font-size: 18cqw;
 }
 
 .playing-card__pip {
-  margin-block-start: -0.4rem;
+  margin-block-start: -6cqw;
   font-family: Georgia, serif;
-  font-size: clamp(2.2rem, 5.8vw, 4.6rem);
+  font-size: 64cqw;
   filter: drop-shadow(0 0.06em 0 rgb(255 255 255 / 48%));
 }
 
 .playing-card__suit-name {
   position: absolute;
-  inset-block-end: 15%;
-  inset-inline: 1rem;
+  inset-block-end: 21%;
+  inset-inline: 0;
   overflow: hidden;
   font-family: var(--font-body);
-  font-size: clamp(0.48rem, 0.85vw, 0.68rem);
+  font-size: 8cqw;
   font-weight: 850;
-  letter-spacing: 0.08em;
+  letter-spacing: 0.04em;
   text-align: center;
   text-overflow: ellipsis;
   text-transform: uppercase;
   white-space: nowrap;
 }
+
+/* The center pip already shows the suit. Leave room for two-digit ranks. */
+.playing-card__suit-name span { display: none; }
 
 .playing-card--wizard {
   color: var(--color-gold-bright);
@@ -128,11 +132,11 @@ button.playing-card { cursor: default; }
 
 .playing-card__rune span {
   grid-area: 1 / 1;
-  font-size: clamp(0.72rem, 2vw, 1.25rem);
+  font-size: 18cqw;
 }
 
 .playing-card__rune span:nth-child(2) {
-  font-size: clamp(1.5rem, 3.8vw, 2.8rem);
+  font-size: 34cqw;
   opacity: 0.72;
   transform: rotate(45deg);
 }
@@ -141,12 +145,12 @@ button.playing-card { cursor: default; }
 
 .playing-card__special-label {
   position: absolute;
-  inset-block-end: 12%;
-  inset-inline: 0.8rem;
+  inset-block-end: 18%;
+  inset-inline: 0;
   z-index: 2;
   color: var(--color-gold-bright);
   font-family: var(--font-body);
-  font-size: clamp(0.5rem, 0.95vw, 0.72rem);
+  font-size: 8cqw;
   font-weight: 900;
   letter-spacing: 0.16em;
   text-align: center;
@@ -175,9 +179,9 @@ button.playing-card { cursor: default; }
   display: flex;
   align-items: end;
   justify-content: center;
-  gap: 0.2rem;
+  gap: 2cqw;
   color: var(--color-gold-bright);
-  font-size: clamp(1rem, 2.8vw, 1.9rem);
+  font-size: 24cqw;
   transform: translateY(-8%);
 }
 
@@ -219,7 +223,7 @@ button.playing-card--playable {
 
 button.playing-card--playable:hover {
   z-index: 20;
-  transform: translateY(-0.65rem) scale(1.025);
+  transform: translateY(-2px);
   box-shadow: 0 0.65rem 1rem rgb(0 0 0 / 45%), 0 0 0 0.18rem var(--color-gold-bright), 0 0 1.4rem rgb(240 203 114 / 55%);
 }
 
@@ -231,7 +235,7 @@ button.playing-card--playable:focus-visible {
     inset 0 0 0 0.18rem var(--color-night),
     inset 0 0 0 0.38rem var(--color-focus),
     0 0.55rem 0.9rem rgb(0 0 0 / 42%);
-  transform: translateY(-0.32rem) scale(1.015);
+  transform: translateY(-2px);
 }
 
 button.playing-card--playable:active { transform: translateY(-0.25rem) scale(0.99); }
@@ -247,29 +251,31 @@ button.playing-card--playable:active { transform: translateY(-0.25rem) scale(0.9
   animation: card-arrive var(--time-slow) var(--ease-out) both;
 }
 
-.hidden-card-stack .playing-card--back {
-  --card-inline: clamp(1.95rem, 3vw, 2.8rem);
-  align-self: end;
-  pointer-events: none;
-}
-
 @keyframes card-arrive {
   from { opacity: 0; transform: translateY(0.9rem) scale(0.88); }
   to { opacity: 1; transform: translateY(0) scale(1); }
-}
-
-@media (max-width: 45rem) {
-  .playing-card { --card-inline: clamp(4.35rem, 24vw, 5.3rem); }
-  .playing-card--played { --card-inline: clamp(3.25rem, 12vw, 4.25rem); }
-
-  .hidden-card-stack .playing-card--back {
-    --card-inline: clamp(1.55rem, 6vw, 2rem);
-    border-width: 0.1rem;
-  }
 }
 
 @media (prefers-contrast: more) {
   .playing-card,
   .playing-card--back { border-width: 0.22rem; }
   .playing-card--disabled:disabled { opacity: 0.65; }
+}
+
+/* Small cards use one large rank and suit so both stay legible. */
+@container (width < 74px) {
+  .playing-card__corner--bottom,
+  .playing-card__suit-name,
+  .playing-card__rune,
+  .playing-card__bells,
+  .playing-card__pip { display: none; }
+  .playing-card__special-label { inset-block-end: 9%; font-size: 13cqw; letter-spacing: 0.02em; }
+  .playing-card__corner--top {
+    position: static;
+    z-index: 1;
+    line-height: 0.95;
+  }
+  .playing-card__rank { font-size: 50cqw; }
+  .playing-card__suit { font-size: 55cqw; margin: 0; }
+  .playing-card__face:not(.playing-card__face--suited) .playing-card__suit { display: none; }
 }

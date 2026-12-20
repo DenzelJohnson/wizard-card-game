@@ -2,18 +2,6 @@
   position: relative;
   isolation: isolate;
   display: grid;
-  grid-template-areas:
-    "status top menu"
-    "left trick right"
-    "decision decision decision"
-    "human human human";
-  grid-template-columns: minmax(9rem, 0.8fr) minmax(18rem, 1.6fr) minmax(9rem, 0.8fr);
-  grid-template-rows: auto minmax(13rem, 1fr) auto auto;
-  gap: clamp(var(--space-2), 1.4vw, var(--space-4));
-  min-block-size: 100vh;
-  min-block-size: 100svh;
-  padding: clamp(var(--space-2), 1.8vw, var(--space-5));
-  overflow-x: hidden;
   background:
     linear-gradient(90deg, rgb(255 255 255 / 2%), transparent 24%, rgb(255 255 255 / 2%) 50%, transparent 74%, rgb(255 255 255 / 2%)),
     repeating-linear-gradient(92deg, var(--color-wood-deep) 0 2.5rem, #301a13 2.6rem 5rem, #49271a 5.1rem 7rem);
@@ -22,7 +10,7 @@
 .game-table::before {
   position: absolute;
   z-index: -1;
-  inset-block: clamp(5rem, 10vh, 7.5rem) clamp(11rem, 23vh, 16rem);
+  inset-block: 10% 14%;
   inset-inline: clamp(3rem, 9vw, 9rem);
   border: clamp(0.55rem, 1.3vw, 1rem) solid #392015;
   border-radius: 48% / 42%;
@@ -46,38 +34,70 @@
   pointer-events: none;
 }
 
-.table-status {
-  z-index: var(--z-status);
-  grid-area: status;
-  align-self: start;
-  padding: var(--space-3) var(--space-4);
-  border: 1px solid rgb(240 203 114 / 45%);
-  border-radius: var(--radius-lg);
-  color: var(--color-cream);
-  background: linear-gradient(155deg, rgb(29 40 42 / 95%), rgb(11 24 28 / 96%));
-  box-shadow: var(--shadow-soft), inset 0 0 1.2rem rgb(47 141 106 / 10%);
+/* Only live play is viewport-bound. The trick gets the remaining space
+   after the controls and the local hand have taken their natural height. */
+.game-table--live {
+  --gap: clamp(4px, 1vmin, 12px);
+  --edge: clamp(6px, 1.3vmin, 18px);
+  --side: clamp(10rem, 20vw, 21rem);
+  --back: clamp(20px, 4dvh, 40px);
+  block-size: 100vh;
+  block-size: 100dvh;
+  padding: max(var(--edge), env(safe-area-inset-top)) max(var(--edge), env(safe-area-inset-right))
+    max(var(--edge), env(safe-area-inset-bottom)) max(var(--edge), env(safe-area-inset-left));
+  grid-template-areas:
+    "status status status"
+    "menu menu menu"
+    "left top right"
+    "left trick right"
+    "decision decision decision"
+    "human human human";
+  grid-template-columns: var(--side) minmax(0, 1fr) var(--side);
+  grid-template-rows: auto auto auto minmax(0, 1fr) auto auto;
+  gap: var(--gap);
+  line-height: 1.15;
+  -webkit-text-size-adjust: 100%;
 }
 
-.table-status--notice-only { padding: var(--space-2); }
-
-.table-status--notice-only .storage-notice {
-  margin: 0;
-  padding: var(--space-2) var(--space-3);
-  font-size: 0.76rem;
+.table-status {
+  grid-area: status;
+  align-self: center;
+  z-index: var(--z-status);
+}
+.table-status .storage-notice {
+  margin: auto;
+  padding: 2px 6px;
+  font-size: 0.7rem;
 }
 
 .game-menu {
   z-index: var(--z-status);
   display: grid;
   grid-area: menu;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
-  align-self: start;
-  gap: var(--space-2);
-  padding: var(--space-2);
+  gap: var(--gap, 0.5rem);
+  padding: 4px;
   border: 1px solid rgb(240 203 114 / 28%);
   border-radius: var(--radius-lg);
   background: rgb(21 15 18 / 86%);
   box-shadow: var(--shadow-soft);
+}
+
+.game-table--live .game-menu {
+  display: flex;
+  align-items: center;
+}
+
+.table-round {
+  margin-inline: var(--gap) auto;
+  color: var(--color-gold-bright);
+  font: bold clamp(0.95rem, 1.6vw, 1.4rem)/1.15 var(--font-display);
+}
+.table-round strong { color: var(--color-cream); }
+
+.game-table--live .game-menu__button {
+  min-block-size: clamp(32px, 5.4dvh, 46px);
+  padding: 2px clamp(6px, 1.7vw, 32px);
+  font-size: clamp(0.75rem, 1.25vw, 0.95rem);
 }
 
 .game-menu__button {
@@ -111,7 +131,10 @@
   align-self: center;
   justify-self: stretch;
   min-inline-size: 0;
-  padding: var(--space-3);
+  display: grid;
+  gap: var(--gap);
+  align-items: center;
+  padding: var(--gap);
   border: 1px solid rgb(230 198 133 / 42%);
   border-radius: var(--radius-lg);
   color: var(--color-cream);
@@ -121,58 +144,41 @@
 }
 
 .player-seat--left { grid-area: left; }
-.player-seat--top {
-  grid-area: top;
-  align-self: start;
-  justify-self: center;
-  inline-size: min(100%, 18rem);
-}
 .player-seat--right { grid-area: right; }
+.player-seat--top { grid-area: top; justify-self: center; inline-size: min(100%, 30rem); }
 
 .player-seat__name {
   overflow-wrap: anywhere;
-  margin-block-end: var(--space-2);
+  margin: 0;
   color: var(--color-gold-bright);
-  font-size: clamp(1rem, 2vw, 1.3rem);
+  font-size: clamp(0.95rem, 1.65vw, 1.35rem);
 }
 
 .seat-summary {
-  display: flex;
-  flex-wrap: wrap;
-  justify-content: center;
-  gap: var(--space-1) var(--space-3);
-  margin-block-end: var(--space-2);
+  margin: 0;
   color: #e7dfcf;
-  font-size: clamp(0.7rem, 1.25vw, 0.82rem);
+  font-size: clamp(0.75rem, 1.25vw, 0.95rem);
 }
-
-.seat-summary span { white-space: nowrap; }
 
 .seat-markers {
   display: flex;
   flex-wrap: wrap;
   justify-content: center;
-  gap: var(--space-1);
-  margin-block-end: var(--space-2);
+  gap: 3px;
+  margin: 0;
 }
 
 .seat-marker {
-  padding: 0.15rem 0.46rem;
+  padding: 0.2em 0.48em;
   border: 1px solid currentColor;
   border-radius: var(--radius-round);
-  font-size: 0.63rem;
-  font-weight: 850;
-  letter-spacing: 0.08em;
+  font-size: clamp(0.57rem, 0.85vw, 0.72rem);
+  font-weight: 800;
+  letter-spacing: 0.05em;
   text-transform: uppercase;
 }
 
-.seat-marker--dealer {
-  padding: 0.42rem 1rem;
-  color: #fff0b9;
-  background: #654a1f;
-  font-size: 1.2rem;
-  letter-spacing: 0.12em;
-}
+.seat-marker--dealer { color: #fff0b9; background: #654a1f; }
 .seat-marker--active { color: #d5ffec; background: #1d604a; }
 .seat-marker--leader { color: #d9e2ff; background: #2b3d75; }
 .seat-marker--winner { color: #ffe6ed; background: #7a2538; }
@@ -189,109 +195,127 @@
   animation: winner-seat 700ms var(--ease-out) 2;
 }
 
-.hidden-card-stack {
-  display: grid;
-  inline-size: min(100%, 9rem);
-  min-block-size: 3.5rem;
-  grid-auto-columns: 0.42rem;
-  grid-auto-flow: column;
-  align-items: end;
-  justify-content: center;
-  margin-inline: auto;
-}
-
-.hidden-card-stack > .playing-card--back { grid-row: 1; }
-
+/* Keep counters inside their own seat, including rotated friend-room seats. */
 .seat-table-stats {
-  position: absolute;
-  z-index: 4;
   display: flex;
-  gap: var(--space-3);
-  color: var(--color-cream);
-  filter: drop-shadow(0 0.2rem 0.25rem rgb(0 0 0 / 80%));
+  align-items: center;
+  justify-content: center;
+  gap: 0.9em;
+  font-size: clamp(0.75rem, 1.45vw, 1rem);
+}
+.seat-table-stats span { display: flex; align-items: center; gap: 0.32em; }
+.seat-table-stats small { color: var(--color-gold-bright); font-weight: 700; }
+.seat-table-stats strong { font-variant-numeric: tabular-nums; font-size: 1.2em; }
+
+.hidden-card-stack {
+  display: flex;
+  justify-content: center;
+  margin-block: 2px;
+}
+.hidden-card-stack .playing-card--back {
+  --card-inline: var(--back);
+  border-width: 1px;
+  border-radius: 4px;
+}
+.hidden-card-stack .playing-card--back + .playing-card--back {
+  margin-inline-start: calc(var(--back) * -0.8);
 }
 
-.seat-table-stats > span { display: grid; place-items: center; line-height: 1; }
-.seat-table-stats small {
-  color: var(--color-gold-bright);
-  font-size: 0.68rem;
-  font-weight: 850;
-  letter-spacing: 0.08em;
-  text-transform: uppercase;
+.player-seat--top {
+  grid-template-columns: minmax(0, 1fr) auto auto;
+  gap: 4px var(--gap);
 }
-.seat-table-stats strong { font-family: var(--font-display); font-size: clamp(1.55rem, 2.7vw, 2.25rem); }
-.player-seat--left .seat-table-stats { inset-block-start: 50%; inset-inline-end: -5.2rem; transform: translateY(-50%); }
-.player-seat--right .seat-table-stats { inset-block-start: 50%; inset-inline-start: -5.2rem; transform: translateY(-50%); }
-.player-seat--top .seat-table-stats { inset-block-end: 1rem; inset-inline-end: -6.2rem; }
-.player-seat--bottom .seat-table-stats {
-  inset-block-start: -5.25rem;
-  inset-inline-start: 50%;
-  transform: translateX(-50%);
-}
+.player-seat--top .seat-summary { grid-column: 1; }
+.player-seat--top .seat-table-stats { grid-area: 1 / 2; }
+.player-seat--top .seat-markers { grid-area: 2 / 2; }
+.player-seat--top .hidden-card-stack { grid-area: 1 / 3 / 3; }
 
 .trick-area {
-  z-index: var(--z-table);
-  display: grid;
-  grid-area: trick;
-  min-block-size: 13rem;
-  align-self: stretch;
-  place-items: center;
-  padding: var(--space-3);
-  border: 1px solid rgb(240 203 114 / 34%);
-  border-radius: 42% / 34%;
-  background: radial-gradient(circle, rgb(7 38 32 / 58%), rgb(7 29 26 / 26%) 68%, transparent 69%);
-  box-shadow: inset 0 0 2.5rem rgb(0 0 0 / 23%);
-  text-align: center;
-}
-
-.trick-area h2 {
-  margin-block-end: var(--space-2);
-  color: var(--color-gold-bright);
-  font-size: 0.84rem;
-  letter-spacing: 0.12em;
-  text-transform: uppercase;
-}
-
-.trick-area__surface {
   position: relative;
-  display: grid;
-  inline-size: 100%;
-  min-block-size: 9.5rem;
-  grid-template-columns: minmax(0, 1fr);
-  align-items: center;
+  grid-area: trick;
+  min-inline-size: 0;
+  min-block-size: 0;
+  border-radius: 42% / 34%;
+  background: radial-gradient(ellipse, rgb(7 38 32 / 58%), transparent 72%);
 }
 
+/* Size against the space left in the felt, including when the bid panel
+   wraps. Each column owns a third of the cross, with two rows in the middle. */
+.trick-area__surface {
+  position: absolute;
+  inset: 0;
+  container-type: size;
+}
+.trick-area__current,
+.face-up-card {
+  --slot: min(25cqw, 33cqh - 12px, 9.5rem);
+}
 .trick-area__current {
   display: grid;
-  min-inline-size: 0;
   place-items: center;
-  padding: 2.3rem 4.8rem;
+  block-size: 100%;
+}
+.trick-area__plays {
+  position: relative;
+  inline-size: min(100%, 48rem);
+  block-size: min(100%, 34rem);
+  margin: 0;
+  padding: 0;
+  list-style: none;
 }
 
-.trick-area__surface--dealer-top .trick-area__current { padding-block-start: 5.4rem; }
-.trick-area__surface--dealer-bottom .trick-area__current { padding-block-end: 5.4rem; }
-.trick-area__surface--dealer-left .trick-area__current { padding-inline-start: 5.4rem; }
-.trick-area__surface--dealer-right .trick-area__current { padding-inline-end: 5.4rem; }
+.trick-play {
+  position: absolute;
+  display: grid;
+  inline-size: 33%;
+  justify-items: center;
+  transform: translate(-50%, -50%);
+}
+.trick-play--top { top: 25%; left: 50%; }
+.trick-play--right { top: 50%; left: 83%; }
+.trick-play--bottom { top: 75%; left: 50%; }
+.trick-play--left { top: 50%; left: 17%; }
+.trick-play__empty,
+.trick-play .playing-card { --card-inline: var(--slot); }
+
+.trick-play__empty {
+  inline-size: var(--card-inline);
+  aspect-ratio: 5 / 7;
+  border: 2px dashed rgb(240 203 114 / 48%);
+  border-radius: clamp(5px, 1vw, 12px);
+  background: rgb(5 30 27 / 34%);
+  box-shadow: inset 0 0 1rem rgb(0 0 0 / 24%);
+}
+
+.trick-play__name {
+  z-index: 2;
+  max-inline-size: 100%;
+  min-inline-size: 0;
+  display: flex;
+  white-space: pre;
+  padding: 2px 6px;
+  border-radius: var(--radius-round);
+  color: var(--color-cream);
+  background: rgb(7 12 17 / 82%);
+  font-size: clamp(10px, 3.3cqh, 14px);
+  font-weight: 700;
+}
+
+.trick-play__name > span {
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
 
 .face-up-card {
   position: absolute;
   z-index: 3;
-  display: grid;
-  place-items: center;
-}
-
-.face-up-card--top { inset-block-start: 0; inset-inline-start: 50%; transform: translateX(-50%) rotate(-3deg); }
-.face-up-card--right { inset-block-start: 50%; inset-inline-end: 6.5rem; transform: translateY(-50%) rotate(5deg); }
-.face-up-card--bottom { inset-block-end: 0; inset-inline-start: 50%; transform: translate(-50%, 18%) rotate(3deg); }
-.face-up-card--left { inset-block-start: 50%; inset-inline-start: 6.5rem; transform: translateY(-50%) rotate(-5deg); }
-.trick-area__surface--reveal-table-corner { position: static; }
-.face-up-card--table-corner {
-  inset-block-start: clamp(11rem, 25vh, 14rem);
-  inset-inline-start: clamp(10rem, 17vw, 15.5rem);
+  inset: 3% auto auto 5%;
   transform: rotate(-5deg);
 }
-
-.face-up-card .playing-card { --card-inline: clamp(3.8rem, 5.5vw, 5.2rem); }
+.face-up-card--top { left: 15%; }
+.face-up-card--right { left: auto; right: 5%; transform: rotate(5deg); }
+.face-up-card--bottom { top: auto; bottom: 3%; left: 15%; }
+.face-up-card .playing-card { --card-inline: calc(var(--slot) * 0.48); }
 
 .face-up-card__trump-suit {
   position: absolute;
@@ -312,76 +336,25 @@
   font-weight: 900;
 }
 
-.trick-area__plays {
-  position: relative;
-  inline-size: clamp(30rem, 64vw, 50rem);
-  block-size: clamp(26rem, 52vw, 40rem);
-  margin: 0;
-  padding: 0;
-  list-style: none;
-}
-
-.trick-play {
-  position: absolute;
-  display: grid;
-  justify-items: center;
-}
-
-.trick-play--top { inset-block-start: 0; inset-inline-start: 50%; transform: translateX(-50%); }
-.trick-play--right { inset-block-start: 50%; inset-inline-end: 0; transform: translateY(-50%); }
-.trick-play--bottom { inset-block-end: 0; inset-inline-start: 50%; transform: translateX(-50%); }
-.trick-play--left { inset-block-start: 50%; inset-inline-start: 0; transform: translateY(-50%); }
-
-.trick-play__name,
-.trick-play .playing-card,
-.trick-play__empty { --card-inline: clamp(7.6rem, 11vw, 10.4rem); }
-
-.trick-play__empty {
-  display: block;
-  inline-size: var(--card-inline);
-  aspect-ratio: 5 / 7;
-  border: 0.12rem dashed rgb(240 203 114 / 48%);
-  border-radius: clamp(0.45rem, 1vw, 0.72rem);
-  background: rgb(5 30 27 / 34%);
-  box-shadow: inset 0 0 1rem rgb(0 0 0 / 24%);
-}
-
-.trick-play__name {
-  max-inline-size: var(--card-inline);
-  overflow-wrap: anywhere;
-  text-align: center;
-  text-wrap: balance;
-  z-index: 2;
-  margin-block-end: -0.2rem;
-  padding: 0.12rem 0.4rem;
-  border-radius: 0.65rem;
-  color: var(--color-cream);
-  background: rgb(7 12 17 / 82%);
-  font-size: 0.62rem;
-  font-weight: 750;
-}
-
 .decision-area {
-  z-index: var(--z-status);
   grid-area: decision;
-  inline-size: min(100%, 56rem);
-  justify-self: center;
+  inline-size: min(100%, 66rem);
+  place-self: center;
 }
 
 .decision-panel {
   min-inline-size: 0;
   margin: 0;
-  padding: var(--space-3) var(--space-4) var(--space-4);
+  padding: 0 var(--gap) var(--gap);
   border: 1px solid var(--color-gold);
-  border-radius: var(--radius-lg);
-  color: var(--color-cream);
-  background: linear-gradient(180deg, rgb(17 36 34 / 97%), rgb(9 25 26 / 98%));
-  box-shadow: var(--shadow-deep), inset 0 0 1.5rem rgb(47 141 106 / 10%);
+  border-radius: var(--radius-md);
+  background: linear-gradient(180deg, #112422, #09191a);
 }
-
 .decision-panel legend {
-  padding-inline: var(--space-2);
+  margin: auto;
+  padding: 0.15em 0.7em;
   color: var(--color-gold-bright);
+  font-size: clamp(0.86rem, 2dvh, 1.1rem);
   font-weight: 800;
 }
 
@@ -389,57 +362,59 @@
   display: flex;
   flex-wrap: wrap;
   justify-content: center;
-  gap: var(--space-2);
+  gap: var(--gap);
 }
 
-.decision-button { min-inline-size: 3.4rem; padding: var(--space-2) var(--space-3); font-weight: 850; }
-.decision-button--suit { min-inline-size: 7rem; }
+.decision-button {
+  flex: 1 1 0;
+  max-inline-size: 6rem;
+  min-inline-size: 0;
+  padding: 0;
+  min-block-size: clamp(32px, 5.5dvh, 48px);
+  font-weight: 800;
+}
+.decision-button--suit { max-inline-size: 12rem; }
 
 .human-area {
-  z-index: calc(var(--z-status) + 1);
-  display: grid;
   grid-area: human;
-  grid-template-columns: minmax(10rem, 17rem) minmax(0, 1fr);
-  gap: var(--space-3);
-  align-items: end;
+  display: grid;
+  grid-template-columns: var(--side) minmax(0, 1fr);
+  grid-auto-flow: column;
+  align-items: center;
+  gap: var(--gap);
   min-inline-size: 0;
 }
-
 .human-area .player-seat {
-  padding: var(--space-2) var(--space-3);
-  background: linear-gradient(145deg, rgb(55 35 27 / 98%), rgb(28 22 24 / 98%));
+  background: linear-gradient(145deg, #37231b, #1c1618);
 }
-
 .human-hand {
+  --card-gap: clamp(3px, 0.55vmin, 8px);
+  --card-cap: min(13dvh, 8rem);
+  position: relative;
   display: flex;
+  gap: var(--card-gap);
   min-inline-size: 0;
-  align-items: end;
-  justify-content: safe center;
-  padding: 4.5rem clamp(var(--space-5), 5vw, var(--space-7)) var(--space-5);
-  overflow-x: auto;
+  align-items: center;
+  justify-content: center;
+  padding: var(--gap);
   border: 1px solid rgb(240 203 114 / 25%);
-  border-radius: var(--radius-xl) var(--radius-xl) var(--radius-md) var(--radius-md);
+  border-radius: var(--radius-lg);
   background: linear-gradient(180deg, rgb(20 42 37 / 86%), rgb(8 25 25 / 96%));
-  box-shadow: inset 0 0 2rem rgb(0 0 0 / 38%), 0 -0.5rem 2rem rgb(0 0 0 / 20%);
-  scrollbar-color: var(--color-gold) rgb(8 25 25 / 80%);
-  scrollbar-width: thin;
+  box-shadow: inset 0 0 2rem rgb(0 0 0 / 38%);
 }
 
+/* A single row shrinks evenly to fit, with no negative margins or scrolling. */
 .human-hand > .playing-card {
-  --card-inline: clamp(8.32rem, 12.8vw, 11.44rem);
-  flex: 0 0 var(--card-inline);
-}
-
-.human-hand > .playing-card + .playing-card {
-  margin-inline-start: clamp(-3.84rem, -4.48vw, -1.92rem);
+  --card-inline: var(--card-cap);
+  flex: 0 1 var(--card-inline);
 }
 
 .human-hand .playing-card--disabled:disabled {
-  filter: grayscale(0.9) saturate(0.18) brightness(0.62);
-  opacity: 0.44;
+  filter: grayscale(0.55) brightness(0.84);
+  opacity: 0.66;
 }
 
-[data-phase='bidding'] .human-hand .playing-card--disabled:disabled {
+:is([data-phase='bidding'], [data-phase='choose-trump']) .human-hand .playing-card--disabled:disabled {
   filter: none;
   opacity: 1;
 }
@@ -452,7 +427,7 @@
 }
 
 .human-hand .playing-card--trump {
-  border: 0.4rem solid #9b59b6;
+  border: clamp(2px, 0.45vmin, 5px) solid #9b59b6;
   box-shadow:
     0 0.38rem 0.8rem rgb(0 0 0 / 42%),
     0 0 1.15rem rgb(155 89 182 / 92%),
@@ -514,7 +489,6 @@
 }
 .round-summary__player-score {
   display: flex;
-  flex-wrap: wrap;
   min-inline-size: 0;
   align-items: baseline;
   gap: 0 var(--space-2);
@@ -570,168 +544,230 @@
 .result-actions { display: flex; flex-wrap: wrap; justify-content: center; gap: var(--space-2); }
 
 @keyframes active-seat {
-  50% { opacity: 0.82; transform: scale(1.018); }
+  50% { opacity: 0.82; }
 }
 
 @keyframes winner-seat {
-  50% { opacity: 0.9; transform: scale(1.035); }
+  50% { opacity: 0.9; }
 }
 
-@media (min-width: 45.01rem) {
-  .game-table:not(.game-table--result-screen) { zoom: 0.625; }
-
-  .human-hand {
-    justify-content: center;
-    overflow-x: clip;
-  }
-
-  .human-hand > .playing-card {
-    flex: 1 1 0;
-    min-inline-size: 0;
-    max-inline-size: 7rem;
-  }
-
-  .human-hand > .playing-card + .playing-card { margin-inline-start: 0; }
-}
-
-@media (max-width: 64rem) {
-  .game-table { grid-template-columns: minmax(7rem, 0.8fr) minmax(15rem, 1.45fr) minmax(7rem, 0.8fr); }
-  .game-table::before { inset-inline: 2rem; }
-  .game-menu { grid-template-columns: 1fr; }
-  .game-menu__button { font-size: 0.7rem; }
-  .human-area { grid-template-columns: 12rem minmax(0, 1fr); }
-}
-
-@media (max-width: 45rem) {
-  .game-table:not(.game-table--result-screen) {
-    min-block-size: 400svh;
-    zoom: 0.25;
-  }
-
-  .game-table {
+/* Smaller screens keep the same left, top, right order across one row. */
+@media (max-width: 48rem), (orientation: portrait), (max-height: 32rem) {
+  .game-table--live {
     grid-template-areas:
       "status status status"
-      "top top top"
-      "left trick right"
       "menu menu menu"
+      "left top right"
+      "trick trick trick"
       "decision decision decision"
       "human human human";
-    grid-template-columns: minmax(0, 0.65fr) minmax(8.75rem, 1.35fr) minmax(0, 0.65fr);
-    grid-template-rows: auto auto minmax(9.5rem, 1fr) auto auto auto;
-    gap: var(--space-2);
-    padding: var(--space-2);
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    --back: clamp(16px, 4.6vmin, 34px);
   }
 
-  .game-table::before {
-    inset-block: 10rem 12rem;
-    inset-inline: var(--space-1);
+  .game-table--live::before {
+    inset: 12% 1% 13%;
     border-width: 0.4rem;
-    border-radius: 38% / 28%;
+    border-radius: 38% / 24%;
   }
 
-  .table-status {
-    padding: var(--space-2) var(--space-3);
+  .opponent-seats .player-seat {
+    align-self: stretch;
+    grid-template-columns: minmax(0, 1fr);
+    align-content: center;
+    gap: 4px;
+    padding: var(--gap) 2px;
+    border-radius: var(--radius-md);
   }
+  .opponent-seats .player-seat--top > * { grid-area: auto; }
+  .opponent-seats .hidden-card-stack { order: 1; }
+  .player-seat__name { font-size: clamp(0.78rem, 3.3vw, 1.15rem); }
+  .seat-table-stats { gap: 0.55em; }
+  .seat-table-stats span { gap: 0.2em; }
+  .seat-marker { letter-spacing: 0; padding: 0.15em 0.35em; }
 
-  .game-menu { grid-template-columns: repeat(5, minmax(4.2rem, 1fr)); overflow-x: auto; }
-  .game-menu__button { min-inline-size: 4.2rem; padding-inline: var(--space-2); }
-  .player-seat { padding: var(--space-2); border-radius: var(--radius-md); }
-  .player-seat--top { inline-size: min(100%, 14rem); }
-  .player-seat--left,
-  .player-seat--right { align-self: center; }
-  .player-seat__name { margin-block-end: var(--space-1); font-size: 0.85rem; }
-
-  .seat-summary {
-    display: grid;
-    gap: 0;
-    margin: 0;
-    font-size: 0.63rem;
-  }
-
-  .seat-markers { margin: var(--space-1) 0; }
-  .seat-marker { padding: 0.08rem 0.3rem; font-size: 0.52rem; }
-  .seat-marker--dealer { padding: 0.3rem 0.62rem; font-size: 0.92rem; }
-
-  .seat-table-stats { gap: var(--space-1); }
-  .seat-table-stats small { font-size: 0.5rem; }
-  .seat-table-stats strong { font-size: 1.25rem; }
-  .player-seat--left .seat-table-stats { inset-inline-end: -4rem; }
-  .player-seat--right .seat-table-stats { inset-inline-start: -4rem; }
-  .player-seat--top .seat-table-stats { inset-block-end: 0.45rem; inset-inline-end: -3.3rem; }
-  .human-area .player-seat--bottom { margin-block-start: 3rem; }
-  .human-area .player-seat--bottom .seat-table-stats {
-    inset-block-start: -2.8rem;
-    inset-inline-start: 50%;
-    transform: translateX(-50%);
-  }
-
-  .hidden-card-stack {
-    inline-size: min(100%, 5.5rem);
-    min-block-size: 2.65rem;
-    grid-auto-columns: 0.26rem;
-  }
-
-  .trick-area { min-block-size: 9.5rem; padding: var(--space-1); border-radius: var(--radius-lg); }
-  .trick-area__surface {
-    min-block-size: 6.5rem;
-    grid-template-columns: 1fr;
-  }
-  .trick-area__current { inline-size: 100%; padding: 2rem 0; }
-  .trick-area__surface--dealer-top .trick-area__current { padding-block-start: 4rem; }
-  .trick-area__surface--dealer-bottom .trick-area__current { padding-block-end: 4rem; }
-  .trick-area__surface--dealer-left .trick-area__current { padding-inline-start: 3.4rem; }
-  .trick-area__surface--dealer-right .trick-area__current { padding-inline-end: 3.4rem; }
-  .face-up-card .playing-card { --card-inline: clamp(2.9rem, 13vw, 3.7rem); }
-  .face-up-card--table-corner { inset-block-start: 12rem; inset-inline-start: 4.25rem; }
-  .face-up-card__trump-suit { inline-size: 1.55rem; font-size: 0.9rem; }
-  .trick-area__plays {
-    inline-size: min(100%, 30rem);
-    block-size: clamp(18.8rem, 96vw, 24rem);
-  }
-  .trick-play__name,
-  .trick-play .playing-card,
-  .trick-play__empty { --card-inline: clamp(6.25rem, 24vw, 7.2rem); }
-  .trick-play__name { transform: translateY(1.15rem); }
-
-  .human-area { grid-template-columns: 1fr; gap: var(--space-2); }
-
+  .human-area { grid-template-columns: minmax(0, 1fr); grid-auto-flow: row; }
+  .human-area:has(.move-help) { grid-template-columns: minmax(0, 1fr) auto; }
   .human-area .player-seat {
-    display: grid;
-    grid-template-columns: auto 1fr;
-    align-items: center;
-    gap: 0 var(--space-3);
-    text-align: start;
+    grid-column: 1 / -1;
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    gap: 4px 0.7em;
+    padding: 5px;
+    border-radius: var(--radius-md);
   }
-
-  .human-area .seat-summary,
-  .human-area .seat-markers { justify-content: start; }
-
-  .human-hand {
-    justify-content: flex-start;
-    padding: 4rem var(--space-5) var(--space-4);
-    overflow-x: clip;
-    scroll-snap-type: x proximity;
+  .human-area .seat-markers { order: 1; }
+  .game-table--live .game-menu__button { flex: 1; padding-inline: 1px; }
+  .table-round { margin-inline: 4px; }
+}
+@media (max-width: 68rem) {
+  .bid-prefix { display: none; }
+}
+@media (max-width: 40rem) {
+  .game-table--live .menu-extra { display: none; }
+  .table-round { font-size: 0.78rem; text-align: center; }
+  .table-round strong { display: block; }
+  .game-menu__sound-state { display: block; margin: 0; font-size: 0.85em; }
+  .game-table--live .game-menu__button {
+    font-size: clamp(0.63rem, 2.8vw, 0.82rem);
+    min-block-size: clamp(34px, 5.5dvh, 44px);
+    border-radius: 0.5rem;
   }
-
-  .human-hand > .playing-card {
-    --card-inline: 5rem;
-    flex: 0 0 var(--card-inline);
-    scroll-snap-align: center;
+  .decision-panel__options { gap: 3px; }
+  .decision-button {
+    flex-basis: calc((100% - 22px) / 8);
+    border-radius: 0.52rem;
+    font-size: 0.93rem;
   }
-  .human-hand > .playing-card + .playing-card { margin-inline-start: 0; }
-  .round-summary__scores { grid-template-columns: 1fr; }
+  .decision-button--suit { flex-basis: 45%; font-size: 0.85rem; }
+  .human-hand { --card-cap: min(10dvh, 18vw); padding-inline: 3px; border-radius: 0.7rem; }
+  .human-hand:has(> button:nth-of-type(8)) {
+    --card-cap: min(8.2dvh, 15vw);
+  }
+  .seat-summary, .seat-table-stats { font-size: 0.72rem; }
+  .seat-table-stats small { font-size: 0.88em; }
+  .face-up-card__trump-suit { inline-size: 1.15rem; font-size: 0.8rem; }
 }
 
-@media (max-width: 23rem) {
-  .game-table { grid-template-columns: minmax(0, 0.55fr) minmax(8rem, 1.6fr) minmax(0, 0.55fr); }
-  .game-menu { grid-template-columns: repeat(5, 4.1rem); }
-  .player-seat--top .seat-table-stats { inset-inline-end: -2.8rem; }
+@media (max-width: 30rem) and (max-height: 38rem) {
+  .game-table--live { --back: 12px; --gap: 3px; --edge: 4px; }
+  .opponent-seats .player-seat { gap: 2px; }
+  .player-seat__name { font-size: 0.7rem; }
+  .seat-summary, .seat-table-stats { font-size: 0.67rem; }
+  .game-table--live .game-menu { padding: 2px; }
+  .game-table--live .game-menu__button { min-block-size: 30px; }
+  .human-area .player-seat { gap: 2px 5px; padding: 3px; }
+  .decision-button { min-block-size: 30px; }
+  .human-hand:has(> button:nth-of-type(8)) { --card-cap: 7.4dvh; }
+}
+
+/* Split long hands into at most two rows on narrow portrait screens.
+   Reserve the gaps before dividing the available width between cards. */
+@media (max-width: 40rem) and (min-height: 32.01rem), (max-width: 29.99rem) {
+  .human-hand:has(> button:nth-of-type(8)) { flex-wrap: wrap; --columns: 4; }
+  .human-hand:has(> button:nth-of-type(9)) { --columns: 5; }
+  .human-hand:has(> button:nth-of-type(11)) { --columns: 6; }
+  .human-hand:has(> button:nth-of-type(13)) { --columns: 7; }
+  .human-hand:has(> button:nth-of-type(15)) { --columns: 8; }
+  .human-hand:has(> button:nth-of-type(8)) > .playing-card {
+    --card-inline: min(var(--card-cap), (100% + var(--card-gap)) / var(--columns) - var(--card-gap) - 0.1px);
+  }
+}
+
+/* In landscape on phones, decisions and the trick share the middle row. */
+@media (max-height: 32rem) and (min-width: 30rem) {
+  .game-table--live {
+    --gap: 3px;
+    --edge: 4px;
+    --back: 12px;
+    grid-template-areas:
+      "status status status"
+      "menu menu menu"
+      "left top right"
+      "trick trick trick"
+      "human human human";
+    grid-template-rows: auto auto auto minmax(0, 1fr) auto;
+  }
+
+  .game-table--live:has(.decision-area) {
+    grid-template-areas:
+      "status status status"
+      "menu menu menu"
+      "left top right"
+      "trick trick decision"
+      "human human human";
+  }
+  .game-table--live .game-menu { padding: 2px; }
+  .game-table--live .game-menu__button { min-block-size: 30px; font-size: 0.72rem; }
+  .table-round strong, .game-menu__sound-state { display: inline; }
+  .opponent-seats .player-seat, .human-area .player-seat {
+    padding: 3px;
+    display: grid;
+    gap: 2px 4px;
+    grid-template-columns: minmax(0, 1fr) auto;
+    align-content: center;
+  }
+  .game-table .player-seat .player-seat__name { grid-column: 1 / -1; font-size: 0.8rem; }
+  .game-table .player-seat .seat-table-stats { grid-area: 2 / 2; }
+  .game-table .player-seat .seat-markers { grid-column: 1 / -1; }
+  .seat-summary, .seat-table-stats { font-size: 0.67rem; }
+  .seat-marker { font-size: 0.53rem; }
+  .game-table .player-seat .hidden-card-stack {
+    grid-column: 1 / -1;
+    margin: 0;
+  }
+
+  .game-table .human-area { grid-template-columns: min(24vw, 11rem) minmax(0, 1fr); grid-auto-flow: column; }
+  .human-area .player-seat { grid-column: 1; }
+  .human-hand {
+    --card-cap: min(14dvh, 4.25rem);
+    --card-gap: 2px;
+  }
+  .human-hand:has(> button:nth-of-type(8)) {
+    --card-cap: 13dvh;
+  }
+  .human-hand:has(.move-hint:not(:empty)) { --card-cap: 11dvh; }
+  .decision-panel legend { font-size: 0.78rem; }
+  .decision-panel__options { gap: 2px; }
+  .decision-button { min-block-size: clamp(22px, 7.75dvh, 36px); flex-basis: 22%; font-size: 0.84rem; }
+  .decision-button--suit { flex-basis: 45%; font-size: clamp(0.63rem, 1.8vw, 0.84rem); }
+  .bid-panel__locked { font-size: 0.75rem; }
+  .face-up-card__trump-suit { inline-size: 1rem; font-size: 0.73rem; border-width: 1px; }
+}
+
+@media (max-height: 21rem) and (min-width: 30rem) {
+  .bid-panel .decision-button { flex-basis: 15%; }
+  .opponent-seats .player-seat .player-seat__name { font-size: 0.7rem; }
+  .game-table--live { --back: 10px; }
+  .game-table--live:has(.table-status) .bid-panel .decision-button { flex-basis: 11%; }
+  .table-status .storage-notice { padding: 1px 3px; font-size: 0.625rem; }
+  .table-status .storage-notice__icon { display: none; }
+}
+
+@media (max-height: 32rem) and (min-width: 30rem) and (max-width: 42rem) {
+  .game-table .human-area:has(button:nth-of-type(10)) {
+    grid-template-columns: minmax(0, 1fr);
+    grid-auto-flow: row;
+  }
+  .human-area:has(button:nth-of-type(10)) .player-seat {
+    display: flex;
+    gap: 0.6rem;
+    padding: 2px;
+  }
+  .human-area:has(button:nth-of-type(10)) .human-hand { --card-cap: 11dvh; }
+}
+
+/* When the felt is too short for two card heights, put the trick in a row.
+   Keep a separate lane for the up-card so it never covers a play. */
+@container (height < 180px) {
+  .trick-area__current {
+    --slot: min(17cqw, 64cqh - 12px, 5rem);
+    --reveal-lane: 0px;
+  }
+  .face-up-card + .trick-area__current { --reveal-lane: min(19cqw, 6rem); }
+  .trick-area__plays {
+    display: flex;
+    align-items: center;
+    justify-content: space-around;
+    padding-inline-start: var(--reveal-lane);
+  }
+  .trick-play { position: static; transform: none; inline-size: 24%; min-inline-size: 0; }
+  .trick-play--left { order: 1; }
+  .trick-play--top { order: 2; }
+  .trick-play--right { order: 3; }
+  .trick-play--bottom { order: 4; }
+  .face-up-card {
+    inset: 50% auto auto 2%;
+    transform: translateY(-50%) rotate(-4deg);
+  }
+  .face-up-card .playing-card { --card-inline: min(13cqw, 48cqh, 4rem); }
 }
 
 /* Result screens replace the spatial table. Keep this definitive rule after every
    table breakpoint so named areas, fixed menu tracks, and the oval rim cannot leak in. */
 .game-table.game-table--result-screen {
-  zoom: 1;
+  min-block-size: 100svh;
   grid-template-areas: none;
   grid-template-columns: minmax(0, 1fr);
   grid-template-rows: none;
@@ -777,18 +813,13 @@
   overflow-x: visible;
 }
 
-/* Counter the two table zoom levels so the help target stays 44 CSS pixels. */
 .move-help {
-  position: fixed;
-  z-index: calc(var(--z-status) + 2);
-  inset-inline-end: max(0.75rem, env(safe-area-inset-right));
-  inset-block-end: max(0.75rem, env(safe-area-inset-bottom));
+  align-self: end;
   display: grid;
   place-items: center;
   inline-size: 2.75rem;
   block-size: 2.75rem;
   padding: 0;
-  zoom: 1.6;
   border: 2px solid var(--color-gold-bright);
   border-radius: 50%;
   color: var(--color-gold-bright);
@@ -803,14 +834,15 @@
   border-color: #e4fff5;
 }
 
-.human-hand { position: relative; }
+.human-hand:has(.move-hint:not(:empty)) { padding-block-start: 1.45rem; }
 .move-hint {
   position: absolute;
-  inset-block-start: 0.65rem;
+  inset-block-start: 0.15rem;
   inset-inline-start: 50%;
   transform: translateX(-50%);
   color: #a2ffe6;
-  font-size: 1.42rem;
+  white-space: nowrap;
+  font-size: 0.83rem;
   line-height: 1.25;
   font-weight: 800;
   text-align: center;
@@ -825,14 +857,14 @@
 
 .decision-button[data-suggested],
 .human-hand button[data-suggested] {
-  box-shadow: 0 0 0 0.2rem #092620, 0 0 0 0.5rem #78ffda, 0 0 1.6rem 0.4rem #53f3c383;
+  box-shadow: 0 0 0 2px #78ffda, inset 0 0 0 2px #092620, 0 0 1rem #53f3c383;
 }
 
-.human-hand button[data-suggested] { z-index: 2; translate: 0 -0.65rem; }
+.human-hand button[data-suggested] { z-index: 2; translate: 0 -2px; }
 .decision-button[data-suggested]::after {
   position: absolute;
   inset-block-start: -0.95rem;
-  inset-inline-end: -0.7rem;
+  inset-inline-end: 0;
   padding: 0.1rem 0.32rem;
   border-radius: 50%;
   color: #07251f;
@@ -841,12 +873,44 @@
   line-height: 1.15;
 }
 
-@media (max-width: 45rem) {
-  .move-help { zoom: 4; }
-  .move-hint {
-    inset-block-start: 50%;
-    inset-inline: 38rem 15rem;
-    transform: translateY(-50%);
-    font-size: 2.8rem;
+/* Keep the standings and Continue action together on smaller screens.
+   On short landscape displays reserve the right edge for the site menu. */
+@media (max-height: 58rem), (max-width: 40rem) {
+  .game-table.game-table--result-screen {
+    gap: 1.2dvh;
+    padding: 1.5vmin;
+    line-height: 1.15;
   }
+  .round-summary, .match-result { padding: 2vmin; border-width: 4px; }
+  .round-summary h1, .match-result h1 {
+    margin-block-end: 1.2dvh;
+    font-size: clamp(1.2rem, 4dvh, 2rem);
+  }
+  .round-summary__scores { gap: 0.75dvh; margin-block-end: 1.8dvh; }
+  .round-summary__player { padding: 1dvh 1.8vmin; gap: 4px; }
+  .round-summary__player h2, .round-summary__change, .match-result__announcement {
+    font-size: clamp(0.8rem, 2.65dvh, 1.2rem);
+  }
+  .round-summary__total { font-size: clamp(1rem, 3.4dvh, 1.7rem); }
+  .match-result__standings { margin-block: 1dvh; }
+  .match-result__standings li { padding: 0.9dvh 4px; }
+  .match-result__announcement { margin-block-end: 1dvh; }
+  .game-table--result-screen .button, .game-table--result-screen .game-menu__button {
+    min-inline-size: 0;
+    min-block-size: clamp(30px, 6dvh, 44px);
+    padding: 3px 6px;
+    font-size: clamp(0.7rem, 2vmin, 0.95rem);
+  }
+  .round-summary .round-summary__continue { min-inline-size: 7rem; }
+  .game-table--result-screen .menu-extra, .match-result__ornament { display: none; }
+  .game-table.game-table--result-screen > .game-menu {
+    display: flex;
+    gap: 3px;
+  }
+  .game-table--result-screen .game-menu__button { flex: 1; padding-inline: 1px; }
+}
+@media (max-height: 32rem) and (min-width: 30rem) {
+  .site-menu + .game-table.game-table--result-screen { padding: 4px 4.5rem 4px 4px; }
+  .match-result__standings li { font-size: 0.8rem; }
+  .round-summary__player { padding-block: 0.65dvh; }
 }

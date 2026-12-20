@@ -351,6 +351,7 @@ test('Hard help highlights trump, bid and a legal card without making a move', a
       phase === 'choose-trump' ? 'Choose Hearts' : /^(Bid|Play) /,
     );
     await expectNoDocumentOverflow(page);
+    await expect.poll(() => tableLayoutIssues(page)).toEqual([]);
     await screenshot(page, `hint-${phase}-${testInfo.project.name}.png`);
     const text = await page.locator('.move-hint').textContent();
     await help.click();
@@ -830,19 +831,62 @@ test('keeps the critical mobile flow contained with usable controls at 390px and
   await expectContained(page.locator('.home-screen__panel'));
 });
 
-test('fits the complete desktop table and full hand inside the viewport', async ({ page }, testInfo) => {
-  test.skip(testInfo.project.name !== 'desktop-chromium', 'desktop layout coverage');
+test('keeps all 15 cards and decisions on screen through resizing and rotation', async ({ page }, testInfo) => {
+  test.skip(testInfo.project.name !== 'desktop-chromium', 'resizes one live match across viewports');
 
   await openFresh(page, SEED_PATH);
   await page.getByRole('radio', { name: '1 → 15' }).check();
   await page.getByRole('button', { name: 'Easy' }).click();
-  await reachHumanPlayingRound(page, 15);
-  await page.evaluate(() => window.scrollTo(0, 0));
+  await reachHumanPlayingRound(page, 14);
+  await driveUntilPhase(page, 'round-result');
+  await page.getByRole('button', { name: 'Continue', exact: true }).click();
 
-  await expectNoDocumentOverflow(page);
-  await expectGameTableFitsViewport(page);
-  await expectHandFitsViewport(page.locator('.human-hand'));
+  for (const phase of ['bidding', 'playing'] as const) {
+    const turn = await reachHumanPhase(page, phase);
+    await expect(page.locator('.human-hand [data-card-id]')).toHaveCount(15);
+    if (phase === 'bidding') await expect(page.locator('.bid-panel button')).toHaveCount(16);
+
+    for (const [width, height] of [
+      [320, 480], [390, 664], [844, 390], [768, 1024], [1024, 768], [1280, 600], [1440, 900],
+    ]) {
+      await page.setViewportSize({ width, height });
+      await expect.poll(() => tableLayoutIssues(page), { message: `${phase} at ${width}×${height}` }).toEqual([]);
+      await expectNoDocumentOverflow(page);
+      await expectGameTableFitsViewport(page);
+      await expectHandFitsViewport(page.locator('.human-hand'));
+    }
+    await chooseFirstHumanAction(page, turn);
+  }
 });
+
+// Measure the contents as well as the page. Clipped or overlapping cards
+// can otherwise pass a test based on scrollHeight and scrollWidth alone.
+async function tableLayoutIssues(page: Page): Promise<string[]> {
+  return page.locator(
+    '.player-seat, .trick-play, .face-up-card, .game-menu button, .decision-button, .human-hand button, .move-help',
+  ).evaluateAll((elements) => {
+    const issues: string[] = [];
+    const bounds = elements.map((element) => element.getBoundingClientRect());
+    bounds.forEach((box, index) => {
+      const element = elements[index];
+      if (box.left < -0.5 || box.top < -0.5 || box.right > innerWidth + 0.5 || box.bottom > innerHeight + 0.5 ||
+          box.width < 1 || box.height < 1) {
+        issues.push(`Outside viewport: ${element.className}`);
+      }
+      if (element.matches('.human-hand button') && (box.width < 28 || box.height < 38)) {
+        issues.push('Card too small');
+      }
+      for (let other = 0; other < index; other++) {
+        const b = bounds[other];
+        if (Math.min(box.right, b.right) > Math.max(box.left, b.left) + 1 &&
+            Math.min(box.bottom, b.bottom) > Math.max(box.top, b.top) + 1) {
+          issues.push(`${element.className} overlaps ${elements[other].className}`);
+        }
+      }
+    });
+    return issues;
+  });
+}
 
 test('builds production assets beneath the GitHub Pages base', async ({}, testInfo) => {
   test.skip(testInfo.project.name !== 'desktop-chromium', 'single production build assertion');

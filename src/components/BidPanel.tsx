@@ -21,11 +21,12 @@ export function BidPanel({ actions, suggestedBid, locked = false, onAction }: Bi
             <button
               className="decision-button"
               key={`${action.playerId}-${action.bid}`}
+              aria-label={`Bid ${action.bid}`}
               data-suggested={suggestedBid === action.bid || undefined}
               type="button"
               onClick={() => onAction(action)}
             >
-              Bid {action.bid}
+              <span className="bid-prefix">Bid </span>{action.bid}
             </button>
           ))}
         </div>

@@ -1,3 +1,4 @@
+import { roundLimit } from '../game/format';
 import { opponentSelection } from '../game/opponents';
 import { useRef, useState } from 'react';
 
@@ -53,13 +54,17 @@ export function GameMenu({
   return (
     <>
       <div className="game-menu" role="group" aria-label="Game menu">
+        {state.phase !== 'round-result' && !matchComplete && (
+          <span className="table-round">Round <strong>{state.round} / {roundLimit(state.roundFormat)}</strong></span>
+        )}
         <button
           className="game-menu__button"
+          aria-label="Score Sheet"
           ref={scoreSheetButtonRef}
           type="button"
           onClick={() => setOpenPanel('scores')}
         >
-          Score Sheet
+          Score<span className="menu-extra"> Sheet</span>
         </button>
         <button
           className="game-menu__button"
@@ -86,8 +91,8 @@ export function GameMenu({
             Restart
           </button>
         ) : null}
-        <button className="game-menu__button" ref={homeButtonRef} type="button" onClick={requestHome}>
-          Return Home
+        <button className="game-menu__button" ref={homeButtonRef} aria-label="Return Home" type="button" onClick={requestHome}>
+          <span className="menu-extra">Return </span>Home
         </button>
       </div>
 

@@ -69,6 +69,7 @@ export function GameTable({
   const previousAudioStateRef = useRef(audioSnapshot(state));
   const players = scorePlayers(state);
   const localPlayer = players.find((player) => player.id === localPlayerId);
+  const hand = state.hands[localPlayerId];
   const opponents = players.filter((player) => player.id !== localPlayerId);
   const seatPositions = seatPositionsFor(localPlayerId);
   const activeDecisionPlayerId = isDecisionPhase(state.phase) ? state.activePlayerId : null;
@@ -165,7 +166,7 @@ export function GameTable({
 
   return (
     <main
-      className="game-table"
+      className="game-table game-table--live"
       aria-labelledby="game-table-heading"
       data-testid="game-state"
       data-phase={state.phase}
@@ -187,19 +188,6 @@ export function GameTable({
         onHome={onHome}
         showRestart={canRestartMatch}
       />
-
-      {helpAvailable && (
-        <button
-          type="button"
-          className="move-help"
-          title={`Get a hint from ${hintModelName}`}
-          aria-label={`Show hint from ${hintModelName}`}
-          aria-pressed={!!suggestion}
-          onClick={() => setHint(suggestion ? null : { state, action: hardHint(state) })}
-        >
-          <span aria-hidden="true">?</span>
-        </button>
-      )}
 
       <TrickArea
         plays={state.currentTrick}
@@ -250,16 +238,14 @@ export function GameTable({
           <div
             className="human-hand"
             role="group"
-            aria-label={`Your hand, ${state.hands[localPlayerId].length} ${
-              state.hands[localPlayerId].length === 1 ? 'card' : 'cards'
-            }`}
+            aria-label={`Your hand, ${hand.length} ${hand.length === 1 ? 'card' : 'cards'}`}
           >
             {helpAvailable && (
               <span className="move-hint" role="status" aria-live="polite">
                 {suggestion && hintLabel(state, suggestion)}
               </span>
             )}
-            {sortHandForDisplay(state.hands[localPlayerId]).map((card) => {
+            {sortHandForDisplay(hand).map((card) => {
               const action = localPlayAction(card, state, legalActions, localPlayerId);
               const canPlayNow = state.phase === 'playing' && state.activePlayerId === localPlayerId;
 
@@ -280,6 +266,18 @@ export function GameTable({
               );
             })}
           </div>
+          {helpAvailable && (
+            <button
+              type="button"
+              className="move-help"
+              title={`Get a hint from ${hintModelName}`}
+              aria-label={`Show hint from ${hintModelName}`}
+              aria-pressed={!!suggestion}
+              onClick={() => setHint(suggestion ? null : { state, action: hardHint(state) })}
+            >
+              <span aria-hidden="true">?</span>
+            </button>
+          )}
         </section>
       ) : null}
 

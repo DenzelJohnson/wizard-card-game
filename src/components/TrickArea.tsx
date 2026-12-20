@@ -34,7 +34,7 @@ export function TrickArea({
 
   return (
     <section className="trick-area" aria-labelledby="current-trick-heading">
-      <h2 id="current-trick-heading">Current trick</h2>
+      <h2 className="sr-only" id="current-trick-heading">Current trick</h2>
       <div
         className={`trick-area__surface ${
           revealPlacement === 'dealer'
@@ -64,6 +64,8 @@ export function TrickArea({
             {players.map((player) => {
               const play = playsByPlayer.get(player.id);
               const position = seatPositions[player.id];
+              // Keep duplicate numbers visible when a long model name is ellipsized.
+              const [name, number] = player.name.split(/(?= #\d+$)/);
 
               return (
                 <li
@@ -76,7 +78,9 @@ export function TrickArea({
                       : `${player.name} played ${cardName(play.card)}`
                   }
                 >
-                  <span className="trick-play__name" aria-hidden="true">{player.name}</span>
+                  <span className="trick-play__name" aria-hidden="true">
+                    <span>{name}</span>{number}
+                  </span>
                   {play === undefined ? (
                     <span className="trick-play__empty" aria-hidden="true" />
                   ) : (
