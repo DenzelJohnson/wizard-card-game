@@ -16,6 +16,8 @@ interface Exports {
   init(): void;
   choose(): number;
   estimate?(): number;
+  parameters?(): number;
+  fitHeads?(): void;
 }
 type Simulator = { frame: Int32Array; choose: () => number; estimate?: () => number };
 const simulators = new Map<Version, Simulator>();
@@ -50,7 +52,7 @@ function engine(version: Version): Simulator {
   return sim;
 }
 
-export function loadSimulator(binary: Uint8Array<ArrayBuffer>) {
+export function loadSimulator(binary: Uint8Array<ArrayBuffer>, extra?: number[]) {
   const code = new WebAssembly.Module(binary);
   const wasm = new WebAssembly.Instance(code, { env: { tanh: Math.tanh, exp: Math.exp } })
     .exports as unknown as Exports;
@@ -60,6 +62,12 @@ export function loadSimulator(binary: Uint8Array<ArrayBuffer>) {
     packed.set(w, 2112 * i);
   });
   wasm.init();
+  if (extra) {
+    if (!wasm.parameters || !wasm.fitHeads || extra.length !== 2144)
+      throw Error('Incompatible contract model');
+    new Float32Array(wasm.memory.buffer, wasm.parameters(), extra.length).set(extra);
+    wasm.fitHeads();
+  }
   const sim = {
     estimate: wasm.estimate,
     frame: new Int32Array(wasm.memory.buffer, wasm.frame(), 1024),

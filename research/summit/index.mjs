@@ -6,3 +6,12 @@ export function summit(view, seed, samples = 64) {
   simulator ??= loadSimulator(readFileSync(new URL('./lookahead.wasm', import.meta.url)));
   return ascent(view, seed, samples, 3, simulator);
 }
+
+let trained;
+export function contract(view, seed, samples = 64) {
+  trained ??= loadSimulator(
+    readFileSync(new URL('./contract.wasm', import.meta.url)),
+    JSON.parse(readFileSync(new URL('../weights/summit.json', import.meta.url), 'utf8')),
+  );
+  return ascent(view, seed, samples, 3, trained);
+}

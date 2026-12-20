@@ -59,3 +59,44 @@ for k in {0..19}; do
 done
 python3.12 -m wizard_ai.summit 4 50650347592 --root runs/reproduction/4 --pack --replay
 ```
+
+## Candidate 5
+
+[Counterfactual planner and bid estimates](../research/summit/contract.h) ·
+[Data generator](summit-data.mjs) · [Training code](summit.py) ·
+[Training measurements](../reports/summit-training.json)
+
+The second challenger keeps the two-step search and adds a 32-unit
+network with two outputs for each possible bid. One estimates the probability
+of matching it exactly and the other estimates the resulting points. The
+model was trained on observed outcomes from 32,768 self-play matches,
+split by match into 24,576 training, 4,096 validation and 4,096 held-out
+games. All seats used general self-play policies with randomized bidding
+and play. The production opponents and competition schedules were excluded.
+The labels come from realized hands. They estimate tendencies under the
+training policies and are not exact counterfactual values.
+
+For each unknown seat the planner starts with the same mixture of four
+preferences for points, exactness, higher bids and lower bids. It updates
+these likelihoods from completed hands in this match alone. They inform
+simulations of secret bids, the relative probability of unseen hands after
+the reveal and the expected future scores of each rival. The learned
+preference for our own bid fades as the match ends. Final-round utility
+keeps the same split-win objective.
+
+To regenerate the training data in a fresh directory and fit the network
+with NumPy and PyTorch installed, run
+
+```sh
+mkdir -p runs/summit/train
+for k in 0 1 2 3; do
+  node --experimental-strip-types training/summit-data.mjs runs/summit/train "$k" &
+done
+wait
+python -m training.summit runs/summit/train
+sh research/summit/build.sh
+```
+
+Use the checked-in `contract.wasm` and `research/weights/summit.json`
+for an exact replay. Use the candidate number and trial ID listed in the
+[trial record](../reports/summit-runs.json) in place of the example above.

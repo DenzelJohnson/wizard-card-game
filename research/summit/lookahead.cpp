@@ -165,7 +165,15 @@ void calibrate(Objective &obj, const Public &p, Profile *players) {
   double win = 1 / denom;
   obj.factor = obj.scale / max(.012, win * (1 - win));
 }
+#ifdef CONTRACT
+#include "contract.h"
+#endif
 extern "C" int choose() {
+#ifdef CONTRACT
+  Preferences preferences[4];
+  for (auto &model : preferences)
+    model.reset();
+#endif
   // Discard all previous scratch state, even on repeated calls in one game.
   for (auto &v : table)
     v.stamp = 0;
@@ -179,8 +187,12 @@ extern "C" int choose() {
   for (int i = 1; i <= io[4]; i++) {
     trace.parse(io + 8 + 52 * i);
     for (int s = 0; s < 4; s++)
-      if (s != me)
+      if (s != me) {
         seats[s].observe(trace, s);
+#ifdef CONTRACT
+        preferences[s].update(trace, s);
+#endif
+      }
   }
   for (auto &r : seats)
     r.fit();
@@ -200,6 +212,27 @@ extern "C" int choose() {
   Objective obj;
   obj.init(p, me, seats);
   calibrate(obj, p, seats);
+#ifdef CONTRACT
+  Values estimates;
+  if (bid)
+    estimates.read(p, own, me);
+  if (p.round < 13) {
+    // Account for persistent costly choices, while shrinking the adjustment
+    // toward zero on very short histories.
+    double denom = 0;
+    for (int s = 0; s < 4; s++) {
+      auto &pr = preferences[s];
+      if (s != me) {
+        double deviation =
+            (pr.excess - 2.5 * pr.observations) / (6 + pr.observations);
+        obj.adjusted[s] -= (13 - p.round) * max(-1.5, min(5., deviation));
+      }
+      denom += fast_exp((obj.adjusted[s] - obj.adjusted[me]) / obj.scale);
+    }
+    double win = 1 / denom;
+    obj.factor = obj.scale / max(.012, win * (1 - win));
+  }
+#endif
   Deck deck;
   deck.fill(trace, own);
   int count = min(B, base * (bid ? 12 : 10) * (p.round == 13 ? 2 : 1));
@@ -208,6 +241,12 @@ extern "C" int choose() {
     for (int s = 0; s < 4; s++)
       if (s != me)
         deck.prepare(trace, seats[s], s, rand, min(B, 3 * count));
+#ifdef CONTRACT
+  if (!bid)
+    for (int s = 0; s < 4; s++)
+      if (s != me)
+        preferences[s].condition(trace, seats[s], s);
+#endif
   double sums[8] = {};
   int done = 0;
   for (int i = 0; i < count; i++) {
@@ -230,7 +269,11 @@ extern "C" int choose() {
             remaining = -1;
             break;
           }
+#ifdef CONTRACT
+          w.bids[s] = preferences[s].bid(p, h, s, seats[s], rand);
+#else
           w.bids[s] = seats[s].bid(forecast(p, h, s), p.size, rand);
+#endif
         }
       if (remaining < 0) {
         --i;
@@ -286,6 +329,14 @@ extern "C" int choose() {
           sums[i] / done +
           bonus *
               (fast_exp((actions.v[i] - actions.v[fav]) / (bid ? 6. : 1.)) - 1);
+#ifdef CONTRACT
+      // The empirical bid prior fades away as the remaining game shortens.
+      // On hand 13 only simulated relative finish matters.
+      if (bid && p.round < 13) {
+        double influence = .28 * min(1., (13 - p.round) / 4.);
+        value += influence * (estimates.value[i] + 5 * estimates.p[i]);
+      }
+#endif
       if (value > high || (value == high && i == fav)) {
         high = value;
         best = i;
