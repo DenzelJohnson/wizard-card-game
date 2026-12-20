@@ -436,7 +436,9 @@ export function useOnlineGame(options: OnlineGameOptions = {}): OnlineGameContro
       return;
     }
     if (current.phase === 'trick-result') {
-      const timer = setTimeout(() => applyHostAction({ type: 'ACKNOWLEDGE_TRICK' }), trickMs);
+      // Only Amazo uses public card play from previous rounds.
+      const retainTricks = Object.values(roomComputers(currentRoom)).includes('amazo-2');
+      const timer = setTimeout(() => applyHostAction({ type: 'ACKNOWLEDGE_TRICK', retainTricks }), trickMs);
       return () => clearTimeout(timer);
     }
 

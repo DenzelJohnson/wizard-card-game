@@ -5,7 +5,17 @@ import { ROUND_FORMAT_KEY } from '../storage/roundFormat';
 import { standings } from '../../reports/phase9-ranking.json';
 import { AISetup } from './HomeScreen';
 
-const leaders = standings.slice(0, 8);
+const leaders = [
+  { name: 'darwin-2', label: 'Darwin II', detail: 'Against different styles of humans' },
+  { name: 'move-selector', label: 'Darwin', detail: 'Move Scout', places: ['#4', '#2', '#2'] },
+  { name: 'amazo-2', label: 'Amazo S2', detail: 'All Around Balanced' },
+  { name: 'council-t', label: 'Hiruzen', detail: 'Against other AIs' },
+  { name: 'zero-2', label: 'Doctor Strange', detail: 'Zero G2', places: ['#1', '#7', '#DNQ'] },
+  { name: 'roles-tb', label: 'Blackbeard', detail: 'Trump & Bid Experts', places: ['#5', '#4', '#1'] },
+  { name: 'roles-b', label: 'The Penguin', detail: 'Bid Expert / Ensemble Play', places: ['#2', '#5', '#6'] },
+  { name: 'council-b', label: 'Kabuto', detail: 'A specialist sets the bid' },
+  { name: 'ensemble', label: 'Council of Wells', detail: 'Expert Vote', places: ['#8', '#1', '#5'] },
+];
 
 function renderSetup(overrides: Partial<React.ComponentProps<typeof AISetup>> = {}) {
   const props: React.ComponentProps<typeof AISetup> = {
@@ -102,12 +112,12 @@ describe('AISetup', () => {
     expect(props.onStart).toHaveBeenCalledWith('medium', 'statistical', 'seven');
   });
 
-  it('lists exactly the eight leaders with the requested rank-based flames', () => {
+  it('lists exactly the nine Hard models in order with their flame ratings', () => {
     const props = renderSetup();
     fireEvent.click(screen.getByRole('button', { name: 'Hard' }));
     const select = screen.getByRole('combobox', { name: 'Opponent model' });
     expect(select).toHaveValue(leaders[0].name);
-    const levels = [5, 4, 3, 3, 2, 2, 1, 1];
+    const levels = [5, 4, 4, 3, 3, 3, 2, 2, 1];
     const options = screen.getAllByRole('option') as HTMLOptionElement[];
     expect(options.map((option) => option.value)).toEqual(leaders.map((row) => row.name));
     expect(options.map((option) => option.textContent)).toEqual(
@@ -117,15 +127,13 @@ describe('AISetup', () => {
     expect(props.onStart).toHaveBeenCalledWith('hard', leaders[0].name);
   });
 
-  it.each(leaders)('shows rank and starts the chosen policy for $name', (row) => {
+  it.each(leaders)('shows the profile and starts the chosen policy for $name', (row) => {
     const props = renderSetup();
     fireEvent.click(screen.getByRole('button', { name: 'Hard' }));
     fireEvent.change(screen.getByRole('combobox'), { target: { value: row.name } });
-    expect(screen.getByRole('link', { name: /benchmark rankings/ })).toHaveTextContent(
-      'Rank ' + row.rank + ' of 52',
-    );
-    expect(screen.getByText(/win share/)).toHaveTextContent((row.win_share * 100).toFixed(2) + '%');
-    expect(screen.getByText(/1,088 games against 51 opponents/)).toBeVisible();
+    expect(screen.getByRole('dialog')).toHaveTextContent(row.detail);
+    expect(screen.queryByText(/win share/)).toBeNull();
+    expect(screen.queryAllByRole('definition').map((el) => el.textContent)).toEqual(row.places ?? []);
     fireEvent.click(screen.getByRole('button', { name: 'Start Hard match' }));
     expect(props.onStart).toHaveBeenCalledWith('hard', row.name);
   });

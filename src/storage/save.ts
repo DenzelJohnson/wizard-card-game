@@ -173,7 +173,7 @@ function isStructurallyValidGameStateV1(
     !isCompletedTricks(value.completedTricks, size) ||
     !isPlayerIntegers(value.tricksWon, 0, size) ||
     !isPlayerIntegers(value.scores) ||
-    !isRoundScores(value.roundScores, value.round, roundFormat) ||
+    !isRoundScores(value.roundScores, value.round, roundFormat, value.hardModel === 'amazo-2') ||
     !isEvents(value.events)
   ) {
     return false;
@@ -254,15 +254,22 @@ function isPlayerIntegers(value: unknown, minimum = Number.MIN_SAFE_INTEGER, max
   return isPlayerRecord(value, (item) => isIntegerInRange(item, minimum, maximum));
 }
 
-function isRoundScores(value: unknown, currentRound: number, roundFormat: GameState['roundFormat']): boolean {
+function isRoundScores(
+  value: unknown,
+  currentRound: number,
+  roundFormat: GameState['roundFormat'],
+  retainTricks: boolean,
+): boolean {
   if (!Array.isArray(value) || value.length > MAX_ROUNDS) {
     return false;
   }
 
+  const keys = ['round', 'trump', 'players'];
+  if (retainTricks) keys.push('completedTricks');
   return value.every((record) => {
     if (
       !isRecord(record) ||
-      !hasExactKeys(record, ['round', 'trump', 'players']) ||
+      !hasExactKeys(record, keys) ||
       !isIntegerInRange(record.round, 1, currentRound) ||
       !(record.trump === null || isSuit(record.trump)) ||
       !Array.isArray(record.players) ||
@@ -272,6 +279,11 @@ function isRoundScores(value: unknown, currentRound: number, roundFormat: GameSt
     }
 
     const size = handSize({ roundFormat, round: record.round });
+    if (retainTricks && (
+      !Array.isArray(record.completedTricks) ||
+      record.completedTricks.length !== size ||
+      !isCompletedTricks(record.completedTricks, size)
+    )) return false;
     return record.players.every((score, index) => {
       if (!isRecord(score) || !hasExactKeys(score, ['playerId', 'bid', 'tricks', 'delta', 'cumulative'])) {
         return false;

@@ -3,7 +3,7 @@ import { catalog, mediumModels } from '../ai/catalog';
 import type { Model } from '../ai/engine';
 import { useRef, useState } from 'react';
 import { AccessibleDialog } from './AccessibleDialog';
-import { ModelOptions, flames, hardModels } from './ModelOptions';
+import { ModelOptions, ModelProfile, flames, hardModels } from './ModelOptions';
 import type { Destination } from './SiteMenu';
 import { StorageWarning } from './StorageWarning';
 import type { Difficulty, RoundFormat } from '../game/types';
@@ -73,7 +73,7 @@ export function AISetup({
   const mode = openDialog === 'medium' ? 'medium' : 'hard';
   const model = selected[mode];
   const options = mode === 'medium' ? mediumModels : hardModels;
-  const result = standings.find((row) => row.name === model);
+  const result = mode === 'medium' && standings.find((row) => row.name === model);
   const newGameTriggerRef = useRef<HTMLButtonElement>(null);
   const cancelButtonRef = useRef<HTMLButtonElement>(null);
   const [pendingDifficulty, setPendingDifficulty] = useState<Difficulty>('easy');
@@ -211,7 +211,7 @@ export function AISetup({
           </select>
         </div>
         <div id="opponent-details" aria-live="polite">
-          <p>{catalog[model].description}</p>
+          <ModelProfile model={model} />
           {result && (
             <p className="model-result">
               <a

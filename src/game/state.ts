@@ -146,7 +146,7 @@ function transitionGame(state: GameState, action: GameAction): GameState {
   }
 
   if (state.phase === 'trick-result' && action.type === 'ACKNOWLEDGE_TRICK') {
-    return acknowledgeTrick(state);
+    return acknowledgeTrick(state, action.retainTricks ?? state.hardModel === 'amazo-2');
   }
 
   if (state.phase === 'round-result' && action.type === 'ACKNOWLEDGE_ROUND') {
@@ -239,7 +239,7 @@ function playCard(state: GameState, playerId: PlayerId, cardId: string): GameSta
   );
 }
 
-function acknowledgeTrick(state: GameState): GameState {
+function acknowledgeTrick(state: GameState, retainTricks: boolean): GameState {
   if (state.currentTrick.length !== PLAYER_IDS.length || state.activePlayerId === null) {
     return state;
   }
@@ -282,7 +282,12 @@ function acknowledgeTrick(state: GameState): GameState {
       scores,
       roundScores: [
         ...state.roundScores,
-        { round: state.round, trump: state.trump, players: roundPlayers },
+        {
+          round: state.round,
+          trump: state.trump,
+          players: roundPlayers,
+          ...(retainTricks ? { completedTricks } : {}),
+        },
       ],
     },
     `Round ${state.round} scored.`,

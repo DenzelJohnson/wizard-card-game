@@ -58,7 +58,8 @@ class EngineTests(unittest.TestCase):
         )
         rankings = Path(__file__).resolve().parents[1] / "reports/phase9-ranking.json"
         leaders = json.loads(rankings.read_text())["standings"][:8]
-        self.assertCountEqual(json.loads(ids), set(CANDIDATES) | {r["name"] for r in leaders})
+        additions = {"darwin-2", "amazo-2", "council-t", "council-b"}
+        self.assertCountEqual(json.loads(ids), set(CANDIDATES) | {r["name"] for r in leaders} | additions)
 
     def test_matched_panel_rotates_the_same_schedule(self):
         from wizard_ai.panel import CANDIDATES, run

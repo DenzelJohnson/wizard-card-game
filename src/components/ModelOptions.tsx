@@ -1,11 +1,10 @@
-import { standings } from '../../reports/phase9-ranking.json';
 import { catalog, hardModels, mediumModels } from '../ai/catalog';
 import type { Model } from '../ai/engine';
 
 export { hardModels };
 
 export function flames(model: Model) {
-  const count = standings.find((row) => row.name === model)?.flames ?? 0;
+  const count = catalog[model].flames ?? 0;
   return count ? ' ' + '🔥'.repeat(count) : '';
 }
 
@@ -17,4 +16,30 @@ export function ModelOptions({ mode }: { mode: 'medium' | 'hard' }) {
       {flames(id)}
     </option>
   ));
+}
+
+const leagues = ['Open League S1', 'Champions League S1', 'Champions League S2'];
+
+export function ModelProfile({ model }: { model: Model }) {
+  const { specialty, description, strength, accolades } = catalog[model];
+  return (
+    <div className="model-profile">
+      {specialty && <strong>{specialty}</strong>}
+      <p>{description}</p>
+      {strength && <p><strong>Strengths</strong> · {strength}</p>}
+      {accolades && (
+        <div className="model-accolades">
+          <strong>Accolades</strong>
+          <dl>
+            {accolades.map((place, i) => (
+              <div key={leagues[i]}>
+                <dt>{leagues[i]}</dt>
+                <dd>{place}</dd>
+              </div>
+            ))}
+          </dl>
+        </div>
+      )}
+    </div>
+  );
 }
