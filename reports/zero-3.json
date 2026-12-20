@@ -1,0 +1,40 @@
+{
+  "generation": 3,
+  "self_play": {
+    "seed": 7030000,
+    "games": 1536,
+    "budget": 12,
+    "rows": 305313,
+    "simulations": 3662400,
+    "expanded": 2466147,
+    "forced": 113825,
+    "empty": 113,
+    "hits": 53221
+  },
+  "validation": {
+    "seed": 7035000,
+    "games": 128,
+    "budget": 12,
+    "rows": 25330,
+    "simulations": 303780,
+    "expanded": 204464,
+    "forced": 9595,
+    "empty": 15,
+    "hits": 4455
+  },
+  "before": {
+    "visit_cross_entropy": 0.7699356079101562,
+    "value_bce": 0.39943981170654297,
+    "value_mse": 0.12642504274845123,
+    "visit_top_agreement": 0.8525858521461487
+  },
+  "epochs": 5,
+  "parameters": 2330,
+  "after": {
+    "visit_cross_entropy": 0.7682923078536987,
+    "value_bce": 0.3988996744155884,
+    "value_mse": 0.12644560635089874,
+    "visit_top_agreement": 0.8532175421714783
+  },
+  "sha256": "7f2da8be254e54f9cfb2bf925d995dd01d78a00813c6b15a6cb6cb7fccb2b00c"
+}

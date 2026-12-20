@@ -26,3 +26,17 @@ Use Node 24, Python 3.12 and [training dependencies](requirements.txt). Supply e
 npx vitest run research/zero.test.ts
 python3.12 -m wizard_ai.challenge league-hybrid-dqn zero-0 zero-1 zero-2 zero-3 --out runs/search-screen --workers 2
 ```
+
+## Observed training results
+
+The three runs produced 914,450 voluntary actions, 10,969,188 training trajectories and 7,381,323 expanded nodes. On 351 decisions (0.038%) no legal world passed rejection within the draw budget. The network still supplied a distribution over legal actions. All three saved checkpoints passed the Python to TypeScript parity check.
+
+Each row compares the parent with the fitted checkpoint on the same 128 fresh validation games for that generation. Validation deals and the policies generating them differ between rows. Lower is better in both columns.
+
+| Generation | Visit cross-entropy before → after | Match-credit MSE before → after |
+| --- | ---: | ---: |
+| [1](../reports/zero-1.json) | 0.77070 → 0.76525 | 0.12876 → 0.12688 |
+| [2](../reports/zero-2.json) | 0.76889 → 0.76563 | 0.13498 → 0.13442 |
+| [3](../reports/zero-3.json) | 0.76994 → 0.76829 | 0.12643 → 0.12645 |
+
+The policy targets became slightly easier to predict after each update. Value error rose slightly on the third update. The tournament uses every generation, including the untrained residual baseline.
