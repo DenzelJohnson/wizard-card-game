@@ -36,7 +36,7 @@ export const models = [
 export type Model = (typeof models)[number];
 
 // Pair trump selection and search guidance with the same frozen checkpoint.
-type Guide = { kind: 'ppo'; weights: typeof actor } | { kind: 'dqn'; weights: typeof network };
+export type Guide = { kind: 'ppo'; weights: typeof actor } | { kind: 'dqn'; weights: typeof network };
 const guides: Partial<Record<Model, Guide>> = {
   'hybrid-ppo': { kind: 'ppo', weights: actor },
   'hybrid-dqn': { kind: 'dqn', weights: network },
@@ -47,7 +47,7 @@ const guides: Partial<Record<Model, Guide>> = {
 // Score only the legal root actions. Never encode a sampled opponent hand.
 // Temperatures put typical PPO logit gaps and DQN value gaps on similar
 // scales. The maximum adjustment is one trick bonus in hand points.
-function preferences(guide: Guide, v: View, options: number[]) {
+export function preferences(guide: Guide, v: View, options: number[]) {
   const x = new Float32Array(INPUT);
   encode(v, options, x);
   const ppo = guide.kind === 'ppo';

@@ -13,7 +13,7 @@ import {
 } from './rules.ts';
 import { estimate, tactic, chooseSuit } from './baselines.ts';
 
-interface World {
+export interface World {
   hands: number[][];
   bids: number[];
   styles: number[];
@@ -22,7 +22,20 @@ interface World {
 
 // Rebuild remaining holdings from public facts only. The unused stock matters:
 // especially in short hands, most unseen cards belong to nobody at the table.
-function draw(v: View, random: Random, rich: boolean) {
+export interface SearchOptions {
+  // The observer sees only public outcomes and their own candidate bid.
+  payoff?: (target: number, bids: number[], won: number[]) => number;
+  likelihood?: (sample: number[][]) => number;
+  // A terminal match outcome may override a heuristic preference completely.
+  terminal?: boolean;
+}
+
+export function draw(
+  v: View,
+  random: Random,
+  rich: boolean,
+  likelihood?: SearchOptions['likelihood'],
+) {
   const masks = voids(v),
     unseen = pool(v);
   const shown: number[][] = [[], [], [], []];
@@ -55,12 +68,14 @@ function draw(v: View, random: Random, rich: boolean) {
       const expected = estimate(openingHand, v.trump, s === opening);
       if (rich) {
         // Bids and a dealer's trump choice are soft evidence, never hard constraints.
-        if (v.bids.length) weight /= 1 + 1.4 * (v.bids[s] - expected) ** 2;
-        if (s === dealer && v.up === W && chooseSuit(openingHand) !== v.trump) weight *= 0.38;
+        if (!likelihood && v.bids.length) weight /= 1 + 1.4 * (v.bids[s] - expected) ** 2;
+        if (!likelihood && s === dealer && v.up === W && chooseSuit(openingHand) !== v.trump)
+          weight *= 0.38;
         styles[s] = random();
       }
       if (!v.bids.length) bids[s] = expected;
     }
+    if (likelihood) weight = likelihood(hands);
     return { hands, bids, styles, weight };
   };
 }
@@ -90,7 +105,13 @@ function uct(node: Node, actions: number[], fallback: number, prior?: ReadonlyMa
 // Single-observer information-set MCTS. Nodes represent our future decisions
 // after a public play sequence. Opponents are stochastic environment steps.
 // Neither the tree key nor the selection rule sees the sampled hidden hands.
-function finish(v: View, world: World, action: number, tree?: Tree): number {
+function finish(
+  v: View,
+  world: World,
+  action: number,
+  tree?: Tree,
+  payoff?: SearchOptions['payoff'],
+): number {
   const hands = world.hands.map((h) => h.slice()),
     won = v.won.slice();
   const bidding = v.phase === 'bid',
@@ -150,7 +171,7 @@ function finish(v: View, world: World, action: number, tree?: Tree): number {
       table = [];
     }
   }
-  const points = score(target, won[v.seat]);
+  const points = payoff ? payoff(target, world.bids, won) : score(target, won[v.seat]);
   for (const e of edges) update(e, points, world.weight);
   return points;
 }
@@ -169,15 +190,16 @@ export function search(
   samples: number,
   mode: 'statistical' | 'flat' | 'math',
   prior?: ReadonlyMap<number, number>,
+  options?: SearchOptions,
 ): number {
   const rich = mode !== 'statistical';
   const tree: Tree | undefined =
     mode === 'math' && v.phase === 'play' && v.hand.length >= 4 ? new Map() : undefined;
   // Use the same bounded preference to allocate root visits and rank the
-  // finished estimates. Rollout scores and deeper nodes stay in game points.
+  // finished estimates. The prior does not change the rollout payoff.
   const first = prior ? best(choices, (a) => prior.get(a)!) : fallback;
   const root: Node = new Map();
-  const sample = draw(v, random, rich);
+  const sample = draw(v, random, rich, options?.likelihood);
   let count = 0,
     mass = 0;
   for (let tries = 0; tries < 12 * samples && count < samples; tries++) {
@@ -190,13 +212,14 @@ export function search(
     for (const action of tree ? [uct(root, choices, first, prior)] : choices) {
       const edge = root.get(action) ?? { visits: 0, sum: 0, mass: 0 };
       root.set(action, edge);
-      update(edge, finish(v, world, action, tree), world.weight);
+      update(edge, finish(v, world, action, tree, options?.payoff), world.weight);
     }
   }
   if (!count) return first;
   return best(choices, (c) => {
     const edge = root.get(c);
     if (!edge) return -Infinity;
+    if (options?.terminal) return edge.sum / edge.mass;
     const estimate = (edge.sum + (c === fallback ? (20 * mass) / count : 0)) / edge.mass;
     return estimate + (prior?.get(c) ?? 0);
   });

@@ -1,0 +1,74 @@
+{
+  "seed": 4100000,
+  "train": 20000,
+  "validation": 4000,
+  "players": [
+    "ppo",
+    "dqn",
+    "league-ppo",
+    "league-dqn"
+  ],
+  "uniformNLL": 1.3862943611198906,
+  "fits": [
+    {
+      "afterRound": 1,
+      "scale": 47.3957,
+      "validationNLL": 1.307730001321655
+    },
+    {
+      "afterRound": 2,
+      "scale": 45.548,
+      "validationNLL": 1.2301599991527308
+    },
+    {
+      "afterRound": 3,
+      "scale": 42.5227,
+      "validationNLL": 1.1539733506234933
+    },
+    {
+      "afterRound": 4,
+      "scale": 40.3881,
+      "validationNLL": 1.0875303147870035
+    },
+    {
+      "afterRound": 5,
+      "scale": 38.6811,
+      "validationNLL": 1.0293138569244118
+    },
+    {
+      "afterRound": 6,
+      "scale": 37.3511,
+      "validationNLL": 0.9862638838991213
+    },
+    {
+      "afterRound": 7,
+      "scale": 36.4884,
+      "validationNLL": 0.9615159618786171
+    },
+    {
+      "afterRound": 8,
+      "scale": 34.4993,
+      "validationNLL": 0.9079122240288119
+    },
+    {
+      "afterRound": 9,
+      "scale": 31.8445,
+      "validationNLL": 0.8510426263634602
+    },
+    {
+      "afterRound": 10,
+      "scale": 28.6255,
+      "validationNLL": 0.7678326621329163
+    },
+    {
+      "afterRound": 11,
+      "scale": 24.5354,
+      "validationNLL": 0.6424487334877671
+    },
+    {
+      "afterRound": 12,
+      "scale": 18.0981,
+      "validationNLL": 0.4760406199360152
+    }
+  ]
+}
