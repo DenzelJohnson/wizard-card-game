@@ -98,3 +98,45 @@ describe('hidden information policies', () => {
     }
   });
 });
+
+describe('hybrid decisions', () => {
+  const noSampling = () => {
+    throw new Error('Unexpected random deal');
+  };
+
+  it.each(['hybrid-ppo', 'hybrid-dqn'] as const)('%s keeps exact and forced decisions', (id) => {
+    const one = { ...view, hand: [31], up: 53 };
+    expect(decide(id, one, noSampling)).toBe(0);
+    const ending: View = {
+      ...view,
+      phase: 'play',
+      leader: 1,
+      hand: [27, 52],
+      table: [13, 14, 15],
+      bids: [1, 0, 1, 0],
+    };
+    expect(decide(id, ending, noSampling)).toBe(decide('math', ending, noSampling));
+    expect(decide(id, { ...ending, hand: [18, 27] }, noSampling)).toBe(18);
+  });
+
+  it('can accept or overturn a learned bid on the same sampled deals', () => {
+    const players = ['math', 'ppo', 'dqn', 'hybrid-ppo', 'hybrid-dqn'] as const;
+    const bids = (hand: number[], up: number, trump: number) =>
+      players.map((id) => decide(id, { ...view, hand, up, trump }, rng(92)));
+    expect(bids([5, 13, 15, 24, 35], 1, 0)).toEqual([0, 1, 1, 1, 1]);
+    expect(bids([1, 32, 40, 50, 51], 21, 1)).toEqual([0, 1, 1, 0, 0]);
+    expect(bids([6, 14, 23, 51, 53], 53, 1)).toEqual([3, 3, 2, 3, 2]);
+  });
+
+  it('can find distinct plays even when both networks prefer the same card', () => {
+    const v: View = {
+      ...view,
+      phase: 'play',
+      hand: [13, 17, 18, 46, 51],
+      up: 28,
+      bids: [1, 1, 1, 1],
+    };
+    const players = ['math', 'ppo', 'dqn', 'hybrid-ppo', 'hybrid-dqn'] as const;
+    expect(players.map((id) => decide(id, v, rng(92)))).toEqual([17, 51, 51, 18, 13]);
+  });
+});

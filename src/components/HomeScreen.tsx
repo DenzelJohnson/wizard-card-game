@@ -1,5 +1,5 @@
-import { standings } from '../../reports/dqn-panel.json';
-import { catalog, planned } from '../ai/catalog';
+import { standings } from '../../reports/hybrids-panel.json';
+import { catalog } from '../ai/catalog';
 import { models, type Model } from '../ai/engine';
 import { useRef, useState } from 'react';
 import { AccessibleDialog } from './AccessibleDialog';
@@ -185,20 +185,11 @@ export function HomeScreen({
           aria-describedby="opponent-details"
           onChange={(event) => setModel(event.currentTarget.value as Model)}
         >
-          <optgroup label="Available">
-            {models.map((id) => (
-              <option key={id} value={id}>
-                {catalog[id].name}
-              </option>
-            ))}
-          </optgroup>
-          <optgroup label="Planned · not trained yet">
-            {planned.map((name) => (
-              <option key={name} disabled>
-                {name}
-              </option>
-            ))}
-          </optgroup>
+          {models.map((id) => (
+            <option key={id} value={id}>
+              {catalog[id].name}
+            </option>
+          ))}
         </select>
         <div id="opponent-details" aria-live="polite">
           <strong>{catalog[model].name}</strong>
@@ -206,7 +197,7 @@ export function HomeScreen({
           {result && (
             <p className="model-result">
               <a
-                href="https://github.com/DenzelJohnson/wizard-card-game/blob/main/reports/dqn.md"
+                href="https://github.com/DenzelJohnson/wizard-card-game/blob/main/reports/hybrids.md"
                 target="_blank"
                 rel="noopener noreferrer"
                 aria-label={`Rank ${rank} of ${standings.length} · See benchmark rankings on GitHub (opens in a new tab)`}

@@ -1,6 +1,6 @@
 # Wizard AI · Progress and evaluation
 
-[Play Hard mode](https://denzeljohnson.github.io/wizard-card-game/) · [Current rankings](reports/dqn.md)
+[Play Hard mode](https://denzeljohnson.github.io/wizard-card-game/) · [Current rankings](reports/hybrids.md)
 
 | Stage | Status | Evidence |
 | --- | --- | --- |
@@ -9,7 +9,7 @@
 | 2.5 · Mathematical engine | Complete | [24,400 verified games](reports/phase-25.md), 12 playable Hard choices and [browser tests](e2e/wizard.spec.ts) |
 | 3 · Self-play PPO | Complete | [89,600 training matches and 12,000 tournament games](reports/phase-3.md) |
 | Self-play DQN | Complete | [89,600 training matches, 11,200 benchmark games and 4,800 direct games](reports/dqn.md) |
-| Hybrid | Planned | Test learned estimates alongside mathematical search |
+| Mathematical/PPO and Mathematical/DQN | Complete | [12,800 benchmark games and 5,600 direct games](reports/hybrids.md) |
 | Human evaluation and analysis | Planned | Measure performance against expert players and add decision analysis |
 
 The non-learning policies set a target for training. Preserve the seeds and results of
@@ -26,19 +26,22 @@ The browser and the tournament use the same [DQN network](src/ai/engine/dqn-netw
 and [PPO actor](src/ai/engine/ppo-actor.json). Training dependencies are optional.
 See the [DQN instructions](training/DQN.md) and [PPO instructions](training/README.md).
 
-The [current panel](reports/dqn-panel.json) drives the Hard picker. In the
-[direct games](reports/dqn-direct.json), DQN and PPO compete together against
-each of the 12 earlier models. The [original PPO report](reports/phase-3.md)
-and [mathematical report](reports/phase-25.md) preserve the earlier results.
+The hybrids use those same weights to guide [mathematical search](src/ai/engine/search.ts).
+The [current panel](reports/hybrids-panel.json) drives the Hard picker. In the
+[direct games](reports/hybrids-direct.json), both hybrids play together against
+each of the 14 earlier models. See the [experiment and reproduction commands](reports/hybrids.md)
+and the earlier [DQN](reports/dqn.md), [PPO](reports/phase-3.md) and
+[mathematical](reports/phase-25.md) reports.
 
 ## Phase 2.5 and Hard mode
 
 The [model IDs and decisions](src/ai/engine/index.ts) are shared by the browser
 and [tournament adapter](tools/policy.mjs). The [catalog](src/ai/catalog.ts)
-supplies menu labels, explanations and planned entries. For a new contender, add
+supplies menu labels and explanations. For a new contender, add
 the playable ID, policy and description, then add the same ID and budget to
-[the fixed-opponent comparison](wizard_ai/panel.py). Remove its planned entry
-when ready. Keep released IDs stable so old saves can resume with the same model.
+[the fixed-opponent comparison](wizard_ai/panel.py). Update the standings in
+[the picker](src/components/HomeScreen.tsx) after running the comparison.
+Keep released IDs stable so old saves can resume with the same model.
 
 The full test suite checks that every available model is in the comparison,
 finishes the 13-round schedule and survives save and resume. The repository

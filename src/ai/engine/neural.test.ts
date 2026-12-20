@@ -74,3 +74,12 @@ it('matches the released PyTorch Q-values and takes the highest legal value', ()
     expect(choice).toBe(moves[expected.indexOf(Math.max(...expected))]);
   }
 });
+
+it('each hybrid uses its own network to choose a suit when a Wizard turns up', () => {
+  const trump = phases[1];
+  const noSampling = () => {
+    throw new Error('Unexpected random deal');
+  };
+  expect(decide('hybrid-ppo', trump, noSampling)).toBe(decide('ppo', trump, noSampling));
+  expect(decide('hybrid-dqn', trump, noSampling)).toBe(decide('dqn', trump, noSampling));
+});

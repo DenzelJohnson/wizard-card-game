@@ -16,14 +16,17 @@ Choose **Hard**, select an **Opponent model**, then press **Start Hard match**. 
 opponents use the same strategy with separate hands and independent decisions. The score
 sheet shows your selection. Continuing or restarting keeps it.
 
-Choose **Purely Self Trained · DQN** or **Purely Self Trained · PPO** to play against
-a neural model. Each learned independently from 89,600 self-play matches. Both run
-in the browser without an account or training setup. The 14 options include both
-classic bots, five research benchmarks, three additional simulation budgets, two
-mathematical models and the two learned players. **Purely Mathematical** remains
-the default.
+Choose **Hybrid · Mathematical/PPO** or **Hybrid · Mathematical/DQN** to play
+against a neural player that also simulates possible deals. PPO learns which moves
+to prefer. DQN learns how much reward to expect from each move. Each network
+learned independently from 89,600 self-play matches. The original **Purely Self
+Trained** players remain available for comparison.
 
-[Model rankings and direct matchups](reports/dqn.md) · [AI progress and setup](RESEARCH.md) ·
+All 16 models run in the browser without an account or training setup.
+**Purely Mathematical** remains the default. Each selection shows its rank
+and share of first place against the same three benchmark opponents.
+
+[Model rankings and direct matchups](reports/hybrids.md) · [AI progress and setup](RESEARCH.md) ·
 [Original benchmark results](reports/phase-2.md)
 
 ## Requirements

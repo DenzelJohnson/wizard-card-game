@@ -64,8 +64,14 @@ export const catalog: Record<Model, { name: string; description: string }> = {
     description:
       'Combines exact odds, estimates of opponents’ hands and tree search to plan future tricks.',
   },
+  'hybrid-ppo': {
+    name: 'Hybrid · Mathematical/PPO',
+    description:
+      'PPO picks trump and guides the search for bids and plays. The engine checks its choices against simulated deals and solves short endings.',
+  },
+  'hybrid-dqn': {
+    name: 'Hybrid · Mathematical/DQN',
+    description:
+      'DQN picks trump and estimates the value of each bid and play. The engine weighs those estimates against simulated deals and solves short endings.',
+  },
 };
-
-export const planned = [
-  'Hybrid Mathematical/Self-Trained',
-];

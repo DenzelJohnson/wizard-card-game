@@ -73,14 +73,16 @@ interface Edge {
 type Node = Map<number, Edge>;
 type Tree = Map<string, Node>;
 
-function uct(node: Node, actions: number[], fallback: number) {
+function uct(node: Node, actions: number[], fallback: number, prior?: ReadonlyMap<number, number>) {
   let visits = 0;
   for (const edge of node.values()) visits += edge.visits;
   if (!node.has(fallback)) return fallback;
   return best(actions, (c) => {
     const stat = node.get(c);
     return stat
-      ? stat.sum / stat.mass + 44 * Math.sqrt(Math.log(visits + 1) / stat.visits)
+      ? stat.sum / stat.mass +
+          (prior?.get(c) ?? 0) +
+          44 * Math.sqrt(Math.log(visits + 1) / stat.visits)
       : Infinity;
   });
 }
@@ -166,10 +168,14 @@ export function search(
   random: Random,
   samples: number,
   mode: 'statistical' | 'flat' | 'math',
+  prior?: ReadonlyMap<number, number>,
 ): number {
   const rich = mode !== 'statistical';
   const tree: Tree | undefined =
     mode === 'math' && v.phase === 'play' && v.hand.length >= 4 ? new Map() : undefined;
+  // Use the same bounded preference to allocate root visits and rank the
+  // finished estimates. Rollout scores and deeper nodes stay in game points.
+  const first = prior ? best(choices, (a) => prior.get(a)!) : fallback;
   const root: Node = new Map();
   const sample = draw(v, random, rich);
   let count = 0,
@@ -181,16 +187,17 @@ export function search(
     mass += world.weight;
     // Flat search compares all choices on common worlds. In the tree version
     // we allocate one trajectory per draw and revisit promising branches.
-    for (const action of tree ? [uct(root, choices, fallback)] : choices) {
+    for (const action of tree ? [uct(root, choices, first, prior)] : choices) {
       const edge = root.get(action) ?? { visits: 0, sum: 0, mass: 0 };
       root.set(action, edge);
       update(edge, finish(v, world, action, tree), world.weight);
     }
   }
-  if (!count) return fallback;
+  if (!count) return first;
   return best(choices, (c) => {
     const edge = root.get(c);
     if (!edge) return -Infinity;
-    return (edge.sum + (c === fallback ? (20 * mass) / count : 0)) / edge.mass;
+    const estimate = (edge.sum + (c === fallback ? (20 * mass) / count : 0)) / edge.mass;
+    return estimate + (prior?.get(c) ?? 0);
   });
 }

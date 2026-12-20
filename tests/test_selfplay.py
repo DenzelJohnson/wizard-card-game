@@ -93,7 +93,8 @@ class RolloutTests(unittest.TestCase):
 
         self.assertTrue(all(len(group) == 3 for group in TABLES))
         self.assertCountEqual(
-            [p for group in TABLES for p in group], set(CANDIDATES) - {"ppo", "dqn"}
+            [p for group in TABLES for p in group],
+            set(CANDIDATES) - {"ppo", "dqn", "hybrid-ppo", "hybrid-dqn"},
         )
 
     def test_dqn_faces_ppo_alongside_every_other_model(self):
@@ -102,5 +103,22 @@ class RolloutTests(unittest.TestCase):
 
         self.assertTrue(all(len(group) == 3 and group[0] == "dqn" for group in DQN_TABLES))
         self.assertCountEqual(
-            [p for group in DQN_TABLES for p in group[1:]], set(CANDIDATES) - {"ppo", "dqn"}
+            [p for group in DQN_TABLES for p in group[1:]],
+            set(CANDIDATES) - {"ppo", "dqn", "hybrid-ppo", "hybrid-dqn"},
         )
+
+    def test_hybrids_face_every_previous_opponent_together(self):
+        from wizard_ai.panel import CANDIDATES
+        from wizard_ai.phase3 import HYBRID_TABLES, run
+
+        hybrids = {"hybrid-ppo", "hybrid-dqn"}
+        self.assertTrue(all(len(t) == 4 and set(t[:2]) == hybrids for t in HYBRID_TABLES))
+        self.assertCountEqual(
+            [p for table in HYBRID_TABLES for p in table[2:]], set(CANDIDATES) - hybrids
+        )
+        report = run(45, 1, 1, hybrids=True)
+        self.assertEqual(report["games"], 4 * len(HYBRID_TABLES))
+        self.assertEqual({s["name"] for s in report["hybrids"]["standings"]}, hybrids)
+        pair = report["hybrids"]["pair"]
+        self.assertEqual(pair["ahead"] + pair["tied"] + pair["behind"], report["games"])
+        self.assertIsNone(pair["gap_ci95"])  # All rotations and tables share a single deal.

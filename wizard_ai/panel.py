@@ -29,6 +29,8 @@ CANDIDATES = {
     "flat": 64,
     "ppo": 0,  # Neural models use no simulations at decision time.
     "dqn": 0,
+    "hybrid-ppo": 64,
+    "hybrid-dqn": 64,
 }
 REFERENCES = ["intermediate", "advanced", "statistical"]
 

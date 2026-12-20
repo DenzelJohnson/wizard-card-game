@@ -68,7 +68,7 @@ it('exposes no hidden bids, hands, draw pile or deal seed', () => {
     ].sort(),
   );
 });
-it('rejects a saved planned model', () => {
+it('rejects an unknown model ID in a save', () => {
   const state = createMatch(14, 'hard', 'math');
   localStorage.setItem(
     'wizard-card-game/save-v1',

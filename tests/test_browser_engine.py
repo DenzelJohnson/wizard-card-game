@@ -29,7 +29,7 @@ class EngineTests(unittest.TestCase):
 
     def test_search_and_learned_models_replay_verified_games(self):
         with Engine() as engine:
-            for model in ("statistical", "flat", "math", "ppo", "dqn"):
+            for model in ("statistical", "flat", "math", "ppo", "dqn", "hybrid-ppo", "hybrid-dqn"):
                 bot = engine.factory(model, 6)
                 a = Simulation(seed=57).run([bot(Random(i)) for i in range(4)])
                 verify(a, 57)

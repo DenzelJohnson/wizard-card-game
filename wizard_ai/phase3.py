@@ -21,15 +21,19 @@ TABLES = (
 )
 
 
-# Both learned players face every previous bot in paired groups ordered by
-# the original non-learning benchmark, including the two mathematical leaders.
-DQN_TABLES = (
-    ("dqn", "math", "flat"),
-    ("dqn", "stat-256", "stat-64"),
-    ("dqn", "statistical", "stat-4"),
-    ("dqn", "advanced", "intermediate"),
-    ("dqn", "classic-medium", "basic"),
-    ("dqn", "classic-easy", "random"),
+# Every pair meets the same two contenders. Preserve the original PPO
+# and DQN schedules for reproducing the earlier comparisons.
+BENCHMARK_PAIRS = (
+    ("math", "flat"),
+    ("stat-256", "stat-64"),
+    ("statistical", "stat-4"),
+    ("advanced", "intermediate"),
+    ("classic-medium", "basic"),
+    ("classic-easy", "random"),
+)
+DQN_TABLES = tuple(("dqn", *pair) for pair in BENCHMARK_PAIRS)
+HYBRID_TABLES = tuple(
+    ("hybrid-ppo", "hybrid-dqn", *pair) for pair in (*BENCHMARK_PAIRS, ("ppo", "dqn"))
 )
 
 
@@ -38,13 +42,18 @@ def _batch(job):
     with Engine() as engine:
         tables = []
         for table in lineups:
-            roster = {p: engine.factory(p, CANDIDATES[p]) for p in ("ppo", *table)}
+            roster = {p: engine.factory(p, CANDIDATES[p]) for p in table}
             tables.append([play_block(seed, roster) for seed in seeds])
         return tables
 
 
-def run(seed: int, blocks: int, workers: int, *, dqn: bool = False):
-    lineups = DQN_TABLES if dqn else TABLES
+def run(seed: int, blocks: int, workers: int, *, dqn: bool = False, hybrids: bool = False):
+    if dqn and hybrids:
+        raise ValueError("choose one direct comparison")
+    if hybrids:
+        lineups = HYBRID_TABLES
+    else:
+        lineups = tuple(("ppo", *table) for table in (DQN_TABLES if dqn else TABLES))
     if seed < 0 or min(blocks, workers) <= 0:
         raise ValueError("positive blocks and workers, nonnegative seed required")
     step = (blocks + workers - 1) // workers
@@ -56,36 +65,37 @@ def run(seed: int, blocks: int, workers: int, *, dqn: bool = False):
         result = summarize(block for batch in batches for block in batch[i])
         del result["tables"]  # Each summary already describes a single table.
         results.append(result)
-    players = {"ppo"} | {name for table in lineups for name in table}
+    players = {name for table in lineups for name in table}
     budgets = {name: size for name, size in CANDIDATES.items() if name in players}
     report = {
         "config": {"seed": seed, "blocks": blocks, "budgets": budgets},
         "games": sum(result["games"] for result in results),
         "tables": results,
     }
-    if dqn:
-        # Cluster all rotations AND all lineups of one seed together. Only
-        # DQN and PPO play every lineup, so only they can be compared here.
+    if dqn or hybrids:
+        # Cluster all rotations and all lineups of one seed together.
+        # Compare only the two contenders who played every game.
+        contenders = ("hybrid-dqn", "hybrid-ppo") if hybrids else ("dqn", "ppo")
         pooled = summarize(
             [match for table in tables for match in table]
             for batch in batches
             for tables in zip(*batch)
         )
-        report["learned"] = {
-            "standings": [
-                row for row in pooled["standings"] if row["name"] in ("dqn", "ppo")
-            ],
-            "pair": next(
-                p for p in pooled["pairs"] if (p["a"], p["b"]) == ("dqn", "ppo")
-            ),
+        report["hybrids" if hybrids else "learned"] = {
+            "standings": [row for row in pooled["standings"] if row["name"] in contenders],
+            "pair": next(p for p in pooled["pairs"] if (p["a"], p["b"]) == contenders),
         }
     return report
 
 
 if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument(
+    schedule = parser.add_mutually_exclusive_group()
+    schedule.add_argument(
         "--dqn", action="store_true", help="include both DQN and PPO at every table"
+    )
+    schedule.add_argument(
+        "--hybrids", action="store_true", help="include both hybrid players at every table"
     )
     parser.add_argument("--seed", type=int)
     parser.add_argument("--blocks", type=int, default=100)
@@ -94,8 +104,9 @@ if __name__ == "__main__":
     args = parser.parse_args()
     if args.out.exists():
         parser.error("output must be a new file")
-    seed = args.seed if args.seed is not None else (630000 if args.dqn else 530000)
-    report = run(seed, args.blocks, args.workers, dqn=args.dqn)
+    default_seed = 650000 if args.hybrids else 630000 if args.dqn else 530000
+    seed = args.seed if args.seed is not None else default_seed
+    report = run(seed, args.blocks, args.workers, dqn=args.dqn, hybrids=args.hybrids)
     with args.out.open("x") as f:
         json.dump(report, f, indent=2)
         f.write("\n")

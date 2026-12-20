@@ -174,15 +174,20 @@ test('defaults to seven and saves the Easy and Medium setting separately from th
   await expect(page.locator('.bid-panel button')).toHaveCount(2);
 });
 
-for (const model of ['PPO', 'DQN']) {
+for (const [model, label] of [
+  ['ppo', 'Purely Self Trained · PPO'],
+  ['dqn', 'Purely Self Trained · DQN'],
+  ['hybrid-ppo', 'Hybrid · Mathematical/PPO'],
+  ['hybrid-dqn', 'Hybrid · Mathematical/DQN'],
+]) {
   test(`plays a hand with the released ${model} model and resumes its score sheet`, async ({ page }, testInfo) => {
     const base = String(testInfo.project.use.baseURL);
     await page.goto(base);
     await page.getByRole('button', { name: 'Hard', exact: true }).click();
     const picker = page.getByRole('combobox', { name: 'Opponent model' });
-    await picker.selectOption(model.toLowerCase());
-    await expect(picker).toHaveValue(model.toLowerCase());
-    await expect(page.getByRole('link', { name: /benchmark rankings/ })).toContainText(/Rank [0-9]+ of 14/);
+    await picker.selectOption(model);
+    await expect(picker).toHaveValue(model);
+    await expect(page.getByRole('link', { name: /benchmark rankings/ })).toContainText(/Rank [0-9]+ of 16/);
     await expectNoDocumentOverflow(page);
     await page.getByRole('button', { name: 'Start Hard match' }).click();
     await reachHumanPhase(page, 'bidding');
@@ -192,7 +197,7 @@ for (const model of ['PPO', 'DQN']) {
     await page.reload();
     await page.getByRole('button', { name: 'Continue Game' }).click();
     await page.getByRole('button', { name: 'Score Sheet' }).click();
-    await expect(page.getByText(`Hard · Purely Self Trained · ${model}`)).toBeVisible();
+    await expect(page.getByText(`Hard · ${label}`)).toBeVisible();
     await expect(page.getByRole('dialog').getByRole('table')).toBeVisible();
   });
 }
