@@ -1,4 +1,4 @@
-import { recognizeSpecials } from './vision';
+import { mergeCards } from './vision';
 import { loadReader } from './stacky';
 
 // A single worker per live session keeps the three networks warm between tricks.
@@ -8,8 +8,7 @@ self.onmessage = async ({ data }: MessageEvent<{ image: ImageData; base: string 
     reader ??= loadReader(data.base);
     const run = await reader;
     const cards = await run(data.image);
-    const specials = recognizeSpecials(data.image, cards);
-    self.postMessage({ found: [...cards, ...specials].sort((a, b) => a.x - b.x) });
+    self.postMessage({ found: mergeCards(data.image, cards) });
   } catch {
     self.postMessage({ error: true });
   }

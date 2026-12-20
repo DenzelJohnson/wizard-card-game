@@ -109,7 +109,10 @@ function Camera({ review }: { review: (shot: Shot) => void }) {
   }
   return (
     <>
-      <p>Keep every rank and suit visible. Fill the frame and hold still in good light.</p>
+      <p>
+        Fan your hand or lay the cards flat. Show one clear corner per card with the rank and suit,
+        blue W or joined JE. Fill the frame and hold still.
+      </p>
       {error && <p role="alert">{error}</p>}
       <video
         hidden={reading}
@@ -125,10 +128,7 @@ function Camera({ review }: { review: (shot: Shot) => void }) {
       <button className="button--primary" disabled={!ready || reading} onClick={capture}>
         Capture
       </button>
-      <small>
-        StackyKit reads standard cards on your device. Images stay private. Check Wizards and
-        Jesters separately.
-      </small>
+      <small>Images stay on this device. Tap each Wizard and Jester to confirm it.</small>
     </>
   );
 }
@@ -202,7 +202,16 @@ export function CardInput({ match, target, camera, cancel, confirm }: InputProps
     preview.current.height = shot.image.height;
     const ctx = preview.current.getContext('2d')!;
     ctx.drawImage(shot.image, 0, 0);
-    const size = Math.max(14, shot.image.width / 26);
+    // Keep numbered markers separate on tightly fanned hands.
+    let size = shot.image.width / 26;
+    for (let i = 0; i < shot.found.length; i++) {
+      const a = shot.found[i];
+      for (const b of shot.found.slice(0, i)) {
+        const gap = Math.hypot((a.x - b.x) * shot.image.width, (a.y - b.y) * shot.image.height);
+        size = Math.min(size, gap / 1.7);
+      }
+    }
+    size = Math.max(14, size);
     ctx.font = 'bold ' + size + 'px Arial';
     ctx.textAlign = 'center';
     ctx.textBaseline = 'middle';

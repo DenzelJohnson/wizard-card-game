@@ -197,3 +197,75 @@ test('a missing model leaves manual card entry available', async ({ page }, info
   await dialog.getByText('Confirm 1').click();
   await expect(page.getByRole('button', { name: 'Remove Ace of Clubs' })).toBeVisible();
 });
+
+test('reads fanned blue marks, opposite corners and full cards without double counting', async ({
+  page,
+}, info) => {
+  test.skip(info.project.name !== 'mobile-chromium');
+  await setup(page);
+  await page.evaluate(
+    async (queen) => {
+      const photo = new Image();
+      photo.src = queen;
+      await photo.decode();
+      let attempt = 0;
+      window.addEventListener('nextCardPhoto', () => attempt++);
+      navigator.mediaDevices.getUserMedia = async () => {
+        const frame = document.createElement('canvas');
+        const ctx = frame.getContext('2d')!;
+        if (attempt === 0) {
+          frame.width = 1024;
+          frame.height = 500;
+          ctx.fillStyle = '#fff8e8';
+          ctx.fillRect(0, 0, frame.width, frame.height);
+          // Simplified printed corner marks. The first two cards expose
+          // just their left edge. The next two show both opposite corners.
+          function mark(x: number, y: number, angle: number, wizard: boolean) {
+            ctx.save();
+            ctx.translate(x, y);
+            ctx.rotate(angle);
+            ctx.strokeStyle = '#064987';
+            ctx.lineWidth = 4;
+            ctx.lineJoin = 'round';
+            ctx.stroke(
+              new Path2D(
+                wizard
+                  ? 'M-18 -15h10 M-5 -15h10 M8 -15h10 M-14 -15L-7 15L0 -15L7 15L14 -15 M-11 15h8 M3 15h8'
+                  : 'M-6 -15H14V-8 M-2 -15V9C-2 18 -15 18 -15 8V4 M-2 0H7 M7 -5V5 M-6 15H15V9',
+              ),
+            );
+            ctx.restore();
+          }
+          mark(60, 100, -0.35, true);
+          mark(124, 74, -0.17, true);
+          mark(190, 60, 0, true);
+          mark(364, 355, Math.PI, true);
+          mark(470, 60, 0, false);
+          mark(660, 355, Math.PI, false);
+          mark(900, 390, Math.PI + 0.32, false);
+        } else {
+          // Show just one end of the same physical queen on each retake.
+          frame.width = photo.width;
+          frame.height = Math.floor(photo.height / 2);
+          ctx.drawImage(photo, 0, attempt === 1 ? 0 : -frame.height);
+        }
+        return frame.captureStream(10);
+      };
+    },
+    'data:image/jpeg;base64,' + readFileSync('e2e/fixtures/stacky-queen.jpg').toString('base64'),
+  );
+  const button = (name: string) => page.getByRole('button', { name, exact: true });
+  const cards = page.getByRole('dialog').locator('.live-chips button[aria-pressed]');
+  await button('Scan hand').click();
+  await button('Capture').click();
+  await expect(cards).toHaveCount(5, { timeout: 30000 });
+  await expect(cards.filter({ hasText: 'Wizard' })).toHaveCount(3);
+  await expect(cards.filter({ hasText: 'Jester' })).toHaveCount(2);
+  for (let i = 0; i < 2; i++) {
+    await page.evaluate(() => window.dispatchEvent(new Event('nextCardPhoto')));
+    await button('Retake').click();
+    await button('Capture').click();
+    await expect(cards).toHaveCount(1);
+    await expect(cards).toContainText('Q♥');
+  }
+});

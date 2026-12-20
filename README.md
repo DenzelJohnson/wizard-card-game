@@ -16,11 +16,11 @@ On a phone or iPad, open **Menu → Live AI Assistant** to follow a physical
 four-player game. Enter your name first, then the other players clockwise,
 and choose the first dealer. Isagi uses the 7 → 1 → 7 schedule.
 
-1. Scan your whole hand, then the face-up card. Keep the cards upright in
-   good light with the rank and suit of every card visible. Check the
-   detections and tap any correct cards marked **?**. Wizard and Jester
-   suggestions use the W and unsuited J markings and always require review.
-   Add any missed cards manually before confirming.
+1. Scan your whole hand, then the face-up card. Fan the cards or lay them flat
+   in good light. Show at least one clear corner of each card with the rank
+   and suit, blue W or joined JE. Fill the frame to keep small symbols legible.
+   Tap each correct suggestion marked **?**, including Wizards and Jesters.
+   Add missed cards manually before confirming.
 2. With a Wizard up, record the dealer’s trump choice. Isagi recommends
    a suit if you deal and suggests a bid once trump is known. Record actual bids.
 3. Scan the table during each trick. Tap only new cards in play order, then
@@ -42,7 +42,10 @@ The first scan downloads the [StackyKit v13](https://github.com/tdemers218/Stack
 detector, corner check and reader (about 6 MB together), plus ONNX Runtime Web.
 All are served from this site. A worker runs inference locally on each capture,
 then discards duplicate readings of the same suited card. The models cover
-standard red and black cards. Unusual decks, motion blur and glare may lead
+standard red and black cards. A separate local shape matcher reads blue W and
+joined JE marks at either end of the card. It pairs opposite corners by their
+orientation and spacing so several copies can appear in one hand. Plain W
+and unsuited J marks use a font-based fallback. Motion blur, glare and unusual decks may lead
 to misses or errors. If the reader is unavailable you can still enter cards manually.
 
 The browser implementation adapts [StackyKit’s Android pipeline](https://github.com/tdemers218/StackyKit/blob/7cb923d6bcf694316fa062012646e3fd945bad66/android/core/src/main/kotlin/com/stacky/Engine.kt).
