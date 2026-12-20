@@ -3,7 +3,7 @@
 import { SEVEN_HANDS } from '../src/game/format.ts';
 import { deck, W, J, suit, score, winner } from '../src/ai/engine/rules.ts';
 
-export function match(deal, decide, audit = false, observe = undefined) {
+export function match(deal, decide, audit = false, observe = undefined, results = undefined) {
   const scores = [0, 0, 0, 0],
     dealer = Math.floor(deal() * 4);
   const points = [],
@@ -23,6 +23,7 @@ export function match(deal, decide, audit = false, observe = undefined) {
     for (const h of hands) h.sort((a, b) => a - b);
     const up = cards[4 * size];
     const v = {
+      ...(results ? { results: results.slice() } : {}),
       round: i + 1,
       scores,
       up,
@@ -53,6 +54,14 @@ export function match(deal, decide, audit = false, observe = undefined) {
       v.won[v.leader]++;
       v.table = [];
     }
+    if (results)
+      results.push({
+        scores: scores.slice(),
+        bids: v.bids,
+        won: v.won,
+        trump: v.trump,
+        plays: v.history,
+      });
     points.push(
       v.bids.map((bid, s) => {
         const delta = score(bid, v.won[s]);

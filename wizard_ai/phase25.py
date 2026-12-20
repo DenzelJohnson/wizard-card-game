@@ -60,9 +60,20 @@ class Engine:
                     "table": v.table,
                     "history": [{"leader": t.leader, "cards": t.cards} for t in v.tricks],
                 }
-                if model in {"opponent-adaptive", "move-selector"}:
+                if model in {"opponent-adaptive", "move-selector", "mimic"}:
                     view["results"] = [
                         {"bids": h.bids, "won": h.tricks_won} for h in v.history
+                    ]
+                elif model in {"darwin-2", "doomsday-2", "amazo", "amazo-1", "amazo-2"}:
+                    view["results"] = [
+                        {
+                            "bids": h.bids,
+                            "won": h.tricks_won,
+                            "trump": h.trump.value if h.trump else -1,
+                            "scores": v.history[i - 1].scores if i else (0, 0, 0, 0),
+                            "plays": [{"leader": t.leader, "cards": t.cards} for t in h.tricks],
+                        }
+                        for i, h in enumerate(v.history)
                     ]
                 request = {
                     "model": model,
