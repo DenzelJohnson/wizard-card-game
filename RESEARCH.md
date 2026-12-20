@@ -1,6 +1,6 @@
 # Wizard AI · Progress and evaluation
 
-[Play Hard mode](https://denzeljohnson.github.io/wizard-card-game/) · [Research tournament](reports/elite-results.md) · [League rankings](reports/phase16.md) · [Kakashi comparisons](reports/phase17.md) · [Project Cell](reports/cell-1.md)
+[Play Hard mode](https://denzeljohnson.github.io/wizard-card-game/) · [Research tournament](reports/elite-results.md) · [League rankings](reports/phase16.md) · [Kakashi comparisons](reports/phase17.md) · [Meruem](reports/cell-1.md) · [60% and 35% follow-up](reports/ascent.md)
 
 | Stage | Status | Evidence |
 | --- | --- | --- |
@@ -35,12 +35,30 @@
 | 16 · Ranking stability | Complete | [3.4 million games across four competitions](reports/phase16.md) and [interactive standings](reports/phase16.html) |
 | 17 · Kakashi and Kakashi II | Complete | [48,640 games with all 60 prior models and 11 scripted styles](reports/phase17.md), [training](training/KAKASHI.md) and [frozen protocol](reports/phase17-protocol.md) |
 | Project Cell | Complete | [Both targets met on the first attempt](reports/cell-1.md) in 16,000 games, [training details](training/CELL.md) and [test plan](reports/cell-protocol.md) |
+| Project Cell follow-up | Complete | [Candidate 3 cleared 60% Gauntlet and 35% Champions](reports/ascent.md) after two 16,000-game trials |
 | Expert evaluation | Prepared for later | [Private trial runner and aggregate analysis](reports/human-evaluation.md) |
 
 The non-learning policies set a target for training. Preserve the seeds and results of
 each comparison in this repository. Evaluate future contenders on fresh deals as well
 as the fixed reference schedule. Keep training data separate from evaluation deals.
 We have not evaluated against human opponents yet.
+
+## Project Cell · Higher targets
+
+[Trial comparison](reports/ascent.md) · [Model details](training/ASCENT.md) · [Protocol](reports/ascent-protocol.md)
+
+The first challenger, [candidate 2](reports/ascent-2.md), reached 59.754% in
+Gauntlet and 35.675% in Champions. It missed the Gauntlet target.
+[Candidate 3](reports/ascent-3.md) updated its estimates of each opponent's
+behavior during the hand, compared trump suits by their best bids and
+simulated more possible deals. It reached **61.915% Gauntlet** and
+**36.678% Champions** in a single fresh test. Both halves of that test also
+exceeded both targets. Development stopped there.
+
+All 320 sampled games across those trials matched independent Python
+replays. Both challengers start each match with unfamiliar opponents.
+They are research models. Meruem remains the first Hard option and the
+source of solo Hard hints.
 
 ## Project Cell · Both targets met
 
