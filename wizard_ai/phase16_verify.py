@@ -107,7 +107,9 @@ def check(root, field, qualifiers, shards):
         expected.append(rows[j][2])
     for i, games in enumerate(replay(tasks)):
         if games != expected[i]:
-            raise ValueError(f"Replay mismatch for {field} seed {tasks[i][0]}")
+            raise ValueError(
+                f"Replay mismatch for {field} seed {tasks[i][0]}. Check Node 24.24.0 x64 is on PATH."
+            )
     print(field, len(tasks) * 4, "games verified independently", flush=True)
 
 

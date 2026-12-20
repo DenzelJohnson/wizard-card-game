@@ -26,7 +26,8 @@ jobs:
           persist-credentials: false
       - uses: actions/setup-node@48b55a011bda9f5d6aeb4c2d9c7362e8dae4041e
         with:
-          node-version: 24
+          node-version: '24.24.0'
+          architecture: x64
       - name: Play and audit every rotation
         env:
           SHARD: ${{ matrix.shard }}
@@ -76,7 +77,8 @@ jobs:
           persist-credentials: false
       - uses: actions/setup-node@48b55a011bda9f5d6aeb4c2d9c7362e8dae4041e
         with:
-          node-version: 24
+          node-version: '24.24.0'
+          architecture: x64
       - name: Play and audit every rotation
         env:
           SHARD: ${{ matrix.shard }}
@@ -127,7 +129,8 @@ jobs:
           persist-credentials: false
       - uses: actions/setup-node@48b55a011bda9f5d6aeb4c2d9c7362e8dae4041e
         with:
-          node-version: 24
+          node-version: '24.24.0'
+          architecture: x64
       - name: Play and audit every rotation
         env:
           SHARD: ${{ matrix.shard }}

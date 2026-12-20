@@ -55,7 +55,7 @@ four fields, including a Transformer, an adaptive ensemble and three generations
 of self-play search. Research checkpoints are available in the repository.
 The [Phase 7 evaluation](reports/phase7.md) compares Opponent-Adaptive with all 40 prior browser and research players.
 
-[Amazo and the Gauntlet](reports/amazo.md) · [Open League](reports/phase9.md) · [AI progress and setup](RESEARCH.md) ·
+[Phase 16 rankings](reports/phase16.md) · [Amazo and the Gauntlet](reports/amazo.md) · [Open League](reports/phase9.md) · [AI progress and setup](RESEARCH.md) ·
 [Original benchmark results](reports/phase-2.md)
 
 ## Requirements

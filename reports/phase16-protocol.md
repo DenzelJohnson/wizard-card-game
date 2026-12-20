@@ -72,3 +72,14 @@ plausible rank is one plus the count of models clearly ahead of it. Its
 worst is the field size minus the count clearly behind it. This is a
 conservative range conditional on this field. No extra rounds are used
 to separate statistical ties.
+
+### Replaying on different processors
+
+Use **Node 24.24.0 x64** for exact policy replays. The score recount only
+needs Python. During verification, the fourth rotation of Open seed
+30,118,243 returned different scores on native Apple Silicon. Both the
+historical policy adapters and the in-process runner agreed with each
+other on each architecture. With the same Node release under x64 both
+reproduced the archived GitHub scores. The competition kept the original
+x64 results throughout. The workflow now pins that Node release and
+architecture for subsequent reruns.

@@ -1,6 +1,6 @@
 # Wizard AI · Progress and evaluation
 
-[Play Hard mode](https://denzeljohnson.github.io/wizard-card-game/) · [Research tournament](reports/elite-results.md) · [Current rankings](reports/phase9.md#all-models)
+[Play Hard mode](https://denzeljohnson.github.io/wizard-card-game/) · [Research tournament](reports/elite-results.md) · [Current rankings](reports/phase16.md)
 
 | Stage | Status | Evidence |
 | --- | --- | --- |
@@ -32,13 +32,37 @@
 | 13 · Amazo | Complete | [6,144 matches split between training and evaluation](reports/phase13-training.json), [development games](reports/phase13-games.jsonl) |
 | 14 · Competitive self-play | Complete | [S1](reports/phase14-1.json) and [S2](reports/phase14-2.json), each trained for 1,024 additional games |
 | 15 · Unseen opponents | Complete | [13,192 held-out games with 17 entries](reports/amazo.md) |
-| 16 · Ranking stability | Running | [Frozen competition plan](reports/phase16-protocol.md) and [3.4 million game workflow](https://github.com/DenzelJohnson/wizard-card-game/actions/runs/50609034413) |
+| 16 · Ranking stability | Complete | [3.4 million games across four competitions](reports/phase16.md) and [interactive standings](reports/phase16.html) |
 | Expert evaluation | Prepared for later | [Private trial runner and aggregate analysis](reports/human-evaluation.md) |
 
 The non-learning policies set a target for training. Preserve the seeds and results of
 each comparison in this repository. Evaluate future contenders on fresh deals as well
 as the fixed reference schedule. Keep training data separate from evaluation deals.
 We have not evaluated against human opponents yet.
+
+## Phase 16 · Ranking stability
+
+[All standings](reports/phase16.md) · [Interactive comparison](reports/phase16.html) ·
+[Protocol](reports/phase16-protocol.md) · [Score archive](reports/phase16-scores.zip)
+
+Download the standalone HTML file and open it in a browser to compare any
+two entrants, inspect rankings over time and review individual matchups.
+All four competitions used the 7 → 1 → 7 format. The
+[competition run](https://github.com/DenzelJohnson/wizard-card-game/actions/runs/50609034413)
+completed all 3,400,000 games. All 880 sampled games matched separate replays
+using the original Python simulator and Node 24.24.0 x64.
+
+Darwin won Open (32.46%). The two 50,000-game halves agreed on 15 of the
+16 Elite qualifiers. Both halves of Elite sent the same eight players to
+Champions. Council of Wells won Elite by six first-place credits over Hiruzen.
+Hiruzen won Champions with 25.79% and led every cumulative checkpoint.
+Council of Wells finished second with 25.58% and led the second half.
+The gap is too small to resolve at 95% confidence. In the Gauntlet,
+Doctor Strange led by first-place share (48.27%) and Darwin finished ahead
+of the designated opponent most often (84,657 of 100,000 games).
+
+The Hard menu and hints are unchanged. Older results below retain their
+original qualification and selection rules.
 
 ## Phases 10–15 · Amazo
 
@@ -76,19 +100,10 @@ the primary rankings. An open question is when to rely on a short history.
 | Hiruzen | `council-t` | Trump specialist with Council bidding and card play |
 | Kabuto | `council-b` | Bid specialist with Council trump choice and card play |
 
-### Next benchmark
-
-Hiruzen (formerly Trump + Council) and Kabuto (formerly Bid + Council) each
-have one entry in the [next round](wizard_ai/amazo_league.py). The next round
-keeps the 17 Phase 15 entrants and opponent lineups on fresh deals starting
-at seed 24,000,000. Both [league](research/policy.mjs) and
-[Gauntlet](research/gauntletPolicy.mjs) games use the same
-[specialist selections](research/roles.ts). The original score sheets keep
-their IDs, so the [earlier rankings](reports/amazo.md) still apply.
-
-```sh
-python3.12 -m wizard_ai.amazo_league next --out reports/next-games.jsonl
-```
+Hiruzen (formerly Trump + Council) and Kabuto (formerly Bid + Council)
+use the same [specialist selections](research/roles.ts) in league and
+Gauntlet games. Each entered Phase 16 once with its original ID. The
+17-player Phase 15 rematch command remains separate from Phase 16.
 
 ## Phase 9 · Specialized players
 

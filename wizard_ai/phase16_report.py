@@ -390,10 +390,10 @@ def render(boards):
             "## Reproduce",
             "",
             (
-                "From the repository root with Python 3.12 and Node 24, run "
+                "From the repository root with Python 3.12, run "
                 "`python3.12 -m wizard_ai.phase16_report` to recount the archived scores. "
                 "Use `python3.12 -m wizard_ai.phase16_verify reports/phase16-scores.zip` "
-                "to replay a predetermined table from each shard through the original Python simulator. "
+                "with Node 24.24.0 x64 to replay a predetermined table from each shard through the original Python simulator. "
                 "The manual workflow reproduces all four competitions. "
                 "See the [protocol](phase16-protocol.md) for schedules and score encoding."
             ),
