@@ -143,6 +143,29 @@ test('creates a private room, joins from another browser, and starts a shared ga
   }
 });
 
+test('selects a Hard model, resumes a seven-card deal and reveals bids together', async ({page},testInfo) => {
+  await openFresh(page,SEED_PATH);
+  await page.getByRole('button',{name:'Hard',exact:true}).click();
+  const picker=page.getByRole('combobox',{name:'Opponent model'});
+  await expect(picker).toHaveValue('math');
+  await picker.selectOption('advanced');
+  await expectNoDocumentOverflow(page);
+  await screenshot(page, 'hard-model-'+testInfo.project.name+'.png');
+  await picker.selectOption('math');
+  await page.getByRole('button',{name:'Start Hard match'}).click();
+  await reachHumanPhase(page,'bidding');
+  await expect(page.locator('.human-hand [data-card-id]')).toHaveCount(7);
+  await expect(page.locator('.bid-panel button')).toHaveCount(8);
+  await expect(page.locator('.opponent-seats .seat-table-stats small').filter({hasText:'Bid'})).toHaveCount(0);
+  await page.reload();
+  await page.getByRole('button',{name:'Continue Game'}).click();
+  await reachHumanPhase(page,'playing');
+  await expect(page.locator('.opponent-seats .seat-table-stats small').filter({hasText:'Bid'})).toHaveCount(3);
+  await page.getByRole('button',{name:'Score Sheet'}).click();
+  await expect(page.getByText(/Hard · Purely Mathematical/)).toBeVisible();
+});
+
+
 test('plays a seeded Easy match through all 15 rounds and final standings', async ({
   page,
 }, testInfo) => {
@@ -516,15 +539,12 @@ test('keeps the critical mobile flow contained with usable controls at 390px and
 
   await openFresh(page, SEED_PATH);
   await expectNoDocumentOverflow(page);
-  const hardButton = page.getByRole('button', { name: 'Hard — Beta' });
-  await expect(hardButton).toBeDisabled();
-  expect(await hardButton.evaluate((button) => {
-    let clicks = 0;
-    button.addEventListener('click', () => { clicks += 1; });
-    (button as HTMLButtonElement).click();
-    (button as HTMLButtonElement).focus();
-    return { clicks, focused: document.activeElement === button };
-  })).toEqual({ clicks: 0, focused: false });
+  const hardButton = page.getByRole('button', {name:'Hard',exact:true});
+  await hardButton.click();
+  await expect(page.getByRole('combobox')).toBeFocused();
+  await expectNoDocumentOverflow(page);
+  await page.getByRole('button',{name:'Cancel'}).click();
+  await expect(hardButton).toBeFocused();
   await expectMinimumControlSize(page);
 
   await page.getByRole('button', { name: 'Easy' }).click();

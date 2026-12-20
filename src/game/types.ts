@@ -1,3 +1,5 @@
+import type { Model } from '../ai/engine';
+
 export const SUITS = ['clubs', 'diamonds', 'hearts', 'spades'] as const;
 
 export type Suit = (typeof SUITS)[number];
@@ -15,7 +17,7 @@ export interface RngState {
 export const PLAYER_IDS = Object.freeze(['human', 'ember', 'rowan', 'mira'] as const);
 
 export type PlayerId = (typeof PLAYER_IDS)[number];
-export type Difficulty = 'easy' | 'medium';
+export type Difficulty = 'easy' | 'medium' | 'hard';
 
 export interface PlayerMetadata {
   readonly id: PlayerId;
@@ -82,6 +84,7 @@ export interface GameState {
   readonly schemaVersion: 1;
   readonly matchId: string;
   readonly difficulty: Difficulty;
+  readonly hardModel?: Model;
   readonly players: readonly PlayerMetadata[];
   readonly phase: GamePhase;
   readonly round: number;

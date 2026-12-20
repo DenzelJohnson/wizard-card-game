@@ -1,3 +1,4 @@
+import { handSize } from '../game/format';
 import { useEffect, useRef } from 'react';
 
 import {
@@ -76,7 +77,8 @@ export function GameTable({
             action.type === 'CHOOSE_TRUMP' && action.playerId === localPlayerId,
         )
       : [];
-  const bidsVisible = bidFor(state, localPlayerId) !== undefined;
+  const bidsVisible = (state.difficulty !== 'hard' || state.phase !== 'bidding') &&
+    bidFor(state, localPlayerId) !== undefined;
   const revealPlacement =
     state.phase === 'playing' || state.phase === 'trick-result' ? 'table-corner' : 'dealer';
 
@@ -293,7 +295,7 @@ function hiddenCardCountFor(state: GameState, playerId: PlayerId): number {
   if (visibleCount > 0 || state.phase === 'round-setup') return visibleCount;
 
   const playedThisTrick = state.currentTrick.some((play) => play.playerId === playerId) ? 1 : 0;
-  return Math.max(0, state.round - state.completedTricks.length - playedThisTrick);
+  return Math.max(0, handSize(state) - state.completedTricks.length - playedThisTrick);
 }
 
 function Seat({

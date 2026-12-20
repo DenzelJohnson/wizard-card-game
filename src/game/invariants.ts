@@ -1,10 +1,10 @@
+import { MAX_ROUNDS, handSize, roundLimit } from './format';
 import { createDeck } from './deck';
 import { PLAYER_IDS, type Card, type GameState, type PlayerId } from './types';
 
 const CANONICAL_CARD_IDS = new Set(createDeck().map(({ id }) => id));
 const CARD_COUNT = CANONICAL_CARD_IDS.size;
 const PLAYER_COUNT = PLAYER_IDS.length;
-const MAX_ROUNDS = CARD_COUNT / PLAYER_COUNT;
 
 export function assertEssentialGameState(state: GameState, enabled: boolean): void {
   if (!enabled) {
@@ -42,7 +42,7 @@ function assertBids(state: GameState): void {
       'bid belongs to an unknown player',
     );
     invariant(
-      Number.isInteger(record.bid) && record.bid >= 0 && record.bid <= state.round,
+      Number.isInteger(record.bid) && record.bid >= 0 && record.bid <= handSize(state),
       'bid is outside the current round range',
     );
     invariant(!bidderIds.has(record.playerId), 'bid player appears more than once');
@@ -86,7 +86,7 @@ function assertTrickTotals(state: GameState): void {
 
 function assertCardOwnership(state: GameState): void {
   invariant(
-    Number.isInteger(state.round) && state.round >= 1 && state.round <= MAX_ROUNDS,
+    Number.isInteger(state.round) && state.round >= 1 && state.round <= roundLimit(state.difficulty),
     'card count uses an invalid round',
   );
 
@@ -114,20 +114,20 @@ function assertCardOwnership(state: GameState): void {
     'card ownership must contain 60 unique canonical cards',
   );
 
-  const expectedUpCardCount = state.round < MAX_ROUNDS ? 1 : 0;
+  const expectedUpCardCount = handSize(state) < MAX_ROUNDS ? 1 : 0;
   invariant(
     (state.revealedUpCard === null ? 0 : 1) === expectedUpCardCount,
     'card count has an invalid revealed card',
   );
   invariant(
-    state.drawPile.length === CARD_COUNT - state.round * PLAYER_COUNT - expectedUpCardCount,
+    state.drawPile.length === CARD_COUNT - handSize(state) * PLAYER_COUNT - expectedUpCardCount,
     'card count has an invalid draw pile',
   );
 
   for (const playerId of PLAYER_IDS) {
     const cardsPlayed = cardsPlayedBy(state, playerId);
     invariant(
-      state.hands[playerId].length + cardsPlayed.length === state.round,
+      state.hands[playerId].length + cardsPlayed.length === handSize(state),
       `card count is invalid for ${playerId}`,
     );
   }

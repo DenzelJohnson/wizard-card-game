@@ -1,19 +1,32 @@
 # Wizard Card Game
 
-A complete browser-based Wizard card game presented as a candlelit fantasy tavern. Play all 15
-rounds solo against three computer opponents, or create a private online room for two to four
-people on separate devices and fill the remaining seats with computers. **Easy** computers choose
-random legal actions, **Medium** computers use a rule-based strategy, and **Hard — Beta** remains
-visible but locked.
+Play solo against three computer opponents or open a private room for up to four people.
+**Easy** and **Medium** use the classic 15-round format. **Hard** opens a model picker for
+the 13-round game used in our AI tournaments.
 
 [Play Wizard](https://denzeljohnson.github.io/wizard-card-game/) ·
 [View the public repository](https://github.com/DenzelJohnson/wizard-card-game)
+
+## Play against a model
+
+Choose **Hard**, select an **Opponent model**, then press **Start Hard match**. The three
+opponents use the same strategy with separate hands and independent decisions. The score
+sheet shows your selection. Continuing or restarting keeps it.
+
+The 12 playable choices include the original Easy and Medium opponents, five research
+benchmarks, three additional simulation budgets and two mathematical challengers.
+**Purely Mathematical** is the default. Planned learning models appear disabled until
+they have trained weights and pass evaluation.
+
+[Model rankings and methods](reports/phase-25.md) · [AI progress and setup](RESEARCH.md) ·
+[Original benchmark results](reports/phase-2.md)
 
 ## Requirements
 
 - [Node.js 24](https://nodejs.org/) and npm
 - A current desktop or mobile browser
 - Chromium installed through Playwright to run the end-to-end tests
+- Python 3.12 for the research checks and tournament reproduction
 
 ## Install and run locally
 
@@ -41,6 +54,9 @@ listener. Codex must not launch the server directly.
 ## Checks and builds
 
 ```sh
+# Check the simulator, Python benchmarks and TypeScript policy bridge
+python3 -m unittest discover
+
 # Unit and component tests
 npm test
 
@@ -76,14 +92,18 @@ project URL. Development builds use `/`.
   the same four table positions to the people who join and use computers for the remaining seats.
 - The initial dealer is chosen by the seeded game randomizer. The dealer moves one seat clockwise
   after every round.
-- Round 1 deals one card to each player, round 2 deals two, and so on through round 15.
+- Easy, Medium and online rooms deal one card per player in round 1 and add one each round.
+- Hard deals **7, 6, 5, 4, 3, 2, 1, 2, 3, 4, 5, 6, 7**. Every round has an upcard,
+  including the last. The one-card round is private like every other round.
 - A suited face-up card sets its suit as trump. A face-up Jester creates a no-trump round. When a
   Wizard is face-up, the dealer chooses one of the four suits.
-- Round 15 deals all 60 cards, so it has no face-up card and no trump.
+- In classic play, round 15 deals all 60 cards, so it has no face-up card and no trump.
 
 ### Bidding
 
-- Bidding begins with the player left of the dealer and continues clockwise, with the dealer last.
+- Hard and online bids stay secret until all four are committed. In Hard, each computer
+  sees only its own hand and public information. All four bids appear together.
+- In Easy and Medium, bidding begins left of the dealer and proceeds clockwise.
 - Each player may bid any whole number from zero through the number of cards in that round.
 - The optional rule that prevents the dealer from making the total bids equal the number of tricks
   is not used.
@@ -108,7 +128,7 @@ The first Wizard wins the trick. With no Wizard, the highest trump wins; with no
 highest card of the led suit wins. If all four cards are Jesters, the first Jester wins.
 
 An exact bid scores `20 + (10 × bid)` points. A missed bid scores `-10 × |tricks won - bid|`.
-Scores accumulate through all 15 rounds. Every player tied for the highest final score is declared
+Scores accumulate across the match. Every player tied for the highest final score is declared
 a winner.
 
 ## Online multiplayer
@@ -155,7 +175,10 @@ mobile screens, and animation is minimized when the operating system requests re
 | Path | Purpose |
 | --- | --- |
 | `src/game/` | Pure deck, rules, scoring, state-machine, and validation logic |
-| `src/ai/` | Easy random and Medium rule-based opponents using engine-provided legal actions |
+| `src/ai/` | Classic policies, Hard model catalog, hidden information search and browser adapter |
+| `wizard_ai/` | Python simulator, replay checker, benchmarks and tournament runners |
+| `tools/policy.mjs` | Bridge from Python to the same decision code that runs in Hard |
+| `reports/` | Experiment designs, measured rankings and machine-readable results |
 | `src/storage/` | Versioned, validated browser save handling |
 | `src/app/` | Solo/online orchestration, persistence, and computer-turn scheduling |
 | `src/multiplayer/` | Supabase client, private-room transport, seat mapping, and state redaction |
@@ -169,7 +192,7 @@ mobile screens, and animation is minimized when the operating system requests re
 ## Deployment
 
 Pushes to `main` and manual workflow dispatches run the GitHub Pages workflow. It installs the
-locked dependencies with Node 24, runs the unit/component checks and production build, installs
+locked dependencies with Node 24, runs the simulation and UI checks, builds the site, installs
 Playwright Chromium, runs the end-to-end suite, uploads `dist/`, and deploys it to the
 `github-pages` environment. The repository's Pages source must be configured as **GitHub Actions**.
 

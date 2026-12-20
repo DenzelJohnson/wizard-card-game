@@ -1,3 +1,4 @@
+import { handSize } from './format';
 import { createDeck } from './deck';
 import { legalCards, winningPlay } from './rules';
 import { scoreRound } from './scoring';
@@ -45,8 +46,8 @@ function hasValidCardPartition(state: GameState): boolean {
     return false;
   }
 
-  const expectedUpCards = state.round < MAX_ROUNDS ? 1 : 0;
-  const expectedDrawCards = CANONICAL_CARD_IDS.size - state.round * PLAYER_IDS.length - expectedUpCards;
+  const expectedUpCards = handSize(state) < MAX_ROUNDS ? 1 : 0;
+  const expectedDrawCards = CANONICAL_CARD_IDS.size - handSize(state) * PLAYER_IDS.length - expectedUpCards;
 
   if (
     (state.revealedUpCard === null ? 0 : 1) !== expectedUpCards ||
@@ -57,7 +58,7 @@ function hasValidCardPartition(state: GameState): boolean {
 
   return PLAYER_IDS.every((playerId) => {
     const playedByPlayer = playedCards.filter((play) => play.playerId === playerId).length;
-    return state.hands[playerId].length + playedByPlayer === state.round;
+    return state.hands[playerId].length + playedByPlayer === handSize(state);
   });
 }
 
@@ -74,7 +75,7 @@ function hasValidScoreTimeline(state: GameState): boolean {
     if (
       record.round !== expectedRound ||
       record.players.length !== PLAYER_IDS.length ||
-      record.players.reduce((total, player) => total + player.tricks, 0) !== expectedRound
+      record.players.reduce((total, player) => total + player.tricks, 0) !== handSize(state, expectedRound)
     ) {
       return false;
     }
@@ -166,7 +167,7 @@ function hasValidPhaseState(state: GameState): boolean {
         state.bids.length === PLAYER_IDS.length &&
         hasBidsInOrder(state) &&
         state.currentTrick.length < PLAYER_IDS.length &&
-        state.completedTricks.length < state.round &&
+        state.completedTricks.length < handSize(state) &&
         replay !== null &&
         replay.currentWinnerId === null &&
         state.activePlayerId === replay.nextPlayerId &&
@@ -182,7 +183,7 @@ function hasValidPhaseState(state: GameState): boolean {
         state.bids.length !== PLAYER_IDS.length ||
         !hasBidsInOrder(state) ||
         state.currentTrick.length !== PLAYER_IDS.length ||
-        state.completedTricks.length >= state.round ||
+        state.completedTricks.length >= handSize(state) ||
         replay === null ||
         replay.currentWinnerId === null ||
         state.activePlayerId !== replay.currentWinnerId ||
@@ -205,7 +206,7 @@ function hasValidPhaseState(state: GameState): boolean {
         hasBidsInOrder(state) &&
         state.activePlayerId === null &&
         state.currentTrick.length === 0 &&
-        state.completedTricks.length === state.round &&
+        state.completedTricks.length === handSize(state) &&
         hasEmptyHands(state) &&
         replay !== null &&
         hasMatchingTricksWon(state, replay.completedWins) &&
@@ -328,7 +329,7 @@ function hasMatchingTricksWon(
 }
 
 function hasResolvedTrump(state: GameState): boolean {
-  if (state.round === MAX_ROUNDS) {
+  if (handSize(state) === MAX_ROUNDS) {
     return state.revealedUpCard === null && state.trump === null;
   }
 
@@ -348,7 +349,7 @@ function hasResolvedTrump(state: GameState): boolean {
 }
 
 function hasFullHands(state: GameState): boolean {
-  return PLAYER_IDS.every((playerId) => state.hands[playerId].length === state.round);
+  return PLAYER_IDS.every((playerId) => state.hands[playerId].length === handSize(state));
 }
 
 function hasEmptyHands(state: GameState): boolean {

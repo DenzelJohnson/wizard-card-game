@@ -1,3 +1,5 @@
+import type { Difficulty } from './game/types';
+import type { Model } from './ai/engine';
 import { useWizardGame } from './app/useWizardGame';
 import { useOnlineGame } from './app/useOnlineGame';
 import { GameTable } from './components/GameTable';
@@ -11,6 +13,11 @@ export function App() {
     typeof window === 'undefined' ? '' : window.location.search,
     import.meta.env.DEV,
   );
+
+  const start = (difficulty: Difficulty, model?: Model) => {
+    if (model) game.startGame(difficulty, developmentSeed, model);
+    else game.startGame(difficulty, developmentSeed);
+  };
 
   if (online.status === 'game' && online.state !== null && online.localPlayerId !== null) {
     return (
@@ -54,7 +61,7 @@ export function App() {
         onAction={game.dispatchHuman}
         storageWarning={game.storageWarning}
         onContinueRound={game.acknowledgeRound}
-        onRestart={() => game.startGame(game.state?.difficulty ?? 'easy', developmentSeed)}
+        onRestart={() => start(game.state?.difficulty ?? 'easy', game.state?.hardModel)}
         onHome={game.abandonGame}
       />
     );
@@ -64,7 +71,7 @@ export function App() {
     <HomeScreen
       hasSavedGame={game.hasSavedGame}
       storageWarning={game.storageWarning}
-      onStart={(difficulty) => game.startGame(difficulty, developmentSeed)}
+      onStart={start}
       onContinue={game.continueGame}
       onOnline={online.open}
     />

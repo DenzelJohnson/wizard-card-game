@@ -1,3 +1,5 @@
+import type { Model } from '../ai/engine';
+import { handSize, roundLimit } from './format';
 import { createDeck, createRng, nextRandom, shuffle } from './deck';
 import { assertEssentialGameState } from './invariants';
 import { legalCards, winningPlay } from './rules';
@@ -16,9 +18,9 @@ import {
 } from './types';
 
 export const EVENT_LIMIT = 24;
-export const MAX_ROUNDS = 15;
+export { MAX_ROUNDS } from './format';
 
-export function createMatch(seed: number, difficulty: Difficulty = 'easy'): GameState {
+export function createMatch(seed: number, difficulty: Difficulty = 'easy', hardModel: Model = 'math'): GameState {
   const initialRng = createRng(seed);
   const dealerChoice = nextRandom(initialRng);
   const dealerId = PLAYER_IDS[Math.floor(dealerChoice.value * PLAYER_IDS.length)];
@@ -27,6 +29,7 @@ export function createMatch(seed: number, difficulty: Difficulty = 'easy'): Game
     schemaVersion: 1,
     matchId: `wizard-${initialRng.value.toString(16).padStart(8, '0')}`,
     difficulty,
+    ...(difficulty === 'hard' ? { hardModel } : {}),
     players: PLAYERS,
     phase: 'round-setup',
     round: 1,
@@ -61,7 +64,7 @@ export function legalActions(state: GameState): GameAction[] {
   }
 
   if (state.phase === 'bidding' && state.activePlayerId !== null) {
-    return Array.from({ length: state.round + 1 }, (_, bid) => ({
+    return Array.from({ length: handSize(state) + 1 }, (_, bid) => ({
       type: 'PLACE_BID',
       playerId: state.activePlayerId as PlayerId,
       bid,
@@ -155,7 +158,7 @@ function placeBid(state: GameState, playerId: PlayerId, bid: number): GameState 
     playerId !== state.activePlayerId ||
     !Number.isInteger(bid) ||
     bid < 0 ||
-    bid > state.round ||
+    bid > handSize(state) ||
     state.bids.some((record) => record.playerId === playerId)
   ) {
     return state;
@@ -171,7 +174,8 @@ function placeBid(state: GameState, playerId: PlayerId, bid: number): GameState 
       activePlayerId: biddingComplete ? nextPlayerId(state.dealerId) : nextPlayerId(playerId),
       bids,
     },
-    `${playerName(playerId)} bid ${bid}.`,
+    state.difficulty === 'hard' ? (biddingComplete ? 'All bids revealed.' : 'Secret bid placed.') :
+      `${playerName(playerId)} bid ${bid}.`,
   );
 }
 
@@ -277,11 +281,11 @@ function acknowledgeTrick(state: GameState): GameState {
 }
 
 function acknowledgeRound(state: GameState): GameState {
-  if (!Number.isInteger(state.round) || state.round < 1 || state.round > MAX_ROUNDS) {
+  if (!Number.isInteger(state.round) || state.round < 1 || state.round > roundLimit(state.difficulty)) {
     return state;
   }
 
-  if (state.round === MAX_ROUNDS) {
+  if (state.round === roundLimit(state.difficulty)) {
     return appendEvent({ ...state, phase: 'match-result', activePlayerId: null }, 'Match complete.');
   }
 
@@ -308,7 +312,7 @@ function acknowledgeRound(state: GameState): GameState {
 }
 
 function dealRound(state: GameState): GameState {
-  if (!Number.isInteger(state.round) || state.round < 1 || state.round > MAX_ROUNDS) {
+  if (!Number.isInteger(state.round) || state.round < 1 || state.round > roundLimit(state.difficulty)) {
     return state;
   }
 
@@ -316,7 +320,7 @@ function dealRound(state: GameState): GameState {
   const hands: Record<PlayerId, Card[]> = { human: [], ember: [], rowan: [], mira: [] };
   let cardIndex = 0;
 
-  for (let count = 0; count < state.round; count += 1) {
+  for (let count = 0; count < handSize(state); count += 1) {
     for (let seat = 1; seat <= PLAYER_IDS.length; seat += 1) {
       const playerId = PLAYER_IDS[(PLAYER_IDS.indexOf(state.dealerId) + seat) % PLAYER_IDS.length];
       hands[playerId].push(shuffled.cards[cardIndex]);

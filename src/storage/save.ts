@@ -1,3 +1,5 @@
+import { models } from '../ai/engine';
+import { handSize, roundLimit } from '../game/format';
 import { createDeck } from '../game/deck';
 import { EVENT_LIMIT, MAX_ROUNDS } from '../game/state';
 import {
@@ -136,14 +138,17 @@ function readVersionedState(value: unknown): GameState | null {
 function isStructurallyValidGameStateV1(
   value: Record<string, unknown>,
 ): value is Record<string, unknown> & GameState {
+  const difficulty = value.difficulty;
+  if (difficulty !== 'easy' && difficulty !== 'medium' && difficulty !== 'hard') return false;
+  if (difficulty === 'hard' && !models.some(id => id === value.hardModel)) return false;
+  if (!isIntegerInRange(value.round, 1, roundLimit(difficulty))) return false;
+  const size = handSize({ difficulty, round: value.round });
   if (
-    !hasExactKeys(value, ROOT_KEYS) ||
+    !hasExactKeys(value, difficulty === 'hard' ? [...ROOT_KEYS, 'hardModel'] : ROOT_KEYS) ||
     value.schemaVersion !== 1 ||
     !isNonemptyString(value.matchId) ||
-    (value.difficulty !== 'easy' && value.difficulty !== 'medium') ||
     !isPlayers(value.players) ||
     !isPhase(value.phase) ||
-    !isIntegerInRange(value.round, 1, MAX_ROUNDS) ||
     !isPlayerId(value.dealerId) ||
     !(value.activePlayerId === null || isPlayerId(value.activePlayerId)) ||
     !isRng(value.rng) ||
@@ -151,12 +156,12 @@ function isStructurallyValidGameStateV1(
     !isHands(value.hands) ||
     !(value.trump === null || isSuit(value.trump)) ||
     !(value.revealedUpCard === null || isCanonicalCard(value.revealedUpCard)) ||
-    !isBids(value.bids, value.round) ||
+    !isBids(value.bids, size) ||
     !isPlayedCards(value.currentTrick, 0, PLAYER_IDS.length) ||
-    !isCompletedTricks(value.completedTricks, value.round) ||
-    !isPlayerIntegers(value.tricksWon, 0, value.round) ||
+    !isCompletedTricks(value.completedTricks, size) ||
+    !isPlayerIntegers(value.tricksWon, 0, size) ||
     !isPlayerIntegers(value.scores) ||
-    !isRoundScores(value.roundScores, value.round) ||
+    !isRoundScores(value.roundScores, value.round, difficulty) ||
     !isEvents(value.events)
   ) {
     return false;
@@ -237,7 +242,7 @@ function isPlayerIntegers(value: unknown, minimum = Number.MIN_SAFE_INTEGER, max
   return isPlayerRecord(value, (item) => isIntegerInRange(item, minimum, maximum));
 }
 
-function isRoundScores(value: unknown, currentRound: number): boolean {
+function isRoundScores(value: unknown, currentRound: number, difficulty: GameState['difficulty']): boolean {
   if (!Array.isArray(value) || value.length > MAX_ROUNDS) {
     return false;
   }
@@ -261,8 +266,8 @@ function isRoundScores(value: unknown, currentRound: number): boolean {
 
       return (
         score.playerId === PLAYER_IDS[index] &&
-        isIntegerInRange(score.bid, 0, record.round as number) &&
-        isIntegerInRange(score.tricks, 0, record.round as number) &&
+        isIntegerInRange(score.bid, 0, handSize({difficulty, round: record.round as number})) &&
+        isIntegerInRange(score.tricks, 0, handSize({difficulty, round: record.round as number})) &&
         Number.isSafeInteger(score.delta) &&
         Number.isSafeInteger(score.cumulative)
       );

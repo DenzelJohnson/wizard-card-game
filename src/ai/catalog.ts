@@ -1,0 +1,63 @@
+import type { Model } from './engine';
+
+export const catalog: Record<Model, { name: string; description: string }> = {
+  random: {
+    name: 'Random',
+    description:
+      'Picks a legal action at random. Identical Wizards or Jesters count as one choice.',
+  },
+  'classic-easy': {
+    name: 'Classic Easy',
+    description:
+      'The original Easy player. Each legal card gets an equal chance, including duplicate specials.',
+  },
+  'classic-medium': {
+    name: 'Classic Medium',
+    description:
+      'The original Medium player. Weighs suit length and high cards, then takes tricks as cheaply as possible.',
+  },
+  basic: {
+    name: 'Card-strength Calculations',
+    description: 'Counts likely winners, then plays high until the bid is met.',
+  },
+  intermediate: {
+    name: 'Bidding, trump and trick management',
+    description: 'Conserves winning cards and discards risky ones when it can.',
+  },
+  advanced: {
+    name: 'Tracks played cards, opponent bids, and missing suits',
+    description: 'Remembers who has shown out of a suit and which high cards remain.',
+  },
+  statistical: {
+    name: 'Simulates Possible Outcomes',
+    description: 'Compares bids and late plays using 16 possible deals per decision.',
+  },
+  'stat-4': {
+    name: 'Simulates Possible Outcomes · 4 samples',
+    description: 'The fast version of the simulation model. Samples up to four possible deals.',
+  },
+  'stat-64': {
+    name: 'Simulates Possible Outcomes · 64 samples',
+    description: 'Uses a larger sample to estimate points from bids and late plays.',
+  },
+  'stat-256': {
+    name: 'Simulates Possible Outcomes · 256 samples',
+    description: 'Uses the largest sample of possible deals. Decisions may take longer.',
+  },
+  flat: {
+    name: 'Mathematical · Monte Carlo',
+    description:
+      'Uses exact odds in short endings and compares every legal play across sampled deals.',
+  },
+  math: {
+    name: 'Purely Mathematical',
+    description:
+      'Combines exact odds, estimates of opponents’ hands and tree search to plan future tricks.',
+  },
+};
+
+export const planned = [
+  'Purely Self Trained · PPO',
+  'Purely Self Trained · Deep Q-Network',
+  'Hybrid Mathematical/Self-Trained',
+];

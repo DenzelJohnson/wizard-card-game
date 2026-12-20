@@ -53,7 +53,7 @@ describe('screen accessibility contracts', () => {
     expect(screen.getAllByRole('main')).toHaveLength(1);
     expect(screen.getByRole('heading', { level: 1, name: 'Wizard' })).toBeInTheDocument();
     expect(screen.getByRole('heading', { level: 2, name: 'Choose a mode' })).toBeInTheDocument();
-    expect(screen.getByRole('button', { name: /hard.*beta/i })).toBeDisabled();
+    expect(screen.getByRole('button', { name: 'Hard' })).toBeEnabled();
     for (const action of screen.getAllByRole('button')) {
       expect(action).toHaveAccessibleName();
     }

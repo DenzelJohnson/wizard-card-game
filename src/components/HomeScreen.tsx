@@ -1,3 +1,6 @@
+import { standings } from '../../reports/phase-25-panel.json';
+import { catalog, planned } from '../ai/catalog';
+import { models, type Model } from '../ai/engine';
 import { useRef, useState } from 'react';
 import { AccessibleDialog } from './AccessibleDialog';
 import { RulesDialog } from './RulesDialog';
@@ -7,7 +10,7 @@ import type { Difficulty } from '../game/types';
 export interface HomeScreenProps {
   readonly hasSavedGame: boolean;
   readonly storageWarning: boolean;
-  readonly onStart: (difficulty: Difficulty) => void;
+  readonly onStart: (difficulty: Difficulty, model?: Model) => void;
   readonly onContinue: () => void;
   readonly onOnline?: () => void;
 }
@@ -24,7 +27,12 @@ export function HomeScreen({
   onContinue,
   onOnline = doNothing,
 }: HomeScreenProps) {
-  const [openDialog, setOpenDialog] = useState<'new-game' | 'rules' | null>(null);
+  const [openDialog, setOpenDialog] = useState<'hard' | 'new-game' | 'rules' | null>(null);
+  const hardRef = useRef<HTMLButtonElement>(null);
+  const selectRef = useRef<HTMLSelectElement>(null);
+  const [model, setModel] = useState<Model>('math');
+  const result = standings.find((row) => row.name === model);
+  const rank = result && standings.findIndex((row) => row.win_share === result.win_share) + 1;
   const newGameTriggerRef = useRef<HTMLButtonElement>(null);
   const rulesButtonRef = useRef<HTMLButtonElement>(null);
   const cancelButtonRef = useRef<HTMLButtonElement>(null);
@@ -38,12 +46,14 @@ export function HomeScreen({
       return;
     }
 
-    onStart(difficulty);
+    if (difficulty === 'hard') onStart('hard', model);
+    else onStart(difficulty);
   };
 
   const confirmNewGame = (): void => {
     setOpenDialog(null);
-    onStart(pendingDifficulty);
+    if (pendingDifficulty === 'hard') onStart('hard', model);
+    else onStart(pendingDifficulty);
   };
 
   return (
@@ -80,7 +90,9 @@ export function HomeScreen({
               aria-labelledby={EASY_MODE_TITLE_ID}
               onClick={(event) => startGame('easy', event.currentTarget)}
             >
-              <span id={EASY_MODE_TITLE_ID} className="mode-card__title">Easy</span>
+              <span id={EASY_MODE_TITLE_ID} className="mode-card__title">
+                Easy
+              </span>
             </button>
             <button
               className="mode-card mode-card--medium"
@@ -88,26 +100,25 @@ export function HomeScreen({
               aria-labelledby={MEDIUM_MODE_TITLE_ID}
               onClick={(event) => startGame('medium', event.currentTarget)}
             >
-              <span id={MEDIUM_MODE_TITLE_ID} className="mode-card__title">Medium</span>
+              <span id={MEDIUM_MODE_TITLE_ID} className="mode-card__title">
+                Medium
+              </span>
             </button>
             <button
-              className="mode-card mode-card--locked"
+              ref={hardRef}
+              className="mode-card mode-card--hard"
               type="button"
-              disabled
-              aria-label="Hard — Beta"
+              aria-label="Hard"
+              aria-haspopup="dialog"
+              onClick={() => setOpenDialog('hard')}
             >
               <span className="mode-card__title">Hard</span>
-              <span className="beta-badge">Beta</span>
-              <span className="mode-card__status" aria-hidden="true">Locked</span>
+              <span className="mode-card__status">Choose model ▾</span>
             </button>
           </div>
         </section>
         <div className="home-screen__secondary-actions">
-          <button
-            className="button button--online"
-            type="button"
-            onClick={onOnline}
-          >
+          <button className="button button--online" type="button" onClick={onOnline}>
             Play Online
           </button>
           <button
@@ -126,6 +137,84 @@ export function HomeScreen({
       </div>
 
       <AccessibleDialog
+        open={openDialog === 'hard'}
+        titleId="hard-title"
+        onClose={() => setOpenDialog(null)}
+        initialFocusRef={selectRef}
+        returnFocusRef={hardRef}
+        className="hard-dialog"
+      >
+        <div className="dialog-heading">
+          <span className="dialog-heading__rune" aria-hidden="true">
+            ✦
+          </span>
+          <h2 id="hard-title">Hard mode</h2>
+        </div>
+        <p className="hard-dialog__rules">13 rounds · 7 → 1 → 7 · Secret bids</p>
+        <label htmlFor="opponent-model">Opponent model</label>
+        <select
+          id="opponent-model"
+          ref={selectRef}
+          value={model}
+          aria-describedby="opponent-details"
+          onChange={(event) => setModel(event.currentTarget.value as Model)}
+        >
+          <optgroup label="Available">
+            {models.map((id) => (
+              <option key={id} value={id}>
+                {catalog[id].name}
+              </option>
+            ))}
+          </optgroup>
+          <optgroup label="Planned · not trained yet">
+            {planned.map((name) => (
+              <option key={name} disabled>
+                {name}
+              </option>
+            ))}
+          </optgroup>
+        </select>
+        <div id="opponent-details" aria-live="polite">
+          <strong>{catalog[model].name}</strong>
+          <p>{catalog[model].description}</p>
+          {result && (
+            <p className="model-result">
+              <a
+                href="https://github.com/DenzelJohnson/wizard-card-game/blob/main/reports/phase-25.md"
+                target="_blank"
+                rel="noopener noreferrer"
+                aria-label={`Rank ${rank} of ${standings.length} · See benchmark rankings on GitHub (opens in a new tab)`}
+              >
+                Rank {rank} of {standings.length}
+              </a>
+              {' · '}
+              {(100 * result.win_share).toFixed(2)}% win share
+              <span>vs. three fixed bots over {result.games} games</span>
+            </p>
+          )}
+        </div>
+        <p>Ember, Rowan and Mira will all use this model.</p>
+        <div className="dialog-actions">
+          <button
+            type="button"
+            className="button button--secondary"
+            onClick={() => setOpenDialog(null)}
+          >
+            Cancel
+          </button>
+          <button
+            type="button"
+            className="button button--primary"
+            onClick={() => {
+              if (hardRef.current) startGame('hard', hardRef.current);
+            }}
+          >
+            Start Hard match
+          </button>
+        </div>
+      </AccessibleDialog>
+
+      <AccessibleDialog
         open={openDialog === 'new-game'}
         titleId={NEW_GAME_DIALOG_TITLE_ID}
         descriptionId={NEW_GAME_DIALOG_DESCRIPTION_ID}
@@ -135,7 +224,9 @@ export function HomeScreen({
         className="confirm-dialog"
       >
         <div className="dialog-heading">
-          <span className="dialog-heading__rune" aria-hidden="true">✦</span>
+          <span className="dialog-heading__rune" aria-hidden="true">
+            ✦
+          </span>
           <h2 id={NEW_GAME_DIALOG_TITLE_ID}>Start a new game?</h2>
         </div>
         <p id={NEW_GAME_DIALOG_DESCRIPTION_ID}>Your saved match will be replaced.</p>

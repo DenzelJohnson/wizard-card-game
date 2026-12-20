@@ -1,17 +1,45 @@
-# Wizard AI · Simulator and benchmark opponents
+# Wizard AI · Progress and evaluation
 
-A headless, four-seat Python environment for self-play and evaluation. It runs
-with the standard library on Python 3.8 or newer. The existing
-[playable game](https://denzeljohnson.github.io/wizard-card-game/) will host
-the future Hard mode. The five benchmark opponents are fixed policies. There is no trained policy yet.
+[Play Hard mode](https://denzeljohnson.github.io/wizard-card-game/) · [Current rankings](reports/phase-25.md)
 
-See the [Phase 2 tournament results](reports/phase-2.md) and [full results](reports/phase-2.json).
+| Stage | Status | Evidence |
+| --- | --- | --- |
+| 1 · Simulator | Complete | [Rules](#rules-implemented), [replay verifier](wizard_ai/validation.py) and [tests](tests/) |
+| 2 · Benchmarks | Complete | Five opponents in a [20,000-game tournament](reports/phase-2.md) |
+| 2.5 · Mathematical engine | Complete | [24,400 verified games](reports/phase-25.md), 12 playable Hard choices and [browser tests](e2e/wizard.spec.ts) |
+| Self-play | Planned | Compare independently trained policies, including PPO and a deep Q-network |
+| Hybrid | Planned | Test learned estimates alongside mathematical search |
+| Human evaluation and analysis | Planned | Measure performance against expert players and add decision analysis |
+
+The non-learning policies set a target for training. Preserve the seeds and results of
+each comparison in this repository. Evaluate future contenders on fresh deals as well
+as the fixed reference schedule. Keep training data separate from evaluation deals.
+There are no trained weights or human results yet.
+
+## Phase 2.5 and Hard mode
+
+The [model IDs and decisions](src/ai/engine/index.ts) are shared by the browser
+and [tournament adapter](tools/policy.mjs). The [catalog](src/ai/catalog.ts)
+supplies menu labels, explanations and planned entries. For a new contender, add
+the playable ID, policy and description, then add the same ID and budget to
+[the fixed-opponent comparison](wizard_ai/panel.py). Remove its planned entry
+when ready. Keep released IDs stable so old saves can resume with the same model.
+
+The full test suite checks that every available model is in the comparison,
+finishes the 13-round schedule and survives save and resume. The repository
+workflow runs these checks before building and deploying to GitHub Pages.
+
+The Python simulator and original benchmarks use only the standard library on
+Python 3.8 or newer. Phase 2.5 uses Node 24 from a repository checkout.
+Use Python 3.12 and Node 24 for the [recorded experiments](reports/phase-25.md#reproduction).
 
 ## Run it
 
 From the project directory, run the tests and simulate a batch with random legal decisions.
 
 ```sh
+npm ci
+npm run check
 python3 -m unittest discover -v
 python3 -m wizard_ai --games 1000 --seed 0 --verify
 ```

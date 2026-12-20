@@ -23,7 +23,9 @@ export function RulesDialog({ open, onClose, returnFocusRef }: RulesDialogProps)
       className="rules-dialog"
     >
       <div className="dialog-heading dialog-heading--sticky">
-        <span className="dialog-heading__rune" aria-hidden="true">✦</span>
+        <span className="dialog-heading__rune" aria-hidden="true">
+          ✦
+        </span>
         <h2 id={TITLE_ID}>How to play Wizard</h2>
         <button
           className="dialog-close"
@@ -39,30 +41,33 @@ export function RulesDialog({ open, onClose, returnFocusRef }: RulesDialogProps)
       <div className="rules-dialog__content">
         <section>
           <h3>Objective</h3>
-          <p>Predict how many tricks you will win, then finish 15 rounds with the highest score.</p>
+          <p>
+            Predict how many tricks you will win, then finish with the highest score. Easy, Medium
+            and online matches last 15 rounds. Hard matches last 13.
+          </p>
         </section>
         <section>
           <h3>Deck and rounds</h3>
           <p>
-            The 60-card deck has 52 suited cards, four Wizards, and four Jesters. Round one gives
-            everyone one card; each later round adds one, ending with 15 cards in round 15. The
-            dealer moves clockwise after each round.
+            The 60-card deck has 52 suited cards, four Wizards, and four Jesters. Classic matches
+            start with one card and add one each round, ending with 15. Hard mode starts at seven,
+            drops to one and returns to seven. The dealer moves clockwise after each round.
           </p>
         </section>
         <section>
           <h3>Trump</h3>
           <p>
             A suited up-card names trump. If the up-card is a Wizard, the dealer chooses a suit. A
-            Jester means no trump. In the final round every card is dealt, so there is no up-card
-            and no trump.
+            Jester means no trump. The final round of a classic match has no up-card and no trump.
+            Hard mode flips a card every round.
           </p>
         </section>
         <section>
           <h3>Bidding</h3>
           <p>
-            The player left of the dealer bids first, play continues clockwise, and the dealer bids
-            last. Bids are unrestricted: choose any whole number from zero through the number of
-            cards in your hand.
+            In classic solo play, the player left of the dealer bids first and the dealer bids last.
+            Hard and online bids stay secret until everyone has bid. Bids are unrestricted. Choose
+            any whole number from zero through the number of cards in your hand.
           </p>
         </section>
         <section>
@@ -85,7 +90,7 @@ export function RulesDialog({ open, onClose, returnFocusRef }: RulesDialogProps)
           <h3>Scoring</h3>
           <p>
             Make your bid for 20 + (10 × bid) points. Miss it and lose 10 × |tricks won − bid|
-            points.
+            points. Tied leaders share first place.
           </p>
         </section>
       </div>

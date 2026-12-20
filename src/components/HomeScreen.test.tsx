@@ -3,9 +3,7 @@ import { describe, expect, it, vi } from 'vitest';
 
 import { HomeScreen } from './HomeScreen';
 
-function renderHome(
-  overrides: Partial<React.ComponentProps<typeof HomeScreen>> = {},
-) {
+function renderHome(overrides: Partial<React.ComponentProps<typeof HomeScreen>> = {}) {
   const props: React.ComponentProps<typeof HomeScreen> = {
     hasSavedGame: false,
     storageWarning: false,
@@ -50,18 +48,32 @@ describe('HomeScreen', () => {
     expect(props.onStart).toHaveBeenCalledWith('medium');
   });
 
-  it('shows only the Hard name, Beta badge, and Locked status', () => {
+  it('lets all three rivals use the selected Hard model and keeps future choices disabled', () => {
     const props = renderHome();
-    const hardButton = screen.getByRole('button', { name: /hard.*beta/i });
+    fireEvent.click(screen.getByRole('button', { name: 'Hard' }));
+    const select = screen.getByRole('combobox', { name: 'Opponent model' });
+    expect(select).toHaveValue('math');
+    expect(screen.getByRole('link', { name: /benchmark rankings/ })).toHaveTextContent(
+      'Rank 1 of 12',
+    );
+    expect(screen.getByText(/55.52% win share/)).toBeInTheDocument();
+    for (const option of screen.getAllByRole('option', { name: /Purely Self Trained/ }))
+      expect(option).toBeDisabled();
+    expect(screen.getByRole('option', { name: /Hybrid Mathematical/ })).toBeDisabled();
+    fireEvent.change(select, { target: { value: 'statistical' } });
+    expect(screen.getByText(/33.04% win share/)).toBeInTheDocument();
+    fireEvent.click(screen.getByRole('button', { name: 'Start Hard match' }));
+    expect(props.onStart).toHaveBeenCalledWith('hard', 'statistical');
+  });
 
-    expect(hardButton).toBeDisabled();
-    expect(hardButton).not.toHaveAttribute('aria-describedby');
-    expect(hardButton).toHaveTextContent(/^HardBetaLocked$/);
-    expect(screen.queryByText(/friendly rivals|strategic rule-based|sharper challenge|coming soon/i))
-      .not.toBeInTheDocument();
-
-    fireEvent.click(hardButton);
+  it('keeps the model selection when confirming a replacement', () => {
+    const props = renderHome({ hasSavedGame: true });
+    fireEvent.click(screen.getByRole('button', { name: 'Hard' }));
+    fireEvent.change(screen.getByRole('combobox'), { target: { value: 'basic' } });
+    fireEvent.click(screen.getByRole('button', { name: 'Start Hard match' }));
     expect(props.onStart).not.toHaveBeenCalled();
+    fireEvent.click(screen.getByRole('button', { name: 'Start New Game' }));
+    expect(props.onStart).toHaveBeenCalledWith('hard', 'basic');
   });
 
   it('shows Continue Game only for a saved match and invokes it', () => {
