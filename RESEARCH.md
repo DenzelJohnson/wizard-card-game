@@ -22,12 +22,28 @@
 | 5.0 · Transformer | Complete | [Imitation and first-place predictions](reports/transformer.md) and [tournament](reports/screen/transformer.json) |
 | 6.0 · Policy, value and belief search | Complete | [4,608 self-play matches across three generations](training/ZERO.md) and [controlled comparisons](reports/elite-results.md#controlled-changes) |
 | 7.0 · Opponent-Adaptive | Complete | [Public score sheet model](training/OPPONENT.md), [40 opponents](reports/phase7.md) and two new Hard choices |
+| 8.0 · Move Selector | Complete | [8,192 simulated matches](training/SELECTOR.md) and [10,500 verified evaluation games](reports/phase8.md) |
 | Human evaluation and analysis | Planned | Measure performance against expert players and add decision analysis |
 
 The non-learning policies set a target for training. Preserve the seeds and results of
 each comparison in this repository. Evaluate future contenders on fresh deals as well
 as the fixed reference schedule. Keep training data separate from evaluation deals.
 We have not evaluated against human opponents yet.
+
+## Phase 8 · Move Selector
+
+The [selector](research/selector.ts) chooses between Adaptive Ensemble and League
+Hybrid Mathematical/DQN whenever they propose different moves. It earned 31.55%
+of first-place credit to the hybrid’s 23.57% at the same table. Across fixed,
+elite and mixed opponents, the selector averaged 46.18% versus Phase 7’s 44.71%.
+The 95% interval for that difference ran from −1.00 to +3.94 percentage points.
+Against the fixed trio it trailed the hybrid by 3.13 points. Both results missed
+the [requirements for confirmation](reports/phase8-protocol.md).
+
+The simpler combination of hybrid trump and bidding with ensemble card play
+averaged 46.51%. The estimated 0.33-point lead over the selector remains uncertain.
+The [results](reports/phase8.md) preserve both fixed combinations and the learned
+player as research policies. Hard mode and hints keep their released models.
 
 ## Phase 7 · Opponent-Adaptive
 
