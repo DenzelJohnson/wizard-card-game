@@ -1,0 +1,156 @@
+{
+  "shards": [
+    {
+      "start": 20000000,
+      "games": 128,
+      "gen": 2,
+      "styles": [
+        "opportunist",
+        "coward",
+        "sprinter"
+      ],
+      "width": 186,
+      "rows": 6259,
+      "decisions": 2874,
+      "first": 25.5,
+      "points": 23560,
+      "temperature": 0.12,
+      "sha256": "366200c07d85ba5c09e61f8c82e3fbc6df0fb4c083cdc2505eca6513dc2b54fb"
+    },
+    {
+      "start": 20000128,
+      "games": 128,
+      "gen": 2,
+      "styles": [
+        "opportunist",
+        "coward",
+        "sprinter"
+      ],
+      "width": 186,
+      "rows": 6009,
+      "decisions": 2757,
+      "first": 29.5,
+      "points": 25920,
+      "temperature": 0.12,
+      "sha256": "f1d828a9a58f489046292cd4b5467bbf56a5d59172d26fcae6f1962ec006e8f7"
+    },
+    {
+      "start": 20000256,
+      "games": 128,
+      "gen": 2,
+      "styles": [
+        "opportunist",
+        "coward",
+        "sprinter"
+      ],
+      "width": 186,
+      "rows": 5792,
+      "decisions": 2655,
+      "first": 30.5,
+      "points": 25660,
+      "temperature": 0.12,
+      "sha256": "625823c3b8dc021e02790203a8e376d3870c7f5a5089c681240fc56ae3117dc2"
+    },
+    {
+      "start": 20000384,
+      "games": 128,
+      "gen": 2,
+      "styles": [
+        "opportunist",
+        "coward",
+        "sprinter"
+      ],
+      "width": 186,
+      "rows": 6022,
+      "decisions": 2765,
+      "first": 32.5,
+      "points": 25130,
+      "temperature": 0.12,
+      "sha256": "0a61de983f2e26c2ba4ff8822a72e4458bd9ea47d2bbdaa1a8e07f42cb827ebe"
+    },
+    {
+      "start": 20000512,
+      "games": 128,
+      "gen": 2,
+      "styles": [
+        "opportunist",
+        "coward",
+        "sprinter"
+      ],
+      "width": 186,
+      "rows": 6136,
+      "decisions": 2821,
+      "first": 33,
+      "points": 26680,
+      "temperature": 0.12,
+      "sha256": "eb0bba597079e793919c55b7f3aeae01ef20fb7fbd1f6e977964167e3f8b5d63"
+    },
+    {
+      "start": 20000640,
+      "games": 128,
+      "gen": 2,
+      "styles": [
+        "opportunist",
+        "coward",
+        "sprinter"
+      ],
+      "width": 186,
+      "rows": 6050,
+      "decisions": 2788,
+      "first": 31.5,
+      "points": 25110,
+      "temperature": 0.12,
+      "sha256": "6a299a1be587a7573f6489699d6f21f88e4ac6ca9cd9692ce8aaceb8ba7cf040"
+    },
+    {
+      "start": 20000768,
+      "games": 128,
+      "gen": 2,
+      "styles": [
+        "opportunist",
+        "coward",
+        "sprinter"
+      ],
+      "width": 186,
+      "rows": 5894,
+      "decisions": 2684,
+      "first": 41,
+      "points": 26560,
+      "temperature": 0.12,
+      "sha256": "0cf13ad032a3f2be883616778d1ed3ba960e52a2ffd99081a562be2ab0141f78"
+    },
+    {
+      "start": 20000896,
+      "games": 128,
+      "gen": 2,
+      "styles": [
+        "opportunist",
+        "coward",
+        "sprinter"
+      ],
+      "width": 186,
+      "rows": 5825,
+      "decisions": 2676,
+      "first": 37,
+      "points": 26440,
+      "temperature": 0.12,
+      "sha256": "ff51c8324e89b18e6e70338536591713c2cf7320c84cb9014d395a100360d25b"
+    }
+  ],
+  "actor_max_logit_error": 8.940696716308594e-07,
+  "training_games": 1024,
+  "decision_count": 22020,
+  "changes": [
+    {
+      "epoch": 1,
+      "kl": 0.0026428208220750093,
+      "greedy_changes": 1940
+    },
+    {
+      "epoch": 2,
+      "kl": 0.00259202066808939,
+      "greedy_changes": 1623
+    }
+  ],
+  "sha256": "af767804c9025d20c1fc56095b07c429518c9954a8e13876fcf8482f92de5a85"
+}

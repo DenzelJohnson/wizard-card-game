@@ -10,12 +10,13 @@ import type { Random, View } from '../src/ai/engine/rules.ts';
 export const ROLE_WIDTH = CONTEXT + ACTION + 7;
 
 // Score every legal option, including moves none of the advisers preferred.
-export function roleInput(raw: View, random: Random, samples = 64) {
+export function roleInput(raw: View, random: Random, samples = 64, proposal?: number) {
   const v = raw.phase === 'play' || !raw.bids.length ? raw : { ...raw, bids: [] };
   const moves = choices(v);
   const x = new Float32Array(INPUT);
   encode(v, moves, x);
-  const guide = decide(v.phase === 'play' ? 'ensemble' : 'league-hybrid-dqn', v, random, samples);
+  const guide =
+    proposal ?? decide(v.phase === 'play' ? 'ensemble' : 'league-hybrid-dqn', v, random, samples);
   const votes = [
     qValues(dqn[v.phase], x, moves.length),
     logits(ppo[v.phase], x, moves.length),

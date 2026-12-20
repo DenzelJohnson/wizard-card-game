@@ -1,0 +1,156 @@
+{
+  "shards": [
+    {
+      "start": 19000000,
+      "games": 128,
+      "gen": 1,
+      "styles": [
+        "opportunist",
+        "chameleon",
+        "saboteur"
+      ],
+      "width": 186,
+      "rows": 5829,
+      "decisions": 2674,
+      "first": 40,
+      "points": 27600,
+      "temperature": 0.12,
+      "sha256": "f0521efa6faddd009f9005164f6a5f0f1c18bafd3896c368c52df1464fb9533e"
+    },
+    {
+      "start": 19000128,
+      "games": 128,
+      "gen": 1,
+      "styles": [
+        "opportunist",
+        "chameleon",
+        "saboteur"
+      ],
+      "width": 186,
+      "rows": 6010,
+      "decisions": 2737,
+      "first": 29,
+      "points": 23630,
+      "temperature": 0.12,
+      "sha256": "55d3e686a86f5cc54af9b047fe56f7fc3d1dcad38c46d20f31966f7c6fd1a3d5"
+    },
+    {
+      "start": 19000256,
+      "games": 128,
+      "gen": 1,
+      "styles": [
+        "opportunist",
+        "chameleon",
+        "saboteur"
+      ],
+      "width": 186,
+      "rows": 5879,
+      "decisions": 2718,
+      "first": 28.333333333333332,
+      "points": 25670,
+      "temperature": 0.12,
+      "sha256": "cf2118eb90e47269f3f4fae82bf996a8308e735271d2e16e2bf122069d60f796"
+    },
+    {
+      "start": 19000384,
+      "games": 128,
+      "gen": 1,
+      "styles": [
+        "opportunist",
+        "chameleon",
+        "saboteur"
+      ],
+      "width": 186,
+      "rows": 6073,
+      "decisions": 2790,
+      "first": 25.5,
+      "points": 23990,
+      "temperature": 0.12,
+      "sha256": "dbf5c4f6bb5018e932a7b287545e42c9838e3ad67ab4b3be852439f3f3fec061"
+    },
+    {
+      "start": 19000512,
+      "games": 128,
+      "gen": 1,
+      "styles": [
+        "opportunist",
+        "chameleon",
+        "saboteur"
+      ],
+      "width": 186,
+      "rows": 6094,
+      "decisions": 2784,
+      "first": 27.5,
+      "points": 24780,
+      "temperature": 0.12,
+      "sha256": "f85769ed0f27a7bb53e6350d0e8c09053462524ff90966e94a7cd957f2374f7b"
+    },
+    {
+      "start": 19000640,
+      "games": 128,
+      "gen": 1,
+      "styles": [
+        "opportunist",
+        "chameleon",
+        "saboteur"
+      ],
+      "width": 186,
+      "rows": 6104,
+      "decisions": 2791,
+      "first": 27,
+      "points": 24020,
+      "temperature": 0.12,
+      "sha256": "156d301b49ebb4df0506198f250917b9ac080b19c8ac11e93480f750966294a0"
+    },
+    {
+      "start": 19000768,
+      "games": 128,
+      "gen": 1,
+      "styles": [
+        "opportunist",
+        "chameleon",
+        "saboteur"
+      ],
+      "width": 186,
+      "rows": 6073,
+      "decisions": 2787,
+      "first": 37.5,
+      "points": 25290,
+      "temperature": 0.12,
+      "sha256": "75c81e873d5657cfe2000681a014d3ef59c39b36d0bb1f6355f826cded3a46fc"
+    },
+    {
+      "start": 19000896,
+      "games": 128,
+      "gen": 1,
+      "styles": [
+        "opportunist",
+        "chameleon",
+        "saboteur"
+      ],
+      "width": 186,
+      "rows": 6057,
+      "decisions": 2783,
+      "first": 36.5,
+      "points": 25870,
+      "temperature": 0.12,
+      "sha256": "08f9a01420c0db48918e247078b153eaa1611620731d873735c280c1fcc73559"
+    }
+  ],
+  "actor_max_logit_error": 8.344650268554688e-07,
+  "training_games": 1024,
+  "decision_count": 22064,
+  "changes": [
+    {
+      "epoch": 1,
+      "kl": 0.0021197961177676916,
+      "greedy_changes": 1644
+    },
+    {
+      "epoch": 2,
+      "kl": 0.0023468686267733574,
+      "greedy_changes": 1833
+    }
+  ],
+  "sha256": "713308e5c136f1fdc27e6efe7ebca6cdcf5cff21b8a06a26e263c8d52444baf7"
+}

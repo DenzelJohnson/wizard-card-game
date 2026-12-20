@@ -1,0 +1,121 @@
+{
+  "shards": [
+    {
+      "start": 18000000,
+      "games": 768,
+      "decisions": 15291,
+      "checked": 15291,
+      "rows": 33269,
+      "width": 184,
+      "sha256": "12b7fa24995d1baa6050512f42d3ab9d03e6295931f1cca554466ac17a7ae57a"
+    },
+    {
+      "start": 18000768,
+      "games": 768,
+      "decisions": 15358,
+      "checked": 15358,
+      "rows": 33465,
+      "width": 184,
+      "sha256": "f05487252970def1b3ea5506f5e71147d03923545b448b64c31b673ae546b8b4"
+    },
+    {
+      "start": 18001536,
+      "games": 768,
+      "decisions": 15401,
+      "checked": 15401,
+      "rows": 33507,
+      "width": 184,
+      "sha256": "3e5f7ff28042e668b82326f788389ffaec222a8aa768323729f5b01bab8b2a41"
+    },
+    {
+      "start": 18002304,
+      "games": 768,
+      "decisions": 15357,
+      "checked": 15357,
+      "rows": 33456,
+      "width": 184,
+      "sha256": "f161d580df0f27b3ce92fefc0018cfddf485f4809a46e1a6a07066ea278d17a1"
+    },
+    {
+      "start": 18003072,
+      "games": 768,
+      "decisions": 15638,
+      "checked": 15638,
+      "rows": 34006,
+      "width": 184,
+      "sha256": "61063d8636711eb1b2b563c5e171f6adf0f6b18c7c7e408c403a660c4c7f318c"
+    },
+    {
+      "start": 18003840,
+      "games": 768,
+      "decisions": 15221,
+      "checked": 15221,
+      "rows": 33142,
+      "width": 184,
+      "sha256": "aa3a548b3ccc7db102e8816e6fdcff9605319cab8217b67d673415236288b911"
+    },
+    {
+      "start": 18004608,
+      "games": 768,
+      "decisions": 15465,
+      "checked": 15465,
+      "rows": 33707,
+      "width": 184,
+      "sha256": "24df12029b81c597c6e999980f8fa726b751708145581216c48bdd3963a9c5f6"
+    },
+    {
+      "start": 18005376,
+      "games": 768,
+      "decisions": 15547,
+      "checked": 15547,
+      "rows": 33819,
+      "width": 184,
+      "sha256": "6252e1fa7c1fd5875c78a5c93b48bbe457733a7f85f7c66cd5f8f5a9337a80a2"
+    }
+  ],
+  "decisions": 123278,
+  "proposals": 268371,
+  "splits": [
+    3584,
+    512,
+    1280,
+    256,
+    512
+  ],
+  "validation": {
+    "darwin": {
+      "2": 2.290686845779419,
+      "5": 2.514470338821411,
+      "10": 2.559373617172241
+    },
+    "doomsday": {
+      "2": 2.282707452774048,
+      "5": 2.2855753898620605,
+      "10": 2.3245151042938232
+    },
+    "amazo": {
+      "2": 2.343600273132324,
+      "5": 2.517526626586914,
+      "10": 2.256422996520996
+    }
+  },
+  "heldout": {
+    "darwin": {
+      "epoch": 10,
+      "changed_vs_darwin": 2835,
+      "forecast_delta_vs_darwin": 0.027950922027230263
+    },
+    "doomsday": {
+      "epoch": 10,
+      "changed_vs_darwin": 3834,
+      "forecast_delta_vs_darwin": -0.2953048646450043
+    },
+    "amazo": {
+      "epoch": 5,
+      "changed_vs_darwin": 2978,
+      "forecast_delta_vs_darwin": 0.05964050441980362
+    }
+  },
+  "test_decisions": 10383,
+  "sha256": "ebe904b5e320a718b606be2c0988912b64b102c71214440256e2b0ded7b16570"
+}
