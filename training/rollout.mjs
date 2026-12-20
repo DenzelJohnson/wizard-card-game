@@ -4,6 +4,7 @@ import { createInterface } from 'node:readline';
 import { SEVEN_HANDS } from '../src/game/format.ts';
 import { deck, W, J, rng, suit, score, winner } from '../src/ai/engine/rules.ts';
 import { choices, encode, INPUT, ACTION, MAX_OPTIONS, CONTEXT } from '../src/ai/engine/features.ts';
+import { decide } from '../src/ai/engine/index.ts';
 import { logits, HIDDEN } from '../src/ai/engine/ppo.ts';
 import { qValues, WIDTH, SECOND } from '../src/ai/engine/dqn.ts';
 
@@ -74,7 +75,29 @@ function match(deal, decide, audit) {
   return { dealer, decks, points, scores, hits };
 }
 
-function rollout({ games, seed, actor, epsilon }) {
+// Each group of 16 games covers every combination of learner seat and
+// omitted rival. Shuffle the three fixed rivals independently of the deal.
+const rivals = ['math', 'flat', 'hybrid-ppo', 'hybrid-dqn'];
+function lineup(game, random) {
+  const learner = game % 4;
+  const omitted = (Math.floor(game / 4) + learner) % 4;
+  const seats = rivals.filter((_, i) => i !== omitted);
+  for (let i = seats.length - 1; i > 0; i--) {
+    const j = Math.floor(random() * (i + 1));
+    [seats[i], seats[j]] = [seats[j], seats[i]];
+  }
+  seats.splice(learner, 0, null);
+  return seats;
+}
+
+function rollout({ games, seed, actor, epsilon, leagueStart, temperature = 1, trace = false }) {
+  const league = leagueStart !== undefined;
+  const seating = rng(seed ^ 0x481b8513);
+  const search = [0x31f297ad, 0x4e829ca1, 0xf911657c, 0xb541715a].map((key) => rng(seed ^ key));
+  const traces = [];
+  const seats = [0, 0, 0, 0];
+  const opponents = Object.fromEntries(rivals.map((name) => [name, 0]));
+  let credit = 0;
   const data = new Float32Array(games * maxActions * stride);
   let total = 0,
     hits = 0,
@@ -83,64 +106,74 @@ function rollout({ games, seed, actor, epsilon }) {
     sample = rng(seed ^ 0x92e49125);
   for (let g = 0; g < games; g++) {
     const begin = rows;
+    const roster = league ? lineup(leagueStart + g, seating) : null;
+    const actionsTaken = [];
     const chains = dqn ? Array.from({ length: 4 * SEVEN_HANDS.length }, () => []) : null;
-    const result = match(
-      deal,
-      (view) => {
-        const actions = choices(view);
-        if (actions.length === 1) return actions[0];
-        const base = stride * rows++;
-        const x = data.subarray(base + metadata, base + stride);
-        encode(view, actions, x);
-        if (dqn) {
-          const values = qValues(actor[view.phase], x, actions.length);
-          const index =
-            sample() < epsilon
-              ? Math.floor(sample() * actions.length)
-              : values.indexOf(Math.max(...values));
-          data.set(
-            [
-              phases.indexOf(view.phase),
-              actions.length,
-              index,
-              values[index],
-              view.round - 1,
-              view.seat,
-            ],
-            base,
-          );
-          // A player may have forced moves or sit out the trump choice.
-          // Keep the future observation private to this seat and this hand.
-          const chain = chains[(view.round - 1) * 4 + view.seat];
-          if (chain.length >= 3) {
-            const previous = chain[chain.length - 3];
-            data[previous * stride + 6] = rows - 1 - previous;
-          }
-          chain.push(rows - 1);
-          return actions[index];
-        }
-        const y = logits(actor[view.phase], x, actions.length);
-        const peak = Math.max(...y);
-        let sum = 0;
-        for (let i = 0; i < y.length; i++) sum += y[i] = Math.exp(y[i] - peak);
-        let index = 0,
-          r = sample() * sum;
-        while (index + 1 < actions.length && r >= y[index]) r -= y[index++];
+    function choose(view) {
+      const rival = roster?.[view.seat];
+      if (rival) return decide(rival, view, search[view.seat]);
+      const actions = choices(view);
+      if (actions.length === 1) return actions[0];
+      const base = stride * rows++;
+      const x = data.subarray(base + metadata, base + stride);
+      encode(view, actions, x);
+      if (dqn) {
+        const values = qValues(actor[view.phase], x, actions.length);
+        const index =
+          sample() < epsilon
+            ? Math.floor(sample() * actions.length)
+            : values.indexOf(Math.max(...values));
         data.set(
           [
             phases.indexOf(view.phase),
             actions.length,
             index,
-            Math.log(y[index] / sum),
+            values[index],
             view.round - 1,
             view.seat,
           ],
           base,
         );
+        // A player may have forced moves or sit out the trump choice.
+        // Keep the future observation private to this seat and this hand.
+        const chain = chains[(view.round - 1) * 4 + view.seat];
+        if (chain.length >= 3) {
+          const previous = chain[chain.length - 3];
+          data[previous * stride + 6] = rows - 1 - previous;
+        }
+        chain.push(rows - 1);
         return actions[index];
+      }
+      const y = logits(actor[view.phase], x, actions.length);
+      const peak = Math.max(...y);
+      let sum = 0;
+      for (let i = 0; i < y.length; i++) sum += y[i] = Math.exp((y[i] - peak) / temperature);
+      let index = 0,
+        r = sample() * sum;
+      while (index + 1 < actions.length && r >= y[index]) r -= y[index++];
+      data.set(
+        [
+          phases.indexOf(view.phase),
+          actions.length,
+          index,
+          Math.log(y[index] / sum),
+          view.round - 1,
+          view.seat,
+        ],
+        base,
+      );
+      return actions[index];
+    }
+    const result = match(
+      deal,
+      (view) => {
+        const action = choose(view);
+        if (trace) actionsTaken.push([view.seat, view.phase, action]);
+        return action;
       },
-      false,
+      trace,
     );
+    if (trace) traces.push({ ...result, roster, actions: actionsTaken });
     const best = Math.max(...result.scores);
     const tied = result.scores.filter((s) => s === best).length;
     for (let k = begin; k < rows; k++) {
@@ -150,10 +183,22 @@ function rollout({ games, seed, actor, epsilon }) {
       data[b + 4] = result.points[round][seat];
       data[b + 5] = result.scores[seat] === best ? 1 / tied : 0;
     }
-    total += result.scores.reduce((a, b) => a + b);
-    hits += result.hits;
+    if (roster) {
+      const learner = roster.indexOf(null);
+      seats[learner]++;
+      for (const name of roster) if (name) opponents[name]++;
+      total += result.scores[learner];
+      hits += result.points.filter((points) => points[learner] > 0).length;
+      if (result.scores[learner] === best) credit += 1 / tied;
+    } else {
+      total += result.scores.reduce((a, b) => a + b);
+      hits += result.hits;
+    }
   }
-  process.stdout.write(JSON.stringify({ rows, total, hits }) + '\n');
+  const stats = { rows, total, hits };
+  if (league) Object.assign(stats, { credit, seats, opponents });
+  if (trace) stats.traces = traces;
+  process.stdout.write(JSON.stringify(stats) + '\n');
   process.stdout.write(Buffer.from(data.buffer, 0, rows * stride * 4));
 }
 

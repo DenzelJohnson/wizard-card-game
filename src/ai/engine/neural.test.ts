@@ -1,6 +1,8 @@
 import { expect, it } from 'vitest';
 import { qValues } from './dqn';
 import network from './dqn-network.json' with { type: 'json' };
+import leagueDqn from './league-dqn.json' with { type: 'json' };
+import leaguePpo from './league-ppo.json' with { type: 'json' };
 import { decide } from './index';
 import actor from './ppo-actor.json' with { type: 'json' };
 import { ACTION, CONTEXT, INPUT, choices, encode } from './features';
@@ -82,4 +84,49 @@ it('each hybrid uses its own network to choose a suit when a Wizard turns up', (
   };
   expect(decide('hybrid-ppo', trump, noSampling)).toBe(decide('ppo', trump, noSampling));
   expect(decide('hybrid-dqn', trump, noSampling)).toBe(decide('dqn', trump, noSampling));
+});
+
+it('uses the fine-tuned weights for every phase without search or exploration', () => {
+  const noSampling = () => {
+    throw new Error('League players should use only the trained network');
+  };
+  for (const v of phases) {
+    const moves = choices(v);
+    const x = new Float32Array(INPUT);
+    encode(v, moves, x);
+    for (const [id, model, original, predict] of [
+      ['league-ppo', leaguePpo, actor, logits],
+      ['league-dqn', leagueDqn, network, qValues],
+    ] as const) {
+      const weights = model[v.phase];
+      expect(weights).toHaveLength(original[v.phase].length);
+      expect(weights.every(Number.isFinite)).toBe(true);
+      expect(weights).not.toEqual(original[v.phase]);
+      const values = predict(weights, x, moves.length);
+      expect(decide(id, v, noSampling)).toBe(moves[values.indexOf(Math.max(...values))]);
+    }
+  }
+});
+
+it('learned new bidding decisions against the league and keeps the originals selectable', () => {
+  const bid: View = {
+    seat: 0,
+    leader: 0,
+    phase: 'bid',
+    up: J,
+    trump: -1,
+    hand: [1, 15, 27, 39, W],
+    bids: [],
+    table: [],
+    history: [],
+    won: [0, 0, 0, 0],
+  };
+  const noSampling = () => {
+    throw new Error('Cannot sample deals');
+  };
+  expect(decide('ppo', bid, noSampling)).toBe(1);
+  expect(decide('league-ppo', bid, noSampling)).toBe(2);
+  const second = { ...bid, hand: [3, 7, 8, 24, J] };
+  expect(decide('dqn', second, noSampling)).toBe(1);
+  expect(decide('league-dqn', second, noSampling)).toBe(0);
 });

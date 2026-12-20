@@ -1,0 +1,29 @@
+{
+  "out": "runs/league-ppo",
+  "seed": 940001,
+  "workers": 4,
+  "threads": 1,
+  "updates": 256,
+  "games": 32,
+  "epochs": 3,
+  "minibatch": 256,
+  "lr": 0.0008,
+  "win_weight": 0.35,
+  "save_every": 64,
+  "league": true,
+  "torch": "2.16.0",
+  "numpy": "2.5.5",
+  "network": {
+    "phases": [
+      "trump",
+      "bid",
+      "play"
+    ],
+    "stride": 182,
+    "hidden": 32,
+    "context": 48,
+    "action": 16,
+    "options": 8
+  },
+  "temperature": 2.0
+}

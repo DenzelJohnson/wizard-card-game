@@ -17,8 +17,9 @@ from torch import nn
 class Policy(nn.Module):
     """One actor-critic per phase. Only the actor goes to the browser."""
 
-    def __init__(self, spec):
+    def __init__(self, spec, temperature=1.0):
         super().__init__()
+        self.temperature = temperature
         self.context = c = spec["context"]
         self.action = a = spec["action"]
         self.options = spec["options"]
@@ -46,7 +47,7 @@ class Policy(nn.Module):
         logits = self.readout(torch.relu(shared[:, None] + distinct)).squeeze(-1)
         # The legal list has variable length. Padding must have zero probability.
         invalid = torch.arange(self.options) >= rows[:, 1:2]
-        log_probs = logits.masked_fill(invalid, -1e9).log_softmax(dim=-1)
+        log_probs = (logits / self.temperature).masked_fill(invalid, -1e9).log_softmax(dim=-1)
         selected = log_probs.gather(1, rows[:, 2:3].long()).flatten()
         entropy = -(log_probs.exp() * log_probs).sum(-1)
         return selected, entropy, self.value(context).flatten()
@@ -57,7 +58,7 @@ def update(policy, optimizer, data, args, progress):
     # assignment. Anneal in final match credit as the agents learn the rules.
     if len(data) == 0:
         return
-    mix = args.win_weight * min(1.0, progress * 2)
+    mix = args.win_weight if args.league else args.win_weight * min(1.0, progress * 2)
     target = (1 - mix) * data[:, 4] / 30 + mix * (data[:, 5] - 0.25) * 2
     with torch.no_grad():
         before, _, baseline = policy(data)
@@ -84,14 +85,38 @@ def update(policy, optimizer, data, args, progress):
             optimizer.step()
 
 
-def collect(workers, games, actor, seeds, spec, **options):
+@torch.no_grad()
+def initialize(nets, filename, *, actor_only=False):
+    """Load the published weights, leaving any training-only critic independent."""
+    path = Path(__file__).resolve().parents[1] / "src/ai/engine" / filename
+    packed = json.loads(path.read_text())
+    for phase, net in nets.items():
+        parameters = (
+            [net.encoder.weight, net.encoder.bias, net.readout.weight]
+            if actor_only
+            else list(net.parameters())
+        )
+        weights = torch.tensor(packed[phase], dtype=torch.float32)
+        if weights.numel() != sum(p.numel() for p in parameters) or not weights.isfinite().all():
+            raise ValueError(f"invalid weights for {phase}")
+        nn.utils.vector_to_parameters(weights, parameters)
+
+
+def collect(workers, games, actor, seeds, spec, *, league_start=None, **options):
     payload = json.dumps(actor, separators=(",", ":")).encode()
-    for worker in workers:
-        header = json.dumps({"games": games, "seed": seeds.getrandbits(32), **options})[:-1].encode()
+    for i, worker in enumerate(workers):
+        if league_start is not None:
+            options["leagueStart"] = league_start + i * games
+        header = json.dumps({"games": games, "seed": seeds.getrandbits(32), **options})[
+            :-1
+        ].encode()
         worker.stdin.write(header + b',"actor":' + payload + b"}\n")
         worker.stdin.flush()
     chunks = []
     total = hits = 0
+    credit = 0.0
+    seats = [0] * 4
+    opponents = {}
     for worker in workers:
         stats = json.loads(worker.stdout.readline())
         count = stats["rows"] * spec["stride"]
@@ -101,7 +126,16 @@ def collect(workers, games, actor, seeds, spec, **options):
         chunks.append(np.frombuffer(chunk, dtype="<f4").reshape(-1, spec["stride"]))
         total += stats["total"]
         hits += stats["hits"]
-    return torch.from_numpy(np.concatenate(chunks)), total, hits
+        if league_start is not None:
+            credit += stats["credit"]
+            seats = [a + b for a, b in zip(seats, stats["seats"])]
+            for name, count in stats["opponents"].items():
+                opponents[name] = opponents.get(name, 0) + count
+    if league_start is not None:
+        n = len(workers) * games
+        if seats != [n // 4] * 4 or sorted(opponents.values()) != [3 * n // 4] * 4:
+            raise RuntimeError("unbalanced league batch")
+    return torch.from_numpy(np.concatenate(chunks)), total, hits, credit
 
 
 def train(args, workers):
@@ -112,17 +146,21 @@ def train(args, workers):
     specs = [json.loads(w.stdout.readline()) for w in workers]
     spec = specs[0]
     assert all(s == spec for s in specs)
-    nets = {p: Policy(spec) for p in spec["phases"]}
+    temperature = 2.0 if args.league else 1.0
+    nets = {p: Policy(spec, temperature) for p in spec["phases"]}
+    if args.league:
+        initialize(nets, "ppo-actor.json", actor_only=True)
     optimizers = {p: torch.optim.Adam(model.parameters(), lr=args.lr) for p, model in nets.items()}
     config = {
         **vars(args),
         "torch": str(torch.__version__),
         "numpy": np.__version__,
         "network": spec,
+        "temperature": temperature,
     }
     (args.out / "config.json").write_text(json.dumps(config, indent=2, default=str) + "\n")
     games = decisions = 0
-    total = hits = hands = 0
+    total = hits = hands = credit = 0
 
     def actors():
         return {p: net.actor() for p, net in nets.items()}
@@ -143,12 +181,21 @@ def train(args, workers):
 
     save(0)
     for step in range(1, args.updates + 1):
-        data, points, exact = collect(workers, args.games // args.workers, actors(), seeds, spec)
+        data, points, exact, wins = collect(
+            workers,
+            args.games // args.workers,
+            actors(),
+            seeds,
+            spec,
+            league_start=games if args.league else None,
+            temperature=temperature,
+        )
+        credit += wins
         games += args.games
         decisions += len(data)
         total += points
         hits += exact
-        hands += args.games * 4 * 13
+        hands += args.games * (1 if args.league else 4) * 13
         for i, phase in enumerate(spec["phases"]):
             batch = data[data[:, 0] == i]
             update(nets[phase], optimizers[phase], batch, args, step / args.updates)
@@ -163,10 +210,12 @@ def train(args, workers):
                 "exact": round(hits / hands, 5),
                 "seconds": round(time.monotonic() - start, 2),
             }
+            if args.league:
+                row["win_share"] = round(credit * 13 / hands, 5)
             print(row, flush=True)
             with (args.out / "progress.jsonl").open("a") as f:
                 print(json.dumps(row), file=f)
-            total = hits = hands = 0
+            total = hits = hands = credit = 0
 
 
 if __name__ == "__main__":
@@ -182,7 +231,14 @@ if __name__ == "__main__":
     parser.add_argument("--lr", type=float, default=0.004)
     parser.add_argument("--win-weight", type=float, default=0.35)
     parser.add_argument("--save-every", type=int, default=100)
+    parser.add_argument(
+        "--league",
+        action="store_true",
+        help="fine-tune the released player against three frozen search bots",
+    )
     args = parser.parse_args()
+    if args.league and args.games % 16:
+        parser.error("league batches must be a multiple of 16 games")
     if (
         min(
             args.games,

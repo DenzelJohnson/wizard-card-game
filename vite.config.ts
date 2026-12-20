@@ -8,7 +8,12 @@ export default defineConfig(({ mode }) => ({
   build: {
     rolldownOptions: {
       output: {
-        codeSplitting: { groups: [{ name: 'opponents', test: /\/src\/ai\/engine\// }] },
+        codeSplitting: {
+          groups: [
+            { name: 'league', test: /\/src\/ai\/engine\/league-.*\.json$/, priority: 10 },
+            { name: 'opponents', test: /\/src\/ai\/engine\// },
+          ],
+        },
       },
     },
   },

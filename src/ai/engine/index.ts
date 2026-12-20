@@ -1,3 +1,5 @@
+import leagueDqn from './league-dqn.json' with { type: 'json' };
+import leaguePpo from './league-ppo.json' with { type: 'json' };
 import network from './dqn-network.json' with { type: 'json' };
 import { chooseDqn, qValues } from './dqn.ts';
 import actor from './ppo-actor.json' with { type: 'json' };
@@ -26,6 +28,8 @@ export const models = [
   'dqn',
   'hybrid-ppo',
   'hybrid-dqn',
+  'league-ppo',
+  'league-dqn',
 ] as const;
 export type Model = (typeof models)[number];
 
@@ -50,6 +54,8 @@ export function decide(
   random: Random,
   samples = model === 'statistical' ? 16 : 64,
 ): number {
+  if (model === 'league-dqn') return chooseDqn(leagueDqn, v);
+  if (model === 'league-ppo') return greedy(leaguePpo, v);
   if (model === 'dqn') return chooseDqn(network, v);
   if (model === 'ppo') return greedy(actor, v);
   if (model === 'stat-4' || model === 'stat-64' || model === 'stat-256') {

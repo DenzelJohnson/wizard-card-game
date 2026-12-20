@@ -32,8 +32,12 @@ BENCHMARK_PAIRS = (
     ("classic-easy", "random"),
 )
 DQN_TABLES = tuple(("dqn", *pair) for pair in BENCHMARK_PAIRS)
-HYBRID_TABLES = tuple(
-    ("hybrid-ppo", "hybrid-dqn", *pair) for pair in (*BENCHMARK_PAIRS, ("ppo", "dqn"))
+NEURAL_PAIR = ("ppo", "dqn")
+HYBRID_PAIR = ("hybrid-ppo", "hybrid-dqn")
+LEAGUE_PAIR = ("league-ppo", "league-dqn")
+HYBRID_TABLES = tuple((*HYBRID_PAIR, *pair) for pair in (*BENCHMARK_PAIRS, NEURAL_PAIR))
+LEAGUE_TABLES = tuple(
+    (*LEAGUE_PAIR, *pair) for pair in (*BENCHMARK_PAIRS, NEURAL_PAIR, HYBRID_PAIR)
 )
 
 
@@ -47,13 +51,24 @@ def _batch(job):
         return tables
 
 
-def run(seed: int, blocks: int, workers: int, *, dqn: bool = False, hybrids: bool = False):
-    if dqn and hybrids:
+def run(
+    seed: int,
+    blocks: int,
+    workers: int,
+    *,
+    dqn: bool = False,
+    hybrids: bool = False,
+    league: bool = False,
+):
+    if sum((dqn, hybrids, league)) > 1:
         raise ValueError("choose one direct comparison")
-    if hybrids:
-        lineups = HYBRID_TABLES
+    if league:
+        lineups, comparison = LEAGUE_TABLES, "league"
+    elif hybrids:
+        lineups, comparison = HYBRID_TABLES, "hybrids"
     else:
         lineups = tuple(("ppo", *table) for table in (DQN_TABLES if dqn else TABLES))
+        comparison = "learned" if dqn else None
     if seed < 0 or min(blocks, workers) <= 0:
         raise ValueError("positive blocks and workers, nonnegative seed required")
     step = (blocks + workers - 1) // workers
@@ -72,16 +87,16 @@ def run(seed: int, blocks: int, workers: int, *, dqn: bool = False, hybrids: boo
         "games": sum(result["games"] for result in results),
         "tables": results,
     }
-    if dqn or hybrids:
+    if comparison:
         # Cluster all rotations and all lineups of one seed together.
         # Compare only the two contenders who played every game.
-        contenders = ("hybrid-dqn", "hybrid-ppo") if hybrids else ("dqn", "ppo")
+        contenders = tuple(sorted(lineups[0][:2]))
         pooled = summarize(
             [match for table in tables for match in table]
             for batch in batches
             for tables in zip(*batch)
         )
-        report["hybrids" if hybrids else "learned"] = {
+        report[comparison] = {
             "standings": [row for row in pooled["standings"] if row["name"] in contenders],
             "pair": next(p for p in pooled["pairs"] if (p["a"], p["b"]) == contenders),
         }
@@ -97,6 +112,9 @@ if __name__ == "__main__":
     schedule.add_argument(
         "--hybrids", action="store_true", help="include both hybrid players at every table"
     )
+    schedule.add_argument(
+        "--league", action="store_true", help="include both league players at every table"
+    )
     parser.add_argument("--seed", type=int)
     parser.add_argument("--blocks", type=int, default=100)
     parser.add_argument("--workers", type=int, default=4)
@@ -105,8 +123,12 @@ if __name__ == "__main__":
     if args.out.exists():
         parser.error("output must be a new file")
     default_seed = 650000 if args.hybrids else 630000 if args.dqn else 530000
+    if args.league:
+        default_seed = 670000
     seed = args.seed if args.seed is not None else default_seed
-    report = run(seed, args.blocks, args.workers, dqn=args.dqn, hybrids=args.hybrids)
+    report = run(
+        seed, args.blocks, args.workers, dqn=args.dqn, hybrids=args.hybrids, league=args.league
+    )
     with args.out.open("x") as f:
         json.dump(report, f, indent=2)
         f.write("\n")

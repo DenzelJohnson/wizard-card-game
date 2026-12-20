@@ -29,7 +29,17 @@ class EngineTests(unittest.TestCase):
 
     def test_search_and_learned_models_replay_verified_games(self):
         with Engine() as engine:
-            for model in ("statistical", "flat", "math", "ppo", "dqn", "hybrid-ppo", "hybrid-dqn"):
+            for model in (
+                "statistical",
+                "flat",
+                "math",
+                "ppo",
+                "dqn",
+                "hybrid-ppo",
+                "hybrid-dqn",
+                "league-ppo",
+                "league-dqn",
+            ):
                 bot = engine.factory(model, 6)
                 a = Simulation(seed=57).run([bot(Random(i)) for i in range(4)])
                 verify(a, 57)
@@ -51,3 +61,16 @@ class EngineTests(unittest.TestCase):
         self.assertEqual(result["games"], 4 * len(CANDIDATES))
         self.assertEqual(len(result["standings"]), len(CANDIDATES))
         self.assertTrue(all(row["games"] == 4 for row in result["standings"]))
+
+    def test_rotating_league_uses_same_three_rivals_for_each_candidate(self):
+        from wizard_ai.panel import LEAGUE, NEURAL, _run_chunk
+
+        seed = 181
+        results = _run_chunk(range(seed, seed + 1), league=True)
+        self.assertCountEqual(results, NEURAL)
+        expected = {"candidate", *LEAGUE} - {LEAGUE[seed % 4]}
+        schedule = [game.players for game in results["ppo"][0]]
+        for games in results.values():
+            self.assertEqual([game.players for game in games[0]], schedule)
+            self.assertEqual({game.players.index("candidate") for game in games[0]}, set(range(4)))
+            self.assertEqual(set(games[0][0].players), expected)

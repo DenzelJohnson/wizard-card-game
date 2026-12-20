@@ -74,4 +74,14 @@ export const catalog: Record<Model, { name: string; description: string }> = {
     description:
       'DQN picks trump and estimates the value of each bid and play. The engine weighs those estimates against simulated deals and solves short endings.',
   },
+  'league-ppo': {
+    name: 'League Trained · PPO',
+    description:
+      'Started with self-play PPO, then trained against both mathematical players and both hybrids. It uses its learned strategy for every decision.',
+  },
+  'league-dqn': {
+    name: 'League Trained · DQN',
+    description:
+      'Started with self-play DQN, then trained against both mathematical players and both hybrids. It picks the move with the highest learned value.',
+  },
 };

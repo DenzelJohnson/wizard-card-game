@@ -1,4 +1,4 @@
-import { standings } from '../../reports/hybrids-panel.json';
+import { standings } from '../../reports/league-panel.json';
 import { catalog } from '../ai/catalog';
 import { models, type Model } from '../ai/engine';
 import { useRef, useState } from 'react';
@@ -197,7 +197,7 @@ export function HomeScreen({
           {result && (
             <p className="model-result">
               <a
-                href="https://github.com/DenzelJohnson/wizard-card-game/blob/main/reports/hybrids.md"
+                href="https://github.com/DenzelJohnson/wizard-card-game/blob/main/reports/league.md"
                 target="_blank"
                 rel="noopener noreferrer"
                 aria-label={`Rank ${rank} of ${standings.length} · See benchmark rankings on GitHub (opens in a new tab)`}

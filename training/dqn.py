@@ -1,4 +1,4 @@
-"""Three-step Double DQN from scratch. Run with python -m training.dqn."""
+"""Three-step Double DQN. Run with python -m training.dqn."""
 
 import argparse
 import copy
@@ -13,7 +13,7 @@ import numpy as np
 import torch
 from torch import nn
 
-from .train import collect
+from .train import collect, initialize
 
 
 class QNetwork(nn.Sequential):
@@ -104,12 +104,17 @@ def train(args, workers):
     assert all(s == spec for s in specs) and spec["steps"] == 3
     d = spec["context"] + spec["action"]
     nets = {phase: QNetwork(spec) for phase in spec["phases"]}
+    if args.league:
+        initialize(nets, "dqn-network.json")
     frozen = copy.deepcopy(nets["play"]).requires_grad_(False)
     optim = {p: torch.optim.Adam(net.parameters(), lr=args.lr) for p, net in nets.items()}
     capacity = {"trump": 8192, "bid": 65536, "play": 196608}
     columns = d + 3 + spec["stride"] - 7
     replay = {p: Replay(n, columns) for p, n in capacity.items()}
     batches = {"trump": (1, 256), "bid": (5, 1024), "play": (12, 1024)}
+    if args.league:
+        # One learner produces a quarter of the transitions per game.
+        batches = {"trump": (1, 128), "bid": (2, 512), "play": (4, 512)}
     config = {
         **vars(args),
         "torch": str(torch.__version__),
@@ -129,14 +134,24 @@ def train(args, workers):
         )
 
     save(0)
-    decisions = total = hits = games = 0
+    decisions = total = hits = games = credit = 0
     for step in range(1, args.updates + 1):
         progress = step / args.updates
         epsilon = max(0.03, 0.55 - 0.65 * progress)
         mix = args.win_weight * min(1.0, progress * 2)
-        data, points, exact = collect(
-            workers, args.games // args.workers, weights(), seeds, spec, epsilon=epsilon
+        if args.league:
+            epsilon = 0.08 - 0.07 * progress
+            mix = args.win_weight
+        data, points, exact, wins = collect(
+            workers,
+            args.games // args.workers,
+            weights(),
+            seeds,
+            spec,
+            epsilon=epsilon,
+            league_start=(step - 1) * args.games if args.league else None,
         )
+        credit += wins
         total += points
         hits += exact
         decisions += len(data)
@@ -153,7 +168,7 @@ def train(args, workers):
 
         for phase, net in nets.items():
             count, size = batches[phase]
-            if not replay[phase].size:
+            if not replay[phase].size or (args.league and replay[phase].size < size):
                 continue
             optimizer = optim[phase]
             optimizer.param_groups[0]["lr"] = args.lr * (1 - 0.9 * progress)
@@ -170,19 +185,22 @@ def train(args, workers):
         if step % args.save_every == 0 or step == args.updates:
             save(step)
         if step == 1 or step % 10 == 0 or step == args.updates:
+            players = games if args.league else games * 4
             row = {
                 "step": step,
                 "matches": step * args.games,
                 "decisions": decisions,
                 "epsilon": round(epsilon, 5),
-                "points": round(total / (games * 4), 3),
-                "exact": round(hits / (games * 52), 5),
+                "points": round(total / players, 3),
+                "exact": round(hits / (players * 13), 5),
                 "seconds": round(time.monotonic() - start, 2),
             }
+            if args.league:
+                row["win_share"] = round(credit / games, 5)
             print(row, flush=True)
             with (args.out / "progress.jsonl").open("a") as f:
                 print(json.dumps(row), file=f)
-            games = total = hits = 0
+            games = total = hits = credit = 0
 
 
 if __name__ == "__main__":
@@ -197,7 +215,14 @@ if __name__ == "__main__":
     parser.add_argument("--lr", type=float, default=0.003)
     parser.add_argument("--win-weight", type=float, default=0.35)
     parser.add_argument("--save-every", type=int, default=100)
+    parser.add_argument(
+        "--league",
+        action="store_true",
+        help="fine-tune the released player against three frozen search bots",
+    )
     args = parser.parse_args()
+    if args.league and args.games % 16:
+        parser.error("league batches must be a multiple of 16 games")
     if (
         min(
             args.games,
