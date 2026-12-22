@@ -466,6 +466,9 @@ test('round review replays each player’s cards and matches prior Isagi grades 
   const trick = dialog.getByRole('list', { name: 'Trick 1 plays in order' });
   await expect(trick.getByRole('img')).toHaveCount(4);
   await expect(trick).toContainText(catalog['council-t'].name);
+  const yourPlay = trick.getByRole('listitem').filter({ has: page.getByText('You', { exact: true }) });
+  await expect(yourPlay.locator('[data-move-grade]')).toHaveText(previewGrades[0][1]!);
+  await expect(trick.locator('[data-move-grade]')).toHaveCount(1);
   await dialog.getByRole('button', { name: 'Trick 1', exact: true }).click();
   await expect(standings.getByRole('columnheader', { name: 'Before Trick 1' })).toBeVisible();
   expect((await scores()).map(([, , before]) => before)).toEqual([0, 0, 0, 0]);
@@ -500,6 +503,7 @@ test('round review replays each player’s cards and matches prior Isagi grades 
   await driveUntilPhase(page, 'round-result');
   await review.click();
   await expect(dialog.locator('.round-review__trick')).toHaveCount(7);
+  await expect(dialog.locator('.round-review__plays [data-move-grade]')).toHaveCount(7, { timeout: 15_000 });
   await dialog.getByRole('button', { name: 'Close round review' }).click();
   await page.getByRole('button', { name: 'Continue', exact: true }).click();
   await reachHumanPhase(page, 'bidding');

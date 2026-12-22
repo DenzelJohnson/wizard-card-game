@@ -27,28 +27,42 @@ export function RoundReview({ snapshot, players, evaluate, onClose }: RoundRevie
   const [roundNumber, setRoundNumber] = useState(rounds.at(-1)?.number);
   const [decisionIndex, setDecisionIndex] = useState(0);
   const round = rounds.find(({ number }) => number === roundNumber);
-  const positions = useMemo(
-    () => round?.decisions.map((decision) => replayDecision(snapshot, round, decision)),
-    [snapshot, round],
-  );
+  const reviewPositions = useMemo(() => new Map(rounds.map((entry) => [
+    entry.number,
+    entry.decisions.map((decision) => replayDecision(snapshot, entry, decision)),
+  ])), [rounds, snapshot]);
+  const positions = round && reviewPositions.get(round.number);
   const decision = round?.decisions[decisionIndex];
   const selectedTrick = decision?.kind === 'play' ? decision.trickIndex : undefined;
   const position = positions?.[decisionIndex];
-  const [analysis, setAnalysis] = useState<{
-    position: GameState;
-    grades?: readonly MoveGradeResult[];
-  } | null>(null);
-  const activeAnalysis = position && analysis?.position === position ? analysis : undefined;
+  const [analysis, setAnalysis] = useState<ReadonlyMap<GameState, readonly MoveGradeResult[] | null>>(
+    () => new Map(),
+  );
+  const activeGrades = position && analysis.get(position);
 
   useEffect(() => {
-    if (!position) return;
+    if (!round || !positions) return;
+    const queue = new Set([position]);
+    round.decisions.forEach((move, index) => {
+      if (move.kind === 'play') queue.add(positions[index]);
+    });
+
     let current = true;
-    void evaluate(position).then(
-      (grades) => { if (current) setAnalysis({ position, grades }); },
-      () => { if (current) setAnalysis({ position }); },
-    );
+    async function reviewMoves() {
+      for (const candidate of queue) {
+        if (!current) return;
+        if (!candidate) continue;
+        const grades = await evaluate(candidate).catch(() => null);
+        if (current) {
+          setAnalysis((previous) => previous.get(candidate) === grades
+            ? previous
+            : new Map(previous).set(candidate, grades));
+        }
+      }
+    }
+    void reviewMoves();
     return () => { current = false; };
-  }, [evaluate, position]);
+  }, [round, positions, position, evaluate]);
 
   return (
     <AccessibleDialog open titleId={titleId} className="round-review" onClose={onClose}>
@@ -108,11 +122,11 @@ export function RoundReview({ snapshot, players, evaluate, onClose }: RoundRevie
                 </label>
               )}
               {!decision && <p>No recorded decisions for this round yet.</p>}
-              {decision && (!position || (activeAnalysis && !activeAnalysis.grades)) && (
+              {decision && (!position || activeGrades === null) && (
                 <p role="status">Isagi’s grades are unavailable for this decision.</p>
               )}
-              {position && !activeAnalysis && <p role="status">Isagi is reviewing this decision…</p>}
-              {position && decision && <ReviewOptions position={position} decision={decision} grades={activeAnalysis?.grades} />}
+              {position && activeGrades === undefined && <p role="status">Isagi is reviewing this decision…</p>}
+              {position && decision && <ReviewOptions position={position} decision={decision} grades={activeGrades ?? undefined} />}
             </section>
 
             <section aria-labelledby={tricksTitleId} className="round-review__tricks">
@@ -123,6 +137,12 @@ export function RoundReview({ snapshot, players, evaluate, onClose }: RoundRevie
                     const winner = players.find(({ id }) => id === winnerId)?.name;
                     const selected = decision?.kind === 'play' && decision.trickIndex === index;
                     const moveIndex = round.decisions.findIndex((move) => move.kind === 'play' && move.trickIndex === index);
+                    const move = round.decisions[moveIndex];
+                    const movePosition = positions?.[moveIndex];
+                    const moveGrades = movePosition && analysis.get(movePosition);
+                    const playedGrade = move?.kind === 'play' && moveGrades?.find(
+                      ({ action }) => action === encodeModelCard(move.card),
+                    );
                     return (
                       <li key={index} className="round-review__trick" data-selected={selected || undefined}>
                         <div className="round-review__trick-heading">
@@ -143,6 +163,13 @@ export function RoundReview({ snapshot, players, evaluate, onClose }: RoundRevie
                             <li key={playerId}>
                               <span className="round-review__player">{players.find(({ id }) => id === playerId)?.name ?? playerId}</span>
                               <PlayingCard card={card} playable={false} trumpSuit={round.trump} />
+                              {playerId === 'human' && (
+                                <span className="round-review__play-grade">
+                                  {playedGrade
+                                    ? <MoveGradeBadge result={playedGrade} />
+                                    : <small>{movePosition && moveGrades === undefined ? 'Grading…' : 'Unavailable'}</small>}
+                                </span>
+                              )}
                             </li>
                           ))}
                         </ol>

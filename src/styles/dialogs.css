@@ -485,6 +485,8 @@
   text-align: center;
   font-size: .73rem;
 }
+.round-review__plays:has(.round-review__play-grade) li { grid-template-rows: 1fr auto 1rem; }
+.round-review__play-grade { align-self: start; }
 .round-review__player { overflow-wrap: anywhere; }
 .round-review__options { margin-block-start: var(--space-3); }
 .round-review__options li,
