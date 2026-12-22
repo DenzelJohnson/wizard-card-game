@@ -345,3 +345,139 @@
 .score-opponents div + div { margin-block-start: var(--space-2); }
 .score-opponents dt { font-weight: 800; color: var(--color-burgundy-dark); }
 .score-opponents dd { margin: 0; }
+
+.round-review {
+  inline-size: min(calc(100vw - 1rem), 66rem);
+}
+
+.round-review__heading { grid-template-columns: minmax(0, 1fr) auto; }
+.round-review h3 { margin-block: 0 var(--space-2); font-size: clamp(1rem, 3vw, 1.25rem); }
+.round-review h4 { margin-block: var(--space-3) var(--space-2); font-size: .88rem; }
+.round-review p { margin-block: var(--space-2); }
+.round-review label {
+  display: grid;
+  min-inline-size: 0;
+  gap: var(--space-1);
+  font-weight: 750;
+}
+
+.round-review select {
+  color-scheme: light;
+  max-inline-size: 100%;
+  min-block-size: 2.5rem;
+  padding-inline: .6rem;
+  font: inherit;
+  font-weight: 500;
+  color: var(--color-ink);
+  border: 1px solid var(--color-gold-dark);
+  border-radius: var(--radius-sm);
+  background: var(--color-parchment-light);
+}
+
+.round-review__controls {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: end;
+  gap: var(--space-2) var(--space-4);
+  margin-block-end: var(--space-4);
+}
+.round-review__cards,
+.round-review__options,
+.round-review__log,
+.round-review__plays {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.round-review__cards,
+.round-review__options {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-2);
+}
+.round-review .playing-card {
+  --card-inline: clamp(2.15rem, 7vw, 3.35rem);
+  display: inline-block;
+  animation: none;
+}
+.round-review__columns {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  align-items: start;
+  gap: var(--space-4);
+  margin-block-start: var(--space-4);
+}
+.round-review__decisions,
+.round-review__trick {
+  min-inline-size: 0;
+  padding: var(--space-3);
+  border: 1px solid rgb(118 83 31 / 36%);
+  border-radius: var(--radius-sm);
+  background: rgb(255 250 232 / 48%);
+}
+.round-review__decisions { position: sticky; inset-block-start: 4.8rem; }
+.round-review__log { display: grid; gap: var(--space-2); }
+.round-review__trick[data-selected] { border-color: var(--color-burgundy); }
+.round-review__trick-heading {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: var(--space-2);
+  margin-block-end: var(--space-2);
+  font-size: .86rem;
+}
+.round-review__trick-heading button {
+  min-block-size: 2rem;
+  padding: .2rem .45rem;
+  border: 1px solid var(--color-gold-dark);
+  border-radius: var(--radius-sm);
+  color: var(--color-burgundy-dark);
+  background: var(--color-parchment-light);
+  font-size: inherit;
+}
+.round-review__trick-heading button[aria-pressed="true"] {
+  color: var(--color-cream);
+  background: var(--color-burgundy-dark);
+}
+.round-review__plays {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: .3rem;
+}
+.round-review__plays li {
+  display: grid;
+  grid-template-rows: 1fr auto;
+  justify-items: center;
+  align-items: end;
+  gap: .3rem;
+  text-align: center;
+  font-size: .73rem;
+}
+.round-review__player { overflow-wrap: anywhere; }
+.round-review__options { margin-block-start: var(--space-3); }
+.round-review__options li,
+.round-review__cards--graded li {
+  display: grid;
+  justify-items: center;
+  align-content: start;
+  min-inline-size: 3.6rem;
+  gap: .2rem;
+  padding: .25rem;
+  border: 1px solid transparent;
+  border-radius: var(--radius-sm);
+  font-size: .82rem;
+}
+.round-review__options li { background: var(--color-parchment-light); }
+.round-review [data-chosen] {
+  border-color: var(--color-burgundy);
+  background: var(--color-parchment-light);
+}
+.round-review__cards--graded small { max-inline-size: 5.4rem; text-align: center; }
+.round-review__chosen { color: var(--color-burgundy-dark); font-weight: 800; }
+
+@media (max-width: 42rem), (max-height: 34rem) {
+  .round-review__decisions { position: static; }
+}
+@media (max-width: 42rem) {
+  .round-review__columns { grid-template-columns: minmax(0, 1fr); }
+}

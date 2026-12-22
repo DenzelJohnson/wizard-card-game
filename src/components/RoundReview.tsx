@@ -1,0 +1,214 @@
+import { useEffect, useId, useMemo, useRef, useState } from 'react';
+
+import { encodeModelCard } from '../ai/modelAction';
+import type { MoveGradeResult } from '../ai/moveGrades';
+import { handSize } from '../game/format';
+import { replayDecision, reviewRounds, type ReviewDecision } from '../game/roundReview';
+import { legalCards } from '../game/rules';
+import { SUITS, type GameState, type PlayerMetadata } from '../game/types';
+import { AccessibleDialog } from './AccessibleDialog';
+import { sortHandForDisplay } from './handDisplay';
+import { MoveGradeBadge } from './MoveGradeBadge';
+import { cardName, PlayingCard, suitName } from './PlayingCard';
+
+interface RoundReviewProps {
+  readonly snapshot: GameState;
+  readonly players: readonly PlayerMetadata[];
+  readonly evaluate: (position: GameState) => Promise<readonly MoveGradeResult[]>;
+  readonly onClose: () => void;
+}
+
+export function RoundReview({ snapshot, players, evaluate, onClose }: RoundReviewProps) {
+  const titleId = useId();
+  const decisionTitleId = useId();
+  const decisionSelectRef = useRef<HTMLSelectElement>(null);
+  const tricksTitleId = useId();
+  const rounds = useMemo(() => reviewRounds(snapshot), [snapshot]);
+  const [roundNumber, setRoundNumber] = useState(rounds.at(-1)?.number);
+  const [decisionIndex, setDecisionIndex] = useState(0);
+  const round = rounds.find(({ number }) => number === roundNumber);
+  const positions = useMemo(
+    () => round?.decisions.map((decision) => replayDecision(snapshot, round, decision)),
+    [snapshot, round],
+  );
+  const decision = round?.decisions[decisionIndex];
+  const position = positions?.[decisionIndex];
+  const [analysis, setAnalysis] = useState<{
+    position: GameState;
+    grades?: readonly MoveGradeResult[];
+  } | null>(null);
+  const activeAnalysis = position && analysis?.position === position ? analysis : undefined;
+  const gradeFor = (action: number) => activeAnalysis?.grades?.find((grade) => grade.action === action);
+
+  useEffect(() => {
+    if (!position) return;
+    let current = true;
+    void evaluate(position).then(
+      (grades) => { if (current) setAnalysis({ position, grades }); },
+      () => { if (current) setAnalysis({ position }); },
+    );
+    return () => { current = false; };
+  }, [evaluate, position]);
+
+  return (
+    <AccessibleDialog open titleId={titleId} className="round-review" onClose={onClose}>
+      <div className="dialog-heading dialog-heading--sticky round-review__heading">
+        <h2 id={titleId}>Round review</h2>
+        <button type="button" className="button dialog-close" aria-label="Close round review" onClick={onClose}>×</button>
+      </div>
+      {round ? (
+        <>
+          <div className="round-review__controls">
+            <label>
+              Round
+              <select
+                value={round.number}
+                onChange={(event) => {
+                  setRoundNumber(Number(event.target.value));
+                  setDecisionIndex(0);
+                }}
+              >
+                {rounds.map(({ number }) => <option key={number} value={number}>Round {number}</option>)}
+              </select>
+            </label>
+            {round.trump !== null
+              ? <p>Trump <strong>{suitName(round.trump)}</strong></p>
+              : round.upCard?.kind !== 'wizard' && <p>No trump</p>}
+          </div>
+
+          <section aria-label="Your starting hand">
+            <h3>Your starting hand</h3>
+            {round.startingHand.length === handSize(snapshot, round.number) ? (
+              <ul className="round-review__cards">
+                {sortHandForDisplay(round.startingHand).map((card) => (
+                  <li key={card.id}><PlayingCard card={card} playable={false} trumpSuit={round.trump} /></li>
+                ))}
+              </ul>
+            ) : <p>This round’s starting hand was unavailable in the saved match.</p>}
+          </section>
+
+          <div className="round-review__columns">
+            <section aria-labelledby={decisionTitleId} className="round-review__decisions">
+              <h3 id={decisionTitleId}>Your decisions</h3>
+              {decision && (
+                <label>
+                  Move to review
+                  <select
+                    ref={decisionSelectRef}
+                    value={decisionIndex}
+                    onChange={(event) => setDecisionIndex(Number(event.target.value))}
+                  >
+                    {round.decisions.map((option, index) => (
+                      <option key={index} value={index}>{decisionName(option)}</option>
+                    ))}
+                  </select>
+                </label>
+              )}
+              {!decision && <p>No recorded decisions for this round yet.</p>}
+              {decision && (!position || (activeAnalysis && !activeAnalysis.grades)) && (
+                <p role="status">Isagi’s grades are unavailable for this decision.</p>
+              )}
+              {position && !activeAnalysis && <p role="status">Isagi is reviewing this decision…</p>}
+              {position && decision && <ReviewOptions position={position} decision={decision} gradeFor={gradeFor} />}
+            </section>
+
+            <section aria-labelledby={tricksTitleId} className="round-review__tricks">
+              <h3 id={tricksTitleId}>Trick history</h3>
+              {round.tricks.length === 0 ? <p>No recorded plays for this round yet.</p> : (
+                <ol className="round-review__log">
+                  {round.tricks.map(({ plays, winnerId }, index) => {
+                    const winner = players.find(({ id }) => id === winnerId)?.name;
+                    const selected = decision?.kind === 'play' && decision.trickIndex === index;
+                    const moveIndex = round.decisions.findIndex((move) => move.kind === 'play' && move.trickIndex === index);
+                    return (
+                      <li key={index} className="round-review__trick" data-selected={selected || undefined}>
+                        <div className="round-review__trick-heading">
+                          {moveIndex >= 0
+                            ? (
+                              <button type="button" aria-pressed={selected} onClick={() => {
+                                setDecisionIndex(moveIndex);
+                                decisionSelectRef.current?.focus();
+                              }}>
+                                Trick {index + 1}
+                              </button>
+                            )
+                            : <strong>Trick {index + 1}</strong>}
+                          <span>{winner ? (winnerId === 'human' ? 'You won' : `${winner} won`) : 'In progress'}</span>
+                        </div>
+                        <ol className="round-review__plays" aria-label={`Trick ${index + 1} plays in order`}>
+                          {plays.map(({ card, playerId }) => (
+                            <li key={playerId}>
+                              <span className="round-review__player">{players.find(({ id }) => id === playerId)?.name ?? playerId}</span>
+                              <PlayingCard card={card} playable={false} trumpSuit={round.trump} />
+                            </li>
+                          ))}
+                        </ol>
+                      </li>
+                    );
+                  })}
+                </ol>
+              )}
+            </section>
+          </div>
+        </>
+      ) : <p>Round review opens after the first deal.</p>}
+    </AccessibleDialog>
+  );
+}
+
+function decisionName(decision: ReviewDecision) {
+  if (decision.kind === 'trump') return `Trump · ${suitName(decision.suit)}`;
+  if (decision.kind === 'bid') return `Bid · ${decision.bid}`;
+  return `Trick ${decision.trickIndex + 1} · ${cardName(decision.card)}`;
+}
+
+function ReviewOptions({ position, decision, gradeFor }: {
+  readonly position: GameState;
+  readonly decision: ReviewDecision;
+  readonly gradeFor: (code: number) => MoveGradeResult | undefined;
+}) {
+  if (decision.kind === 'play') {
+    const hand = position.hands.human;
+    const legal = new Set(legalCards(hand, position.currentTrick).map(({ id }) => id));
+    return (
+      <>
+        <h4>Your hand before Trick {decision.trickIndex + 1}</h4>
+        <ul className="round-review__cards round-review__cards--graded">
+          {sortHandForDisplay(hand).map((card) => {
+            const chosen = card.id === decision.card.id;
+            const canPlay = legal.has(card.id);
+            const grade = canPlay ? gradeFor(encodeModelCard(card)) : undefined;
+            return (
+              <li key={card.id} data-chosen={chosen || undefined}>
+                <PlayingCard card={card} playable={false} trumpSuit={position.trump} />
+                {grade && <MoveGradeBadge result={grade} />}
+                {!canPlay && <small>Must follow suit</small>}
+                {chosen && <small className="round-review__chosen">Played</small>}
+              </li>
+            );
+          })}
+        </ul>
+      </>
+    );
+  }
+
+  const bidding = decision.kind === 'bid';
+  const labels = bidding
+    ? Array.from({ length: position.hands.human.length + 1 }, (_, bid) => `Bid ${bid}`)
+    : SUITS.map(suitName);
+  const chosenCode = decision.kind === 'bid' ? decision.bid : SUITS.indexOf(decision.suit);
+  return (
+    <ul className="round-review__options" aria-label={bidding ? 'Bid options' : 'Trump options'}>
+      {labels.map((label, code) => {
+        const grade = gradeFor(code);
+        return (
+          <li key={label} data-chosen={code === chosenCode || undefined}>
+            <strong>{label}</strong>
+            {grade && <MoveGradeBadge result={grade} />}
+            {code === chosenCode && <small className="round-review__chosen">Chosen</small>}
+          </li>
+        );
+      })}
+    </ul>
+  );
+}

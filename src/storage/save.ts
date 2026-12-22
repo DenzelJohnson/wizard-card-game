@@ -182,7 +182,7 @@ function isStructurallyValidGameStateV1(
     !isCompletedTricks(value.completedTricks, size) ||
     !isPlayerIntegers(value.tricksWon, 0, size) ||
     !isPlayerIntegers(value.scores) ||
-    !isRoundScores(value.roundScores, value.round, roundFormat, retainTricks) ||
+    !isRoundScores(value.roundScores, value.round, roundFormat, retainTricks, difficulty === 'hard') ||
     !isEvents(value.events)
   ) {
     return false;
@@ -268,16 +268,19 @@ function isRoundScores(
   currentRound: number,
   roundFormat: GameState['roundFormat'],
   retainTricks: boolean,
+  allowReview: boolean,
 ): boolean {
   if (!Array.isArray(value) || value.length > MAX_ROUNDS) {
     return false;
   }
 
-  const keys = ['round', 'trump', 'players'];
-  if (retainTricks) keys.push('completedTricks');
   return value.every((record) => {
+    if (!isRecord(record)) return false;
+    const hasReview = 'revealedUpCard' in record;
+    const keys = ['round', 'trump', 'players'];
+    if (retainTricks || hasReview) keys.push('completedTricks');
+    if (hasReview) keys.push('revealedUpCard');
     if (
-      !isRecord(record) ||
       !hasExactKeys(record, keys) ||
       !isIntegerInRange(record.round, 1, currentRound) ||
       !(record.trump === null || isSuit(record.trump)) ||
@@ -288,10 +291,16 @@ function isRoundScores(
     }
 
     const size = handSize({ roundFormat, round: record.round });
-    if (retainTricks && (
+    if ((retainTricks || hasReview) && (
       !Array.isArray(record.completedTricks) ||
       record.completedTricks.length !== size ||
       !isCompletedTricks(record.completedTricks, size)
+    )) return false;
+    if (hasReview && (
+      !allowReview ||
+      !isCanonicalCard(record.revealedUpCard) ||
+      !(record.revealedUpCard.kind === 'wizard' ? isSuit(record.trump) :
+        (record.revealedUpCard.kind === 'suited' ? record.revealedUpCard.suit : null) === record.trump)
     )) return false;
     return record.players.every((score, index) => {
       if (!isRecord(score) || !hasExactKeys(score, ['playerId', 'bid', 'tricks', 'delta', 'cumulative'])) {

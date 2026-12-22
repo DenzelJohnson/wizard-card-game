@@ -422,6 +422,69 @@ test('solo Hard move tools suggest grades before decisions and analyze the moves
   await expect(feedback).toHaveCount(0);
 });
 
+test('round review replays each player’s cards and matches prior Isagi grades in either mode', async ({ page }) => {
+  await openFresh(page, '/?seed=56');
+  await page.getByRole('button', { name: 'Hard', exact: true }).click();
+  await page.getByRole('combobox', { name: 'Opponent model' }).selectOption('council-t');
+  await page.getByRole('button', { name: 'Start Hard match' }).click();
+  const review = page.getByRole('button', { name: 'Round review', exact: true });
+  const suggestor = page.getByRole('button', { name: 'Move Suggestor' });
+  const analyzer = page.getByRole('button', { name: 'Move Analyzer' });
+  await expect(review).toHaveCount(0);
+  await suggestor.click();
+  const firstPlay = await reachHumanPhase(page, 'playing');
+  const hand = page.locator('.human-hand [data-card-id]');
+  const openingCards = await hand.evaluateAll((cards) => cards.map((card) => card.getAttribute('data-card-id')));
+  const legalCards = page.getByTestId('legal-card');
+  await expect.poll(async () => legalCards.locator('[data-move-grade]').count()).toBe(await legalCards.count());
+  const previewGrades = await legalCards.evaluateAll((cards) => cards.map((card) => [
+    card.getAttribute('data-card-id'), card.querySelector('[data-move-grade]')?.textContent,
+  ]));
+  const played = await legalCards.first().getAttribute('data-card-id');
+  await legalCards.first().click();
+  await waitForGameChange(page, firstPlay.signature);
+  await reachHumanPhase(page, 'playing');
+  await expectNoDocumentOverflow(page);
+  await review.click();
+  const dialog = page.getByRole('dialog', { name: 'Round review' });
+  await expect(dialog).toBeVisible();
+  const startingCards = dialog.getByRole('region', { name: 'Your starting hand' }).getByRole('img');
+  expect(await startingCards.evaluateAll((cards) => cards.map((card) => card.getAttribute('data-card-id')))).toEqual(openingCards);
+  const trick = dialog.getByRole('list', { name: 'Trick 1 plays in order' });
+  await expect(trick.getByRole('img')).toHaveCount(4);
+  await expect(trick).toContainText(catalog['council-t'].name);
+  await dialog.getByRole('button', { name: 'Trick 1', exact: true }).click();
+  const choices = dialog.locator('.round-review__cards--graded');
+  await expect(choices.locator('[data-chosen] [data-card-id]')).toHaveAttribute('data-card-id', played!);
+  for (const [id, grade] of previewGrades) {
+    await expect(choices.locator('li').filter({ has: page.locator(`[data-card-id="${id}"]`) })
+      .locator('[data-move-grade]')).toHaveText(grade!);
+  }
+  expect(await dialog.evaluate((node) => node.scrollWidth - node.clientWidth)).toBeLessThanOrEqual(1);
+  await dialog.getByRole('button', { name: 'Close round review' }).click();
+  await expect(review).toBeFocused();
+
+  await suggestor.click();
+  await analyzer.click();
+  await driveUntilPhase(page, 'round-result');
+  await review.click();
+  await expect(dialog.locator('.round-review__trick')).toHaveCount(7);
+  await dialog.getByRole('button', { name: 'Close round review' }).click();
+  await page.getByRole('button', { name: 'Continue', exact: true }).click();
+  await reachHumanPhase(page, 'bidding');
+  await page.reload();
+  await openAISetup(page);
+  await page.getByRole('button', { name: 'Continue Game' }).click();
+  await analyzer.click();
+  await review.click();
+  await expect(dialog.getByRole('combobox', { name: 'Round' })).toHaveValue('2');
+  await dialog.getByRole('combobox', { name: 'Round' }).selectOption('1');
+  await expect(dialog.locator('.round-review__trick')).toHaveCount(7);
+  await expect(startingCards).toHaveCount(7);
+  await dialog.getByRole('button', { name: 'Trick 1', exact: true }).click();
+  await expect(choices.locator('[data-chosen] [data-move-grade]')).toHaveText(previewGrades[0][1]!);
+});
+
 test('selects a Hard model, resumes a seven-card deal and reveals bids together', async ({page},testInfo) => {
   await openFresh(page,SEED_PATH);
   await page.getByRole('radio', { name: '1 → 15' }).check();

@@ -138,7 +138,9 @@ export function ascent(
   const sim = simulator ?? engine(version);
   const { frame, choose, estimate } = sim;
   const round = view.round ?? 1,
-    prior = (view.results ?? []).slice(0, round - 1);
+    prior = (view.results ?? []).slice(0, round - 1)
+      .map((record, i) => ({ record: record as typeof record & { plays?: Trick[] }, round: i + 1 }))
+      .filter(({ record }) => record.plays !== undefined);
   if (
     round < 1 ||
     round > 13 ||
@@ -186,11 +188,11 @@ export function ascent(
   frame.set([view.hand.length, ...view.hand], 8 + 42);
   // Historical score sheets omit upcards. Use a neutral special placeholder
   // for those reconstructed contexts. The declared trump is always public.
-  prior.forEach((record, i) => {
+  prior.forEach(({ record, round: previousRound }, i) => {
     const h = record as typeof record & { plays: Trick[]; trump: number; scores?: number[] };
     if (!h.plays?.length || h.plays.some((t) => t.cards.length !== 4))
       throw Error('Incomplete public hand');
-    write(i + 1, h.plays, h.plays.length, 52, h.trump, 0, [], h.scores, h.bids, i + 1);
+    write(i + 1, h.plays, h.plays.length, 52, h.trump, 0, [], h.scores, h.bids, previousRound);
   });
   if (view.phase === 'trump') {
     if (!estimate) throw Error('Missing trump evaluation');

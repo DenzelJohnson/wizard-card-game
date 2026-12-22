@@ -1,4 +1,4 @@
-import { useEffect, useRef } from 'react';
+import { useEffect, useRef, type ReactNode } from 'react';
 
 import type { GameState } from '../game/types';
 import { scorePlayers } from './scorePlayers';
@@ -7,9 +7,10 @@ import { formatNumber, formatSigned } from './ScoreSheet';
 export interface RoundSummaryProps {
   readonly state: GameState;
   readonly onContinue: () => void;
+  readonly reviewAction?: ReactNode;
 }
 
-export function RoundSummary({ state, onContinue }: RoundSummaryProps) {
+export function RoundSummary({ state, onContinue, reviewAction }: RoundSummaryProps) {
   const continuedRef = useRef(false);
   const continueButtonRef = useRef<HTMLButtonElement>(null);
   const players = scorePlayers(state);
@@ -50,20 +51,23 @@ export function RoundSummary({ state, onContinue }: RoundSummaryProps) {
           })}
         </ul>
       )}
-      <button
-        ref={continueButtonRef}
-        className="button button--primary round-summary__continue"
-        type="button"
-        onClick={() => {
-          if (continuedRef.current) {
-            return;
-          }
-          continuedRef.current = true;
-          onContinue();
-        }}
-      >
-        Continue
-      </button>
+      <div className="result-actions">
+        {reviewAction}
+        <button
+          ref={continueButtonRef}
+          className="button button--primary round-summary__continue"
+          type="button"
+          onClick={() => {
+            if (continuedRef.current) {
+              return;
+            }
+            continuedRef.current = true;
+            onContinue();
+          }}
+        >
+          Continue
+        </button>
+      </div>
     </section>
   );
 }

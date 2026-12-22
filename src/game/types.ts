@@ -49,7 +49,7 @@ export type GameAction =
   | { readonly type: 'CHOOSE_TRUMP'; readonly playerId: PlayerId; readonly suit: Suit }
   | { readonly type: 'PLACE_BID'; readonly playerId: PlayerId; readonly bid: number }
   | { readonly type: 'PLAY_CARD'; readonly playerId: PlayerId; readonly cardId: string }
-  | { readonly type: 'ACKNOWLEDGE_TRICK'; readonly retainTricks?: boolean }
+  | { readonly type: 'ACKNOWLEDGE_TRICK'; readonly retainTricks?: boolean; readonly retainRoundReview?: boolean }
   | { readonly type: 'ACKNOWLEDGE_ROUND' };
 
 export type PlayerValues<T> = Readonly<Record<PlayerId, T>>;
@@ -82,6 +82,7 @@ export interface RoundScoreRecord {
   readonly trump: Suit | null;
   readonly players: readonly RoundPlayerScore[];
   readonly completedTricks?: readonly CompletedTrick[];
+  readonly revealedUpCard?: Card | null;
 }
 
 export interface GameState {

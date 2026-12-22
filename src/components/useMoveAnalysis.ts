@@ -106,6 +106,7 @@ export function useMoveAnalysis(state: GameState, enabled: boolean, canEvaluate:
       setSuggestor(!suggestor);
     },
     review,
+    evaluate,
     reset,
   } as const;
 }

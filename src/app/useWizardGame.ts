@@ -139,7 +139,7 @@ export function useWizardGame(options: WizardGameOptions = {}): WizardGameContro
 
     if (state.phase === 'trick-result') {
       const timer = setTimeout(
-        () => applyAction(state, { type: 'ACKNOWLEDGE_TRICK' }),
+        () => applyAction(state, { type: 'ACKNOWLEDGE_TRICK', retainRoundReview: state.difficulty === 'hard' }),
         reducedMotion ? 0 : trickResultMs,
       );
       return () => clearTimeout(timer);

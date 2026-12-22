@@ -151,7 +151,10 @@ function transitionGame(state: GameState, action: GameAction): GameState {
   }
 
   if (state.phase === 'trick-result' && action.type === 'ACKNOWLEDGE_TRICK') {
-    return acknowledgeTrick(state, action.retainTricks ?? needsTrickHistory(state.opponentModels ?? state.hardModel));
+    const retainReview = state.difficulty === 'hard' && action.retainRoundReview === true;
+    const retainTricks = retainReview ||
+      (action.retainTricks ?? needsTrickHistory(state.opponentModels ?? state.hardModel));
+    return acknowledgeTrick(state, retainTricks, retainReview);
   }
 
   if (state.phase === 'round-result' && action.type === 'ACKNOWLEDGE_ROUND') {
@@ -244,7 +247,7 @@ function playCard(state: GameState, playerId: PlayerId, cardId: string): GameSta
   );
 }
 
-function acknowledgeTrick(state: GameState, retainTricks: boolean): GameState {
+function acknowledgeTrick(state: GameState, retainTricks: boolean, retainReview: boolean): GameState {
   if (state.currentTrick.length !== PLAYER_IDS.length || state.activePlayerId === null) {
     return state;
   }
@@ -292,6 +295,7 @@ function acknowledgeTrick(state: GameState, retainTricks: boolean): GameState {
           trump: state.trump,
           players: roundPlayers,
           ...(retainTricks ? { completedTricks } : {}),
+          ...(retainReview ? { revealedUpCard: state.revealedUpCard } : {}),
         },
       ],
     },

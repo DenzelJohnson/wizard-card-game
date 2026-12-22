@@ -970,7 +970,13 @@
   gap: 3px 8px;
   min-inline-size: 0;
 }
-.move-tools__buttons { display: flex; align-items: center; gap: 4px; }
+.move-tools__buttons {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 4px;
+}
 .move-tools .move-help {
   align-self: auto;
 }

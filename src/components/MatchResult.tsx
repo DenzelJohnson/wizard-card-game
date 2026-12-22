@@ -1,5 +1,5 @@
 import { opponentSelection } from '../game/opponents';
-import { useEffect, useRef, useState } from 'react';
+import { useEffect, useRef, useState, type ReactNode } from 'react';
 
 import { matchWinners } from '../game/state';
 import type { GameState } from '../game/types';
@@ -12,9 +12,10 @@ export interface MatchResultProps {
   readonly onNewMatch: () => void;
   readonly onHome: () => void;
   readonly showNewMatch?: boolean;
+  readonly reviewAction?: ReactNode;
 }
 
-export function MatchResult({ state, onNewMatch, onHome, showNewMatch = true }: MatchResultProps) {
+export function MatchResult({ state, onNewMatch, onHome, showNewMatch = true, reviewAction }: MatchResultProps) {
   const [scoreSheetOpen, setScoreSheetOpen] = useState(false);
   const headingRef = useRef<HTMLHeadingElement>(null);
   const scoreSheetButtonRef = useRef<HTMLButtonElement>(null);
@@ -78,6 +79,7 @@ export function MatchResult({ state, onNewMatch, onHome, showNewMatch = true }: 
         >
           Score Sheet
         </button>
+        {reviewAction}
         {showNewMatch ? (
           <button className="button button--primary" type="button" onClick={onNewMatch}>
             New Match

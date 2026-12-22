@@ -12,11 +12,13 @@ import type { Card, GameAction, GameState, PlayerId, PlayerMetadata } from '../g
 import { seatPositionsFor } from '../multiplayer/model';
 import { BidPanel } from './BidPanel';
 import { GameMenu } from './GameMenu';
+import { sortHandForDisplay } from './handDisplay';
 import { MatchResult } from './MatchResult';
 import { MoveGradeBadge } from './MoveGradeBadge';
 import { PlayerSeat, type SeatPosition } from './PlayerSeat';
 import { PlayingCard, cardName, suitName } from './PlayingCard';
 import { scorePlayers } from './scorePlayers';
+import { RoundReview } from './RoundReview';
 import { RoundSummary } from './RoundSummary';
 import { StorageWarning } from './StorageWarning';
 import { TrickArea } from './TrickArea';
@@ -41,7 +43,6 @@ export interface GameTableProps {
 }
 
 const hintModelName = catalog[HINT_MODEL].name.replace(' · ', ' ');
-const HAND_SUIT_ORDER = { spades: 0, hearts: 1, clubs: 2, diamonds: 3 } as const;
 
 export function GameTable({
   state,
@@ -63,6 +64,7 @@ export function GameTable({
     state: GameState;
     action: ReturnType<typeof hardHint>;
   } | null>(null);
+  const [reviewSnapshot, setReviewSnapshot] = useState<GameState | null>(null);
   const soloHard = allowHints && localPlayerId === 'human' && !simultaneousOnlineBidding &&
     state.difficulty === 'hard' && state.players.filter((player) => !player.isHuman).length === 3 &&
     state.players.some((player) => player.id === 'human' && player.isHuman);
@@ -85,10 +87,12 @@ export function GameTable({
   }
   function restart() {
     analysis.reset();
+    setReviewSnapshot(null);
     onRestart();
   }
   function returnHome() {
     analysis.reset();
+    setReviewSnapshot(null);
     onHome();
   }
   // Each move produces a new immutable state. Never carry a hint into the next decision.
@@ -97,6 +101,25 @@ export function GameTable({
   const activeSounds = sounds ?? browserSounds;
   const previousAudioStateRef = useRef(audioSnapshot(state));
   const players = scorePlayers(state);
+  const roundReview = soloHard && reviewSnapshot?.matchId === state.matchId && (
+    <RoundReview
+      snapshot={reviewSnapshot}
+      players={players}
+      evaluate={analysis.evaluate}
+      onClose={() => setReviewSnapshot(null)}
+    />
+  );
+  const reviewButton = (analysis.analyzer || analysis.suggestor) &&
+    (state.roundScores.length > 0 || state.phase !== 'round-setup') ? (
+      <button
+        className="move-mode"
+        type="button"
+        aria-haspopup="dialog"
+        onClick={() => setReviewSnapshot(state)}
+      >
+        Round review
+      </button>
+    ) : null;
   const localPlayer = players.find((player) => player.id === localPlayerId);
   const hand = state.hands[localPlayerId];
   const opponents = players.filter((player) => player.id !== localPlayerId);
@@ -159,8 +182,9 @@ export function GameTable({
         data-round={state.round}
         data-active-player={state.activePlayerId ?? 'none'}
       >
+        {roundReview}
         {storageWarning ? <StorageWarning /> : null}
-        <RoundSummary state={state} onContinue={onContinueRound} />
+        <RoundSummary state={state} onContinue={onContinueRound} reviewAction={reviewButton} />
         {moveFeedback}
         <GameMenu
           state={state}
@@ -184,12 +208,14 @@ export function GameTable({
         data-round={state.round}
         data-active-player={state.activePlayerId ?? 'none'}
       >
+        {roundReview}
         {storageWarning ? <StorageWarning /> : null}
         <MatchResult
           state={state}
           onNewMatch={restart}
           onHome={returnHome}
           showNewMatch={canRestartMatch}
+          reviewAction={reviewButton}
         />
         {moveFeedback}
       </main>
@@ -205,6 +231,7 @@ export function GameTable({
       data-round={state.round}
       data-active-player={state.activePlayerId ?? 'none'}
     >
+      {roundReview}
       <h1 id="game-table-heading" className="sr-only">Wizard game table</h1>
       {storageWarning ? (
         <aside className="table-status table-status--notice-only" aria-label="Save status">
@@ -327,6 +354,7 @@ export function GameTable({
                 >
                   Move Suggestor
                 </button>
+                {reviewButton}
                 {helpAvailable && (
                   <button
                     type="button"
@@ -369,20 +397,6 @@ function hintLabel(state: GameState, action: NonNullable<ReturnType<typeof hardH
   if (action.type === 'CHOOSE_TRUMP') return `Choose ${suitName(action.suit)}`;
   const card = state.hands.human.find((c) => c.id === action.cardId)!;
   return `Play ${cardName(card)}`;
-}
-
-export function sortHandForDisplay(hand: readonly Card[]): Card[] {
-  return [...hand].sort((left, right) => {
-    const leftGroup =
-      left.kind === 'suited' ? HAND_SUIT_ORDER[left.suit] : left.kind === 'wizard' ? 4 : 5;
-    const rightGroup =
-      right.kind === 'suited' ? HAND_SUIT_ORDER[right.suit] : right.kind === 'wizard' ? 4 : 5;
-    if (leftGroup !== rightGroup) return leftGroup - rightGroup;
-    if (left.kind === 'suited' && right.kind === 'suited' && left.rank !== right.rank) {
-      return right.rank - left.rank;
-    }
-    return left.id.localeCompare(right.id);
-  });
 }
 
 function audioSnapshot(state: GameState): {
