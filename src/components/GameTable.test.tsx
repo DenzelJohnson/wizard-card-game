@@ -376,6 +376,22 @@ describe('GameTable', () => {
     },
   );
 
+  it.each(['human', 'ember'] as const)('highlights only the local %s slot during card play', (localPlayerId) => {
+    const table = (state: GameState) => (
+      <GameTable state={state} legalActions={legalActions(state)} localPlayerId={localPlayerId} onAction={vi.fn()} />
+    );
+    const { rerender } = render(table(displayState({ activePlayerId: localPlayerId })));
+    const slots = within(screen.getByRole('list', { name: 'Player card slots' }));
+    expect(slots.queryByRole('listitem', { current: true })).toBeNull();
+
+    const turn = displayState({ phase: 'playing', activePlayerId: localPlayerId });
+    rerender(table(turn));
+    expect(slots.getByRole('listitem', { current: true })).toHaveAttribute('data-trick-player', localPlayerId);
+
+    rerender(table({ ...turn, activePlayerId: 'rowan' }));
+    expect(slots.queryByRole('listitem', { current: true })).toBeNull();
+  });
+
   it('renders four fixed player-owned card slots in a cross and fills them by player identity', () => {
     const state = displayState({
       phase: 'playing',

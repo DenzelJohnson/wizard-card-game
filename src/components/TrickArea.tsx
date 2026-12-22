@@ -4,6 +4,7 @@ import type { SeatPosition } from './PlayerSeat';
 
 export interface TrickAreaProps {
   readonly plays: readonly PlayedCard[];
+  readonly highlightedPlayerId: PlayerId | null;
   readonly players: readonly PlayerMetadata[];
   readonly revealedUpCard: Card | null;
   readonly trump: Suit | null;
@@ -22,6 +23,7 @@ const TRICK_SLOT_POSITIONS: Readonly<Record<PlayerId, SeatPosition>> = {
 
 export function TrickArea({
   plays,
+  highlightedPlayerId,
   players,
   revealedUpCard,
   trump,
@@ -72,6 +74,7 @@ export function TrickArea({
                   key={player.id}
                   className={`trick-play trick-play--${player.id} trick-play--${position}`}
                   data-trick-player={player.id}
+                  aria-current={play === undefined && player.id === highlightedPlayerId ? 'true' : undefined}
                   aria-label={
                     play === undefined
                       ? `${player.name} has not played`

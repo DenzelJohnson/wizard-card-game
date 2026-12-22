@@ -101,6 +101,7 @@ export function GameTable({
   const hand = state.hands[localPlayerId];
   const opponents = players.filter((player) => player.id !== localPlayerId);
   const seatPositions = seatPositionsFor(localPlayerId);
+  const canPlayNow = state.phase === 'playing' && state.activePlayerId === localPlayerId;
   const activeDecisionPlayerId = isDecisionPhase(state.phase) ? state.activePlayerId : null;
   const trickWinnerId = state.phase === 'trick-result' ? state.activePlayerId : null;
   const leaderId =
@@ -222,6 +223,7 @@ export function GameTable({
 
       <TrickArea
         plays={state.currentTrick}
+        highlightedPlayerId={canPlayNow ? localPlayerId : null}
         players={players}
         revealedUpCard={state.revealedUpCard}
         trump={state.trump}
@@ -279,7 +281,6 @@ export function GameTable({
             )}
             {sortHandForDisplay(hand).map((card) => {
               const action = localPlayAction(card, state, legalActions, localPlayerId);
-              const canPlayNow = state.phase === 'playing' && state.activePlayerId === localPlayerId;
 
               return (
                 <PlayingCard
