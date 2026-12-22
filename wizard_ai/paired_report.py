@@ -146,7 +146,13 @@ def render(data):
         "",
         "**Both targets met.**"
         if data["qualified"]
-        else "**The challenger missed at least one target.**",
+        else "**Missed "
+        + " and ".join(
+            f"{field.title()} ({TARGETS[field]}%)"
+            for field, rows in data["fields"].items()
+            if 100 * rows["challenger"]["units"] < 12 * TARGETS[field] * GAMES[field]
+        )
+        + ".**",
         "",
         "## Matched results",
         "",

@@ -1,6 +1,6 @@
 # Wizard AI · Progress and evaluation
 
-[Play Hard mode](https://denzeljohnson.github.io/wizard-card-game/) · [Research tournament](reports/elite-results.md) · [League rankings](reports/phase16.md) · [Kakashi comparisons](reports/phase17.md) · [Meruem](reports/cell-1.md) · [60% and 35% follow-up](reports/ascent.md) · [Expanded competition](reports/summit.md)
+[Play Hard mode](https://denzeljohnson.github.io/wizard-card-game/) · [Research tournament](reports/elite-results.md) · [League rankings](reports/phase16.md) · [Kakashi comparisons](reports/phase17.md) · [Meruem](reports/cell-1.md) · [60% and 35% follow-up](reports/ascent.md) · [Expanded competition](reports/summit.md) · [Katakuri challenge](reports/paired-9.md)
 
 | Stage | Status | Evidence |
 | --- | --- | --- |
@@ -37,6 +37,7 @@
 | Project Cell | Complete | [Both targets met on the first attempt](reports/cell-1.md) in 16,000 games, [training details](training/CELL.md) and [test plan](reports/cell-protocol.md) |
 | Project Cell follow-up | Complete | [Candidate 3 cleared 60% Gauntlet and 35% Champions](reports/ascent.md) after two 16,000-game trials |
 | Project Cell · Expanded competition | Targets unmet | [Five trials and 90,200 games](reports/summit.md) including Meruem, Komugi and Isagi in both fields |
+| Project Cell · Katakuri challenge | Targets unmet | [Candidate 9 and matched Katakuri controls](reports/paired-9.md) in 45,760 matches |
 | Expert evaluation | Prepared for later | [Private trial runner and aggregate analysis](reports/human-evaluation.md) |
 
 The non-learning policies set a target for training. Preserve the seeds and results of
@@ -58,12 +59,45 @@ their choices with the frozen opponents. A new leader that only returns a
 move still supplies its own recommendation. Other moves are labeled
 **Alternative** until that model reports scores for them.
 
+## Project Cell · Katakuri challenge
+
+[Results](reports/paired-9.md) · [Training](training/PAIRED.md) · [Competition rules](reports/paired-protocol.md) · [Frozen trial](reports/paired-runs.json)
+
+Use the [paired schedule](wizard_ai/paired.py) going forward. The current
+targets are **70% Gauntlet and 38% Champions** for the same model. Include
+Katakuri alongside Meruem, Komugi, Isagi and every original opponent.
+The only information about a rival available during play comes from the
+current match.
+
+Candidate 9 trained on 5,918,312 legal alternatives across 32,768 practice
+games. It also searched more possible deals on larger hands and in the
+last three rounds. To measure the combined effect we replaced it with
+Katakuri on the same deals, in the same seats, against the same opponents.
+
+| Field | Games per model | Candidate 9 | Katakuri | Change, 95% interval |
+|---|---:|---:|---:|---:|
+| Gauntlet | 10,560 | 55.21% | 54.80% | +0.41 pp (−0.42 to +1.25) |
+| Champions | 12,320 | 34.18% | 34.85% | −0.67 pp (−1.49 to +0.16) |
+
+Both first-place differences are compatible with zero. Katakuri remains
+the top Hard model and advisor. The direct games also split directions.
+When both played at the same table, Candidate 9 took 47.59% of first-place
+credit against Katakuri’s 46.85% in Gauntlet, and 30.18% against 31.02%
+in Champions. All 320 independent replay matches reproduced all four scores.
+
+The biggest remaining gap is Gauntlet. Even with League PPO or League DQN
+as the third rival, Candidate 9 earned about 63–64% of first-place credit.
+With Katakuri as the third rival it earned under 48%. For the next experiment,
+isolate the learned bidding policy, card policy and extra search one at a
+time using identical deals. A stronger test of the learning method would
+also let rivals react to score changes in later rounds of practice.
+
 ## Project Cell · Expanded competition
 
 [All contenders](reports/summit.md) · [Lineup comparisons](reports/summit-comparison.md) · [Protocol](reports/summit-protocol.md) · [Methods](training/SUMMIT.md)
 
-Use the [expanded schedule](wizard_ai/summit.py) for new trials. Keep the earlier
-schedulers for reproducing historical results. Meruem, Komugi and Isagi join
+Candidates 4–8 used the [earlier expanded schedule](wizard_ai/summit.py).
+Keep it for reproducing those historical results. Meruem, Komugi and Isagi join
 the original opponents in both fields. Each challenger faces each of the
 three additions in 1,760 Gauntlet games and 2,520 Champions games. Champions
 includes 56 games against all three together. Each trial uses 18,040 games.
@@ -94,11 +128,9 @@ experiment. Earlier seasons used different opponents and different deals.
 The [predictor test](reports/summit-distill.json) explains why the last
 challenger uses the new bid network and retains the existing card network.
 Better bid prediction alone did not produce a clear tournament lead.
-A useful next experiment would train on the difference in final outcomes
-between legal actions in the same situation. That would reward better
-decisions directly and allow the player to improve beyond the examples
-it imitated. Any such training should use fresh practice games separate
-from tournament deals.
+[Candidate 9](reports/paired-9.md) followed up by training on differences
+in final outcomes between legal actions in the same situation, using
+practice games separate from tournament deals.
 
 Regenerate the series overview and lineup comparisons after verifying
 the archived scores with the [individual trial commands](training/SUMMIT.md).

@@ -1,0 +1,22 @@
+[
+  {
+    "candidate": 9,
+    "trial": 51169660055,
+    "commit": "c6d9c972529423b6d3d843ad49102454b07e1807",
+    "url": "https://github.com/DenzelJohnson/wizard-card-game/actions/runs/51169660055",
+    "qualified": false,
+    "archive_sha256": "d8bd159cdd0230254b6666229725e617c76734e8452dd3a84d334ee329dd5ac9",
+    "replay_sha256": "31923983c212a90f4a48baa3dea8f54884f1b18774976d044ed86572ca157edb",
+    "model_and_practice_sha256": {
+      "0.bin": "f8edd591098a7a3a269b28e9a9c2c53ab4e8ea39ecf69631d14477472e1b8cd7",
+      "1.bin": "e52ed69bc632b5ce8deca2fda0dbcd2412cdaeefc1758310d25da64dfaa8c734",
+      "2.bin": "3c818846e77ad8b23e741060ab942f24a4085f118cde918a41cd259f736a3b78",
+      "3.bin": "02561bab5f340db5ed2ca5601e44a5f857816734e7707ab45955ff3e0c46081a",
+      "practice.wasm": "3a13dcdee1f0843903f556ee40df66e3d3acb01114ff599a036d7e7028bfb030",
+      "research/weights/paired.json": "b94bb19134b157334b3bc8d0ddb779ff8e48fa6f2ff06c8721bc87743a5a816b",
+      "research/challenge/paired.wasm": "8ba546a795b586e8ae534e86598f720c5bf340696a3a2d4c1d75f0a93c5c36cd",
+      "research/summit/inference.wasm": "9825e1618cb340aa891c2a052fdfdc6cca5b8969a2843e4d3de7f09d5e34da12",
+      "research/weights/summit-forecast.json": "b2be49d107302796547a244a85dde3e279fedc2291571113b7a649b603188fa8"
+    }
+  }
+]
