@@ -12,12 +12,12 @@ import {
   type PlayerId,
 } from '../game/types';
 
-const encode = (c: Card) =>
+export const encodeModelCard = (c: Card) =>
   c.kind === 'wizard' ? W : c.kind === 'jester' ? J : SUITS.indexOf(c.suit) * 13 + c.rank - 2;
 
 const encodeTrick = (trick: CompletedTrick) => ({
   leader: PLAYER_IDS.indexOf(trick.plays[0].playerId),
-  cards: trick.plays.map((p) => encode(p.card)),
+  cards: trick.plays.map((p) => encodeModelCard(p.card)),
 });
 
 export function privateView(state: GameState, model = activeModel(state)): View {
@@ -50,14 +50,14 @@ export function privateView(state: GameState, model = activeModel(state)): View 
     seat: PLAYER_IDS.indexOf(id),
     round: state.round,
     scores: PLAYER_IDS.map((s) => state.scores[s]),
-    hand: state.hands[id].map(encode).sort((a, b) => a - b),
-    up: state.revealedUpCard ? encode(state.revealedUpCard) : NO_UP_CARD,
+    hand: state.hands[id].map(encodeModelCard).sort((a, b) => a - b),
+    up: state.revealedUpCard ? encodeModelCard(state.revealedUpCard) : NO_UP_CARD,
     trump: state.trump === null ? -1 : SUITS.indexOf(state.trump),
     leader:
       phase === 'play'
         ? PLAYER_IDS.indexOf(state.currentTrick[0]?.playerId ?? id)
         : (PLAYER_IDS.indexOf(state.dealerId) + 1) % 4,
-    table: state.currentTrick.map((p) => encode(p.card)),
+    table: state.currentTrick.map((p) => encodeModelCard(p.card)),
     bids:
       phase === 'play' ? PLAYER_IDS.map((s) => state.bids.find((b) => b.playerId === s)!.bid) : [],
     won: PLAYER_IDS.map((s) => state.tricksWon[s]),
@@ -83,7 +83,7 @@ export function modelAction(
     action = {
       type: 'PLAY_CARD',
       playerId,
-      cardId: state.hands[playerId].find((c) => encode(c) === choice)!.id,
+      cardId: state.hands[playerId].find((c) => encodeModelCard(c) === choice)!.id,
     };
   return action;
 }

@@ -13,6 +13,7 @@ import { seatPositionsFor } from '../multiplayer/model';
 import { BidPanel } from './BidPanel';
 import { GameMenu } from './GameMenu';
 import { MatchResult } from './MatchResult';
+import { MoveGradeBadge } from './MoveGradeBadge';
 import { PlayerSeat, type SeatPosition } from './PlayerSeat';
 import { PlayingCard, cardName, suitName } from './PlayingCard';
 import { scorePlayers } from './scorePlayers';
@@ -20,6 +21,7 @@ import { RoundSummary } from './RoundSummary';
 import { StorageWarning } from './StorageWarning';
 import { TrickArea } from './TrickArea';
 import { TrumpPanel } from './TrumpPanel';
+import { useMoveAnalysis } from './useMoveAnalysis';
 
 export interface GameTableProps {
   readonly state: GameState;
@@ -61,7 +63,34 @@ export function GameTable({
     state: GameState;
     action: ReturnType<typeof hardHint>;
   } | null>(null);
-  const helpAvailable = allowHints && localPlayerId === 'human' && canShowHint(state);
+  const soloHard = allowHints && localPlayerId === 'human' && !simultaneousOnlineBidding &&
+    state.difficulty === 'hard' && state.players.filter((player) => !player.isHuman).length === 3 &&
+    state.players.some((player) => player.id === 'human' && player.isHuman);
+  const helpAvailable = soloHard && canShowHint(state);
+  const analysis = useMoveAnalysis(state, soloHard, helpAvailable);
+  const reviewFeedback = analysis.feedback;
+  const moveFeedback = reviewFeedback && (
+    <p className="move-feedback" role="status">
+      <span>{reviewFeedback.label}</span>
+      {reviewFeedback.status === 'graded'
+        ? <><MoveGradeBadge result={reviewFeedback.grade} /><small>{reviewFeedback.grade.detail}</small></>
+        : <small>{reviewFeedback.status === 'unavailable' ? 'Analysis unavailable.' : 'Isagi is reviewing…'}</small>}
+    </p>
+  );
+  function makeMove(action: Extract<GameAction, { playerId: PlayerId }>) {
+    onAction(action);
+    if (analysis.analyzer && action.playerId === localPlayerId) {
+      analysis.review(action, hintLabel(state, action));
+    }
+  }
+  function restart() {
+    analysis.reset();
+    onRestart();
+  }
+  function returnHome() {
+    analysis.reset();
+    onHome();
+  }
   // Each move produces a new immutable state. Never carry a hint into the next decision.
   const suggestion = helpAvailable && hint?.state === state ? hint.action : null;
   const browserSounds = useSounds(soundOptions);
@@ -131,12 +160,13 @@ export function GameTable({
       >
         {storageWarning ? <StorageWarning /> : null}
         <RoundSummary state={state} onContinue={onContinueRound} />
+        {moveFeedback}
         <GameMenu
           state={state}
           soundEnabled={activeSounds.enabled}
           onToggleSound={activeSounds.toggle}
-          onRestart={onRestart}
-          onHome={onHome}
+          onRestart={restart}
+          onHome={returnHome}
           showRestart={canRestartMatch}
         />
       </main>
@@ -156,10 +186,11 @@ export function GameTable({
         {storageWarning ? <StorageWarning /> : null}
         <MatchResult
           state={state}
-          onNewMatch={onRestart}
-          onHome={onHome}
+          onNewMatch={restart}
+          onHome={returnHome}
           showNewMatch={canRestartMatch}
         />
+        {moveFeedback}
       </main>
     );
   }
@@ -184,8 +215,8 @@ export function GameTable({
         state={state}
         soundEnabled={activeSounds.enabled}
         onToggleSound={activeSounds.toggle}
-        onRestart={onRestart}
-        onHome={onHome}
+        onRestart={restart}
+        onHome={returnHome}
         showRestart={canRestartMatch}
       />
 
@@ -207,21 +238,23 @@ export function GameTable({
               actions={bidActions}
               locked={onlineBidLocked}
               suggestedBid={suggestion?.type === 'PLACE_BID' ? suggestion.bid : undefined}
-              onAction={onAction}
+              gradeFor={analysis.gradeBefore}
+              onAction={makeMove}
             />
           ) : null}
           {trumpActions.length > 0 ? (
             <TrumpPanel
               actions={trumpActions}
               suggestedSuit={suggestion?.type === 'CHOOSE_TRUMP' ? suggestion.suit : undefined}
-              onAction={onAction}
+              gradeFor={analysis.gradeBefore}
+              onAction={makeMove}
             />
           ) : null}
         </section>
       ) : null}
 
       {localPlayer ? (
-        <section className="human-area" aria-label="Your hand and seat">
+        <section className={`human-area${soloHard ? ' human-area--analysis' : ''}`} aria-label="Your hand and seat">
           <PlayerSeat
             player={localPlayer}
             position={seatPositions[localPlayerId]}
@@ -254,28 +287,59 @@ export function GameTable({
                   card={card}
                   playable={action !== undefined}
                   suggested={suggestion?.type === 'PLAY_CARD' && suggestion.cardId === card.id}
+                  moveGrade={action && analysis.gradeBefore(action)}
                   trumpSuit={state.trump}
                   disabledReason={canPlayNow ? 'must follow suit' : 'wait for your turn'}
                   onPlay={() => {
                     if (action !== undefined) {
-                      onAction(action);
+                      makeMove(action);
                     }
                   }}
                 />
               );
             })}
           </div>
-          {helpAvailable && (
-            <button
-              type="button"
-              className="move-help"
-              title={`Get a hint from ${hintModelName}`}
-              aria-label={`Show hint from ${hintModelName}`}
-              aria-pressed={!!suggestion}
-              onClick={() => setHint(suggestion ? null : { state, action: hardHint(state) })}
-            >
-              <span aria-hidden="true">?</span>
-            </button>
+          {soloHard && (
+            <div className="move-tools">
+              {moveFeedback}
+              {analysis.preview === 'pending' || analysis.preview === 'unavailable' ? (
+                <small className="move-tools__pending" role="status">
+                  {analysis.preview === 'pending' ? 'Isagi is comparing moves…' : 'Suggestions unavailable.'}
+                </small>
+              ) : null}
+              <div className="move-tools__buttons" role="group" aria-label="Hard mode move tools">
+                <button
+                  type="button"
+                  className="move-mode"
+                  aria-pressed={analysis.analyzer}
+                  title="Isagi grades your moves after you make them"
+                  onClick={analysis.toggleAnalyzer}
+                >
+                  Move Analyzer
+                </button>
+                <button
+                  type="button"
+                  className="move-mode"
+                  aria-pressed={analysis.suggestor}
+                  title="Show Isagi’s grades before you choose a move"
+                  onClick={analysis.toggleSuggestor}
+                >
+                  Move Suggestor
+                </button>
+                {helpAvailable && (
+                  <button
+                    type="button"
+                    className="move-help"
+                    title={`Get a hint from ${hintModelName}`}
+                    aria-label={`Show hint from ${hintModelName}`}
+                    aria-pressed={!!suggestion}
+                    onClick={() => setHint(suggestion ? null : { state, action: hardHint(state) })}
+                  >
+                    <span aria-hidden="true">?</span>
+                  </button>
+                )}
+              </div>
+            </div>
           )}
         </section>
       ) : null}

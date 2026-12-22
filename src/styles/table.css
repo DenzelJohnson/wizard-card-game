@@ -933,3 +933,121 @@
   .match-result__standings li { font-size: 0.8rem; }
   .round-summary__player { padding-block: 0.65dvh; }
 }
+
+/* Keep Hard-mode review beside Help and reserve space for tags under cards. */
+.human-area--analysis {
+  grid-template-areas: "seat hand" "tools tools";
+  grid-template-rows: auto auto;
+}
+.human-area--analysis > .player-seat { grid-area: seat; }
+.human-area--analysis > .human-hand { grid-area: hand; }
+.move-tools {
+  grid-area: tools;
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  flex-wrap: wrap;
+  gap: 3px 8px;
+  min-inline-size: 0;
+}
+.move-tools__buttons { display: flex; align-items: center; gap: 4px; }
+.move-tools .move-help {
+  align-self: auto;
+}
+.move-mode {
+  border: 1px solid #7d6d50;
+  border-radius: .42rem;
+  min-block-size: 1.85rem;
+  padding-inline: .45rem;
+  background: #201a17;
+  color: #f5e5c4;
+  font-size: clamp(.63rem, 1.7vw, .78rem);
+  font-weight: 750;
+  white-space: nowrap;
+}
+.move-mode[aria-pressed="true"] {
+  background: #235547;
+  border-color: #9fe5c9;
+  color: #f2fff8;
+}
+.move-tools__pending {
+  color: #c1e1d5;
+  font-size: clamp(.61rem, 1.5vw, .74rem);
+}
+.move-feedback {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-wrap: wrap;
+  gap: .25rem .4rem;
+  margin: 0 auto 0 0;
+  color: #f5e5c4;
+  font-size: clamp(.68rem, 1.8vw, .82rem);
+}
+.move-feedback small { color: #c1e1d5; font-size: .95em; }
+.game-table--result-screen > .move-feedback { margin-inline: auto; padding: .25rem .45rem; }
+.move-grade {
+  --grade-bg: #d1e8b5;
+  --grade-ink: #172816;
+  display: block;
+  padding: .16em .25em;
+  border-radius: .26rem;
+  background: var(--grade-bg);
+  color: var(--grade-ink);
+  font-family: var(--font-body, system-ui, sans-serif);
+  font-size: clamp(.54rem, 1.65vw, .7rem);
+  font-weight: 850;
+  line-height: 1.12;
+  text-align: center;
+  white-space: nowrap;
+}
+.move-grade[data-move-grade="brilliant"] { --grade-bg: #9aece1; --grade-ink: #102b2b; }
+.move-grade[data-move-grade="inaccuracy"] { --grade-bg: #f3d38e; --grade-ink: #37280b; }
+.move-grade[data-move-grade="mistake"] { --grade-bg: #ffc193; --grade-ink: #43200e; }
+.move-grade[data-move-grade="blunder"] { --grade-bg: #fbb6be; --grade-ink: #450d1e; }
+
+.decision-button:has(.move-grade) {
+  display: flex;
+  flex-direction: column;
+  align-items: stretch;
+  justify-content: center;
+  gap: 1px;
+}
+.decision-button .move-grade { margin: 0 2px 2px; font-size: clamp(.48rem, 1.46vw, .66rem); }
+.human-hand:has(> .playing-card > .move-grade) { padding-block-end: calc(var(--gap) + .95rem); }
+.human-hand > .playing-card:has(> .move-grade) { overflow: visible; }
+.playing-card > .move-grade {
+  position: absolute;
+  inset-block-start: calc(100% + 3px);
+  inset-inline-start: 50%;
+  transform: translateX(-50%);
+  pointer-events: none;
+  box-sizing: border-box;
+  max-inline-size: calc(100% + 4px);
+  font-size: clamp(.4rem, 15.5cqw, .7rem);
+  letter-spacing: -.025em;
+  padding-inline: min(1.5cqw, .23em);
+}
+
+@media (max-width: 25rem) {
+  .bid-panel .decision-button:has(.move-grade) { flex: 0 1 calc((100% - 9px) / 4); }
+}
+@media (max-width: 48rem), (orientation: portrait) {
+  .game-table .human-area--analysis {
+    grid-template-areas: "seat" "hand" "tools";
+    grid-template-columns: minmax(0, 1fr);
+    grid-template-rows: auto auto auto;
+  }
+}
+@media (max-height: 32rem) and (min-width: 30rem) and (orientation: landscape) {
+  .game-table .human-area--analysis {
+    grid-template-areas: "seat hand" "tools tools";
+    grid-template-columns: min(24vw, 11rem) minmax(0, 1fr);
+    grid-template-rows: auto auto;
+  }
+  .move-tools .move-help, .move-mode { min-block-size: 1.5rem; block-size: 1.5rem; }
+  .move-tools .move-help { inline-size: 1.5rem; font-size: 1.05rem; }
+  .human-area--analysis .human-hand { --card-cap: min(12dvh, 4.25rem); }
+  .human-area--analysis .human-hand:has(.move-grade) { --card-cap: min(14dvh, 4.25rem); }
+  .bid-panel .decision-button:has(.move-grade) { flex: 0 1 calc((100% - 6px) / 3); }
+}

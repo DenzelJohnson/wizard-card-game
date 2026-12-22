@@ -2,8 +2,8 @@
 // The only mutable inputs are overwritten on every decision. The WebAssembly
 // module has no access to the game engine, opponent labels, stock or files.
 import type { View, Trick } from '../../src/ai/engine/rules.ts';
-import { greedy } from '../../src/ai/engine/ppo.ts';
-import { choices } from '../../src/ai/engine/features.ts';
+import { greedy, logits } from '../../src/ai/engine/ppo.ts';
+import { choices, encode, INPUT } from '../../src/ai/engine/features.ts';
 import { exactOne } from '../../src/ai/engine/exact.ts';
 import ppo from '../../src/ai/engine/ppo-actor.json' with { type: 'json' };
 import future from '../weights/ascent.json' with { type: 'json' };
@@ -19,8 +19,32 @@ interface Exports {
   parameters?(): number;
   fitHeads?(): void;
   forecastSize?(): number;
+  analysis_rows?(): number;
+  analysis_count?(): number;
+  analysis_samples?(): number;
 }
-type Simulator = { frame: Int32Array; choose: () => number; estimate?: () => number };
+export interface IsagiOption {
+  readonly action: number;
+  readonly score: number;
+  readonly simulation?: {
+    readonly payoff: number;
+    readonly margin: number;
+    readonly exactBid: number;
+    readonly win: number;
+    readonly pairedError?: number;
+  };
+}
+export interface IsagiEvaluation {
+  readonly best: number;
+  readonly options: readonly IsagiOption[];
+  readonly method: 'forced' | 'exact' | 'policy' | 'search';
+}
+type Simulator = {
+  frame: Int32Array;
+  choose: () => number;
+  estimate?: () => number;
+  readOptions?: () => IsagiOption[];
+};
 const simulators = new Map<Version, Simulator>();
 // Keep the exact frozen binaries. Vite bundles these as data URLs. In Node
 // the benchmark runner reads the same files directly, without a browser shim.
@@ -70,10 +94,30 @@ export function loadSimulator(binary: Uint8Array<ArrayBuffer>, extra?: number[])
     new Float32Array(wasm.memory.buffer, wasm.parameters(), extra.length).set(extra);
     wasm.fitHeads();
   }
-  const sim = {
+  const { analysis_rows: rows, analysis_count: count, analysis_samples: samples } = wasm;
+  const sim: Simulator = {
     estimate: wasm.estimate,
     frame: new Int32Array(wasm.memory.buffer, wasm.frame(), 1024),
     choose: wasm.choose,
+    readOptions: rows && count && samples ? () => {
+      const length = count();
+      const data = new Float64Array(wasm.memory.buffer, rows(), length * 7);
+      const worlds = samples();
+      return Array.from({ length }, (_, i) => {
+        const offset = i * 7;
+        return {
+          action: data[offset],
+          score: data[offset + 1],
+          simulation: worlds ? {
+            payoff: data[offset + 2],
+            margin: data[offset + 3],
+            exactBid: data[offset + 4],
+            win: data[offset + 5],
+            pairedError: worlds > 1 ? data[offset + 6] : undefined,
+          } : undefined,
+        };
+      });
+    } : undefined,
   };
   return sim;
 }
@@ -84,13 +128,15 @@ export function ascent(
   samples = 64,
   version: Version = 2,
   simulator?: Simulator,
+  report?: (options: IsagiOption[]) => void,
 ) {
   const moves = choices(view);
   if (moves.length === 1) return moves[0];
   if (view.phase === 'trump' && (version === 2 || view.hand.length === 1)) return greedy(ppo, view);
   const play = view.phase === 'play';
   if (!play && view.hand.length === 1) return Number(exactOne(view) > 3 / 7);
-  const { frame, choose, estimate } = simulator ?? engine(version);
+  const sim = simulator ?? engine(version);
+  const { frame, choose, estimate } = sim;
   const round = view.round ?? 1,
     prior = (view.results ?? []).slice(0, round - 1);
   if (
@@ -152,18 +198,60 @@ export function ascent(
     const prior = greedy(ppo, view);
     let best = prior,
       high = -Infinity;
+    const options: IsagiOption[] = [];
     for (const suit of moves) {
       frame[9] = suit;
-      choose();
+      const bid = choose();
       const value = estimate() + (suit === prior ? 0.45 : 0);
+      if (report) {
+        const metrics = sim.readOptions?.().find(({ action }) => action === bid)?.simulation;
+        // Within-suit errors compare bids. They cannot certify a gap between suits.
+        options.push({ action: suit, score: value, simulation: metrics && { ...metrics, pairedError: undefined } });
+      }
       if (value > high) {
         high = value;
         best = suit;
       }
     }
+    report?.(options);
     return best;
   }
   const action = choose();
   if (!moves.includes(action)) throw Error('Invalid rollout action');
+  if (report) report(sim.readOptions?.() ?? []);
   return action;
+}
+
+export function evaluateIsagi(view: View, seed: number, samples: number, simulator: Simulator): IsagiEvaluation {
+  const moves = choices(view);
+  if (moves.length === 1) {
+    return { best: moves[0], options: [{ action: moves[0], score: 0 }], method: 'forced' };
+  }
+  if (view.hand.length === 1 && view.phase === 'bid') {
+    const win = exactOne(view);
+    return {
+      best: Number(win > 3 / 7),
+      method: 'exact',
+      options: [0, 1].map((action) => ({
+        action,
+        score: action === 0 ? 20 - 30 * win : 40 * win - 10,
+      })),
+    };
+  }
+  if (view.hand.length === 1 && view.phase === 'trump') {
+    const features = new Float32Array(INPUT);
+    encode(view, moves, features);
+    const scores = logits(ppo.trump, features, moves.length);
+    return {
+      best: greedy(ppo, view),
+      method: 'policy',
+      options: moves.map((action, i) => ({ action, score: scores[i] })),
+    };
+  }
+  let options: IsagiOption[] = [];
+  const best = ascent(view, seed, samples, 3, simulator, (rows) => { options = rows; });
+  if (options.length !== moves.length || !options.every(({ action }) => moves.includes(action))) {
+    throw Error('Missing Isagi evaluations');
+  }
+  return { best, options, method: options.every(({ simulation }) => simulation) ? 'search' : 'policy' };
 }

@@ -1,4 +1,7 @@
+import { useId } from 'react';
+import type { MoveGradeResult } from '../ai/moveGrades';
 import type { Card, Rank, Suit } from '../game/types';
+import { MoveGradeBadge } from './MoveGradeBadge';
 
 const SUIT_DETAILS: Record<Suit, { readonly name: string; readonly symbol: string }> = {
   clubs: { name: 'Clubs', symbol: '♣' },
@@ -43,6 +46,7 @@ export interface PlayingCardProps {
   readonly card: Card;
   readonly playable: boolean;
   readonly suggested?: boolean;
+  readonly moveGrade?: MoveGradeResult;
   readonly trumpSuit?: Suit | null;
   readonly onPlay?: () => void;
   readonly faceDown?: boolean;
@@ -72,11 +76,13 @@ export function PlayingCard({
   card,
   playable,
   suggested,
+  moveGrade,
   trumpSuit = null,
   onPlay,
   faceDown = false,
   disabledReason = 'not playable',
 }: PlayingCardProps) {
+  const gradeId = useId();
   if (faceDown) {
     return (
       <span className="playing-card playing-card--back" role="img" aria-label="Face-down card">
@@ -109,9 +115,11 @@ export function PlayingCard({
         data-testid={playable ? 'legal-card' : undefined}
         disabled={!playable}
         aria-label={playable ? `Play ${name}` : `${name} — ${disabledReason}`}
+        aria-describedby={moveGrade ? gradeId : undefined}
         onClick={playable ? onPlay : undefined}
       >
         {content}
+        {moveGrade && <MoveGradeBadge result={moveGrade} id={gradeId} />}
       </button>
     );
   }

@@ -956,16 +956,21 @@ it('only offers help during a solo Hard human decision and clears it on the next
   const onAction = vi.fn();
   const props = { state, legalActions: legalActions(state), onAction };
   const help = () => screen.queryByRole('button', { name: /Show hint/ });
+  const tools = () => screen.queryByRole('group', { name: 'Hard mode move tools' });
   const { rerender } = render(<GameTable {...props} simultaneousOnlineBidding />);
   expect(help()).toBeNull();
+  expect(tools()).toBeNull();
   for (const difficulty of ['easy', 'medium'] as const) {
     rerender(<GameTable {...props} state={{ ...state, difficulty }} allowHints />);
     expect(help()).toBeNull();
+    expect(tools()).toBeNull();
   }
   const players = state.players.map((p) => p.id === 'ember' ? { ...p, isHuman: true } : p);
   rerender(<GameTable {...props} state={{ ...state, players }} allowHints />);
   expect(help()).toBeNull();
+  expect(tools()).toBeNull();
   rerender(<GameTable {...props} allowHints />);
+  expect(tools()).toBeInTheDocument();
   fireEvent.click(help()!);
   expect(onAction).not.toHaveBeenCalled();
   // On this deal Meruem recommends hearts, even when the chosen opponent differs.

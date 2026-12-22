@@ -597,7 +597,14 @@ struct Objective {
     double win = 1 / sum;
     factor = scale / max(.012, win * (1 - win));
   }
+#ifdef ISAGI_ANALYSIS
+  struct Metrics {
+    double margin, win, exact;
+  };
+  double payoff(const Public &p, Metrics &metrics) const {
+#else
   double payoff(const Public &p) const {
+#endif
     double t[4], other = 0;
     for (int i = 0; i < 4; i++) {
       int delta = points(p.bids[i], p.won[i]);
@@ -606,6 +613,9 @@ struct Objective {
         other += delta;
     }
     double margin = (t[me] - adjusted[me]) - other / 3;
+#ifdef ISAGI_ANALYSIS
+    metrics = {margin, 0., double(p.bids[me] == p.won[me])};
+#endif
     if (round == 13) {
       int ties = 1;
       for (int i = 0; i < 4; i++)
@@ -615,18 +625,28 @@ struct Objective {
           if (t[i] == t[me])
             ties++;
         }
+#ifdef ISAGI_ANALYSIS
+      metrics.win = 1. / ties;
+#endif
       return 100. / ties + margin * .00001;
     }
     double denom = 1;
     for (int i = 0; i < 4; i++)
       if (i != me)
         denom += fast_exp((t[i] - t[me]) / scale);
+#ifdef ISAGI_ANALYSIS
+    metrics.win = 1. / denom;
+#endif
     return factor / denom + .075 * margin;
   }
 };
 
 double roll(const Public &now, World world, const Objective &obj, int action,
-            bool bid) {
+            bool bid
+#ifdef ISAGI_ANALYSIS
+            , Objective::Metrics &metrics
+#endif
+            ) {
   Public p = now;
   if (bid) {
     for (int i = 0; i < 4; i++)
@@ -661,13 +681,26 @@ double roll(const Public &now, World world, const Objective &obj, int action,
     h.remove(c);
     p.step(c);
   }
-  return obj.payoff(p);
+  return obj.payoff(p
+#ifdef ISAGI_ANALYSIS
+                    , metrics
+#endif
+                    );
 }
 
 // Frames 0..4 are phase, acting seat, policy randomness, budget and the
 // number of completed public hands. The current hand starts at offset 8.
 static double valueOfBid;
 extern "C" double estimate() { return valueOfBid; }
+#ifdef ISAGI_ANALYSIS
+// One row per legal candidate. The paired error compares each candidate to
+// the winner of this search on the same sampled deals.
+static double analysisRows[8][7];
+static int analysisCount, analysisSamples;
+extern "C" double *analysis_rows() { return &analysisRows[0][0]; }
+extern "C" int analysis_count() { return analysisCount; }
+extern "C" int analysis_samples() { return analysisSamples; }
+#endif
 extern "C" int choose() {
   bool bid = io[0] == 0;
   int me = io[1], base = io[3];
@@ -707,6 +740,9 @@ extern "C" int choose() {
       if (s != me)
         deck.prepare(trace, seats[s], s, rand, min(B, 3 * count));
   double sums[8] = {};
+#ifdef ISAGI_ANALYSIS
+  double margins[8] = {}, wins[8] = {}, exact[8] = {}, squaredDifferences[8][8] = {};
+#endif
   int done = 0;
   for (int i = 0; i < count; i++) {
     World w{};
@@ -763,8 +799,24 @@ extern "C" int choose() {
         w.explore[s] = max(.015, seats[s].noise - .34);
         w.salt[s] = rand.next();
       }
+#ifdef ISAGI_ANALYSIS
+    double values[8];
+    for (int k = 0; k < actions.n; k++) {
+      Objective::Metrics metrics;
+      values[k] = roll(p, w, obj, actions.m[k], bid, metrics);
+      sums[k] += values[k];
+      margins[k] += metrics.margin;
+      wins[k] += metrics.win;
+      exact[k] += metrics.exact;
+      for (int j = 0; j < k; j++) {
+        double difference = values[k] - values[j];
+        squaredDifferences[k][j] += difference * difference;
+      }
+    }
+#else
     for (int k = 0; k < actions.n; k++)
       sums[k] += roll(p, w, obj, actions.m[k], bid);
+#endif
     done++;
   }
   double high = -1e20;
@@ -776,11 +828,33 @@ extern "C" int choose() {
           sums[i] / done +
           bonus *
               (fast_exp((actions.v[i] - actions.v[fav]) / (bid ? 6. : 1.)) - 1);
+#ifdef ISAGI_ANALYSIS
+      analysisRows[i][1] = value;
+#endif
       if (value > high || (value == high && i == fav)) {
         high = value;
         best = i;
       }
     }
+#ifdef ISAGI_ANALYSIS
+  analysisCount = actions.n;
+  analysisSamples = done;
+  for (int i = 0; i < actions.n; i++) {
+    auto &row = analysisRows[i];
+    row[0] = actions.m[i];
+    if (!done) {
+      row[1] = actions.v[i];
+      continue;
+    }
+    row[2] = sums[i] / done;
+    row[3] = margins[i] / done;
+    row[4] = exact[i] / done;
+    row[5] = wins[i] / done;
+    double difference = (sums[i] - sums[best]) / done;
+    double squares = squaredDifferences[max(i, best)][min(i, best)];
+    row[6] = done > 1 ? sqrt(max(0., squares / done - difference * difference) / (done - 1)) : 0.;
+  }
+#endif
   valueOfBid = high;
   return actions.m[best];
 }

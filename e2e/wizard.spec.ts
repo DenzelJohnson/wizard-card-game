@@ -371,6 +371,57 @@ test('Hard help highlights trump, bid and a legal card without making a move', a
   await expect(page.locator('[data-suggested]')).toHaveCount(0);
 });
 
+test('solo Hard move tools suggest grades before decisions and analyze the moves I make', async ({ page }) => {
+  await openFresh(page, '/?seed=56');
+  await page.getByRole('button', { name: 'Hard', exact: true }).click();
+  await page.getByRole('button', { name: 'Start Hard match' }).click();
+  const analyzer = page.getByRole('button', { name: 'Move Analyzer' });
+  const suggestor = page.getByRole('button', { name: 'Move Suggestor' });
+  const feedback = page.locator('.move-feedback');
+  await expect(analyzer).toHaveAttribute('aria-pressed', 'false');
+  await expect(suggestor).toHaveAttribute('aria-pressed', 'false');
+  await expect(page.locator('[data-move-grade]')).toHaveCount(0);
+
+  // Analyzer by itself never reveals a grade before selecting an option.
+  await analyzer.click();
+  await expect(analyzer).toHaveAttribute('aria-pressed', 'true');
+  const trump = page.locator('.trump-panel button').first();
+  await expect(trump.locator('[data-move-grade]')).toHaveCount(0);
+  await trump.click();
+  await expect(feedback.locator('[data-move-grade]')).toHaveText(/Brilliant|Textbook|Inaccuracy|Mistake|Blunder/);
+
+  await reachHumanPhase(page, 'bidding');
+  await suggestor.click();
+  await expect(page.locator('.bid-panel button [data-move-grade]')).toHaveCount(8);
+  const bid = page.getByRole('button', { name: 'Bid 2', exact: true });
+  const bidGrade = await bid.locator('[data-move-grade]').innerText();
+  await expect(gameState(page)).toHaveAttribute('data-phase', 'bidding');
+  await bid.click();
+  await expect(feedback).toContainText('Bid 2');
+  await expect(feedback.locator('[data-move-grade]')).toHaveText(bidGrade);
+
+  await reachHumanPhase(page, 'playing');
+  const cards = page.getByTestId('legal-card');
+  await expect.poll(async () => {
+    const legal = await cards.count();
+    const graded = await cards.locator('[data-move-grade]').count();
+    return legal > 0 && graded === legal;
+  }).toBe(true);
+  await expect(page.locator('.human-hand button:disabled [data-move-grade]')).toHaveCount(0);
+  const card = cards.first();
+  const cardGrade = await card.locator('[data-move-grade]').innerText();
+  await expectNoDocumentOverflow(page);
+  await expect.poll(() => tableLayoutIssues(page)).toEqual([]);
+  await card.click();
+  await expect(feedback).toContainText('Play ');
+  await expect(feedback.locator('[data-move-grade]')).toHaveText(cardGrade);
+
+  await suggestor.click();
+  await expect(page.locator('.human-hand [data-move-grade]')).toHaveCount(0);
+  await analyzer.click();
+  await expect(feedback).toHaveCount(0);
+});
+
 test('selects a Hard model, resumes a seven-card deal and reveals bids together', async ({page},testInfo) => {
   await openFresh(page,SEED_PATH);
   await page.getByRole('radio', { name: '1 → 15' }).check();
