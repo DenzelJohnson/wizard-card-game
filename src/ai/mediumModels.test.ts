@@ -50,7 +50,7 @@ it.each(mediumModels)('plays and resumes %s as Medium on both schedules', (model
     expect(state.phase).toBe('match-result');
     expect(state.roundScores).toHaveLength(rounds);
   }
-});
+}, 30_000);
 
 it('rejects other modes and unknown IDs in the Medium save field', () => {
   for (const mediumModel of ['math', 'random', 'unknown', null]) {

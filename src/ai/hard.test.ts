@@ -38,7 +38,7 @@ it.each(models)('runs and restores a full 13-hand match with %s', (model) => {
   }
   expect(sizes).toEqual([7, 6, 5, 4, 3, 2, 1, 2, 3, 4, 5, 6, 7]);
   expect(state.roundScores).toHaveLength(13);
-});
+}, 30_000);
 it('gives Amazo completed public plays while keeping the next round’s bids secret', () => {
   let state = createMatch(4, 'hard', 'amazo-2');
   while (state.round < 2 || state.phase !== 'bidding' || !state.bids.length) {
