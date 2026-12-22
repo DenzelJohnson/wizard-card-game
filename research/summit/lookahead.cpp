@@ -216,7 +216,7 @@ extern "C" int choose() {
   Actions actions;
   if (!bid)
     actions.legal(own, p);
-  (bid ? bidder : self).score(actions, own, p, me, bid);
+  (bid ? ownBid : ownPlay).score(actions, own, p, me, bid);
   int fav = actions.best();
   Objective obj;
   obj.init(p, me, seats);

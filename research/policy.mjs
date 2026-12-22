@@ -1,5 +1,6 @@
 // Research checkpoints stay outside the web client and its asset graph.
 import { pathToFileURL } from 'node:url';
+import { paired } from './challenge/index.mjs';
 import { contract, inferred, planner, rival, summit } from './summit/index.mjs';
 import { ascent } from './ascent/index.mjs';
 import { cell } from './cell.ts';
@@ -25,6 +26,7 @@ function guide(kind, step) {
   return guides.get(path);
 }
 export function move({ model, view, seed, samples }) {
+  if (model === 'cell-9') return paired(view, seed, samples);
   if (model === 'cell-8') return inferred(view, seed, samples);
   if (model === 'cell-7') return planner(view, seed, samples);
   if (model === 'cell-6') return rival(view, seed, samples);

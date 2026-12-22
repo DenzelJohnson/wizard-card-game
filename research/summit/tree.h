@@ -101,7 +101,7 @@ double planNext(Public p, World w, const Hand &own, const Objective &goal,
     p.step(a.m[0]);
     return planNext(p, w, own, goal, depth, metrics);
   }
-  self.score(a, h, p, me, false);
+  ownPlay.score(a, h, p, me, false);
   const int guide = a.best();
   if (depth >= 3)
     return roll(p, w, goal, a.m[guide], false, metrics);

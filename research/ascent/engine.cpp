@@ -302,6 +302,12 @@ struct Network {
   }
 };
 static Network bidder, actor, self;
+#ifdef PAIRED
+// Keep the player's learned preferences separate from the opponent priors.
+static Network ownBid, ownPlay;
+#else
+static Network &ownBid = bidder, &ownPlay = self;
+#endif
 extern "C" void init() {
   bidder.load(raw);
   actor.load(raw + 2112);
@@ -661,7 +667,7 @@ double roll(const Public &now, World world, const Objective &obj, int action,
         c = a.m[r.below(a.n)];
       } else if (s == obj.me || world.styles[s] == neural ||
                  world.styles[s] == learned) {
-        (s == obj.me || world.styles[s] == learned ? self : actor)
+        (s == obj.me ? ownPlay : world.styles[s] == learned ? self : actor)
             .score(a, h, p, s, false);
         c = a.m[a.best()];
       } else

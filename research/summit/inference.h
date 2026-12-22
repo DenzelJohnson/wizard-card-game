@@ -1,10 +1,20 @@
 // Learn a distribution over each stranger's bidding behavior from scratch.
 // Scores for every possible bid use the pre-reveal observation.
+#ifdef PAIRED
+static float forecastRaw[3 * 2112];
+#else
 static float forecastRaw[2112];
+#endif
 static Network searchBid;
-extern "C" int forecastSize() { return 2112; }
+extern "C" int forecastSize() { return sizeof(forecastRaw) / sizeof(float); }
 extern "C" float *parameters() { return forecastRaw; }
-extern "C" void fitHeads() { searchBid.load(forecastRaw); }
+extern "C" void fitHeads() {
+  searchBid.load(forecastRaw);
+#ifdef PAIRED
+  ownBid.load(forecastRaw + 2112);
+  ownPlay.load(forecastRaw + 4224);
+#endif
+}
 
 struct Belief {
   // Typical, two risk tilts, two frequent errors and an erratic alternative.
