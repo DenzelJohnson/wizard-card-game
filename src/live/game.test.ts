@@ -1,4 +1,5 @@
 import { describe, expect, it } from 'vitest';
+import { hardHint } from '../ai/hard';
 import { J, W } from '../ai/engine/rules';
 import { createMatch, legalActions, reduceGame } from '../game/state';
 import { PLAYER_IDS, SUITS, type Card } from '../game/types';
@@ -10,8 +11,8 @@ const code = (c: Card) =>
   c.kind === 'suited' ? SUITS.indexOf(c.suit) * 13 + c.rank - 2 : c.kind === 'wizard' ? W : J;
 
 describe('live observations', () => {
-  it('matches the regular game over 13 rounds with legal Isagi advice on every turn', () => {
-    let state = createMatch(13, 'hard', 'cell-3');
+  it('agrees with solo Hard hints across all 13 rounds with the same public history', () => {
+    let state = createMatch(13, 'hard', 'council-t');
     let m = newMatch([...PLAYER_IDS], PLAYER_IDS.indexOf(state.dealerId));
     let plays = 0;
     while (state.phase !== 'match-result') {
@@ -29,6 +30,7 @@ describe('live observations', () => {
         if (action.playerId === 'human') {
           const bid = advise(m)!;
           expect(bid.phase).toBe('bid');
+          expect(hardHint(state)).toMatchObject({ type: 'PLACE_BID', bid: bid.choice });
           expect(bid.choice).toBeGreaterThanOrEqual(0);
           expect(bid.choice).toBeLessThanOrEqual(table(m).size);
         }
@@ -40,6 +42,9 @@ describe('live observations', () => {
         if (action.playerId === 'human') {
           const advice = advise(m)!;
           expect(advice.phase).toBe('play');
+          const hint = hardHint(state);
+          if (hint?.type !== 'PLAY_CARD') throw Error('Expected a card hint');
+          expect(advice.choice).toBe(code(state.hands.human.find((card) => card.id === hint.cardId)!));
           expect(table(m).options).toContain(advice.choice);
           plays++;
         }
@@ -54,12 +59,14 @@ describe('live observations', () => {
         m = finishRound(m);
       }
       expect(validMatch(m)).toBe(true);
-      state = reduceGame(state, action);
+      // Mirror the solo game's retained review history even when the opponent
+      // model itself has no use for completed tricks.
+      state = reduceGame(state, action.type === 'ACKNOWLEDGE_TRICK' ? { ...action, retainRoundReview: true } : action);
     }
     expect(plays).toBe(55);
     expect(m.round).toBe(13);
     expect(table(m).totals).toEqual(PLAYER_IDS.map((id) => state.scores[id]));
-  });
+  }, 30_000);
 
   it('keeps estimated hand cards, bids and intervening plays out of the game', () => {
     const m = { ...start(), hand: [W, 12] };

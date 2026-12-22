@@ -1,3 +1,4 @@
+import { catalog, hardModels } from '../src/ai/catalog';
 import { readFileSync } from 'node:fs';
 import { expect, test, type Page } from '@playwright/test';
 
@@ -35,7 +36,7 @@ test('keeps live mode off desktop and recognizes iPad desktop mode', async ({ pa
   await expect(page.getByRole('button', { name: 'Scan hand' })).toBeVisible();
 });
 
-test('scans a hand, up-card and table, checks order and uses Isagi', async ({ page }, info) => {
+test('scans a hand, up-card and table, checks order and uses the Hard leader', async ({ page }, info) => {
   test.skip(info.project.name !== 'mobile-chromium');
   const photo = (name: string) =>
     'data:image/jpeg;base64,' +
@@ -89,6 +90,7 @@ test('scans a hand, up-card and table, checks order and uses Isagi', async ({ pa
       await page.evaluate(() => (window as any).streamList.every((s: MediaStream) => !s.active)),
     ).toBe(true);
   }
+  await expect(page.locator('.live-advice')).toContainText(catalog[hardModels[0]].name);
   await scan('Scan hand', 'hand');
   await button('Confirm 7').click({ timeout: 4000 });
   for (const card of [

@@ -1026,6 +1026,7 @@
   text-align: center;
   white-space: nowrap;
 }
+.move-grade[data-move-grade="alternative"] { --grade-bg: #d6dde9; --grade-ink: #1c293b; }
 .move-grade[data-move-grade="brilliant"] { --grade-bg: #9aece1; --grade-ink: #102b2b; }
 .move-grade[data-move-grade="inaccuracy"] { --grade-bg: #f3d38e; --grade-ink: #37280b; }
 .move-grade[data-move-grade="mistake"] { --grade-bg: #ffc193; --grade-ink: #43200e; }

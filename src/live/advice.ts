@@ -1,3 +1,5 @@
+import { adviceRandom } from '../ai/advisor';
+import { topHardModel } from '../ai/catalog';
 import { decide } from '../ai/engine';
 import { J, W, legal, rng, suit, type View } from '../ai/engine/rules';
 import { table, type Match } from './game';
@@ -31,7 +33,7 @@ export function advise(m: Match, bestShot = false): Advice | null {
   if (assumptions.length && !bestShot) return null;
 
   // Sample plausible completions without changing any observations. Never pass
-  // a negative up-card index or a partial trick out of turn to Isagi's WASM.
+  // a negative up-card index or a partial trick out of turn to the model.
   const random = rng(0x15a61 + 32 * m.round + m.plays.length);
   const votes = new Map<number, number>();
   const approximate = assumptions.length > 0;
@@ -61,7 +63,9 @@ export function advise(m: Match, bestShot = false): Advice | null {
       won: t.won,
       history: t.history,
     };
-    const move = decide('cell-3', view, random, approximate ? 12 : 64);
+    const move = approximate
+      ? decide(topHardModel, view, random, 12)
+      : decide(topHardModel, view, adviceRandom(m.round, view.history.length, view.table.length));
     if (phase === 'play' && !legal(t.remaining, t.trick).includes(move)) continue;
     votes.set(move, (votes.get(move) ?? 0) + 1);
   }

@@ -1,7 +1,8 @@
-import type { IsagiEvaluation, IsagiOption } from '../../research/ascent/runtime';
+import { advisorName } from './advisor';
+import type { MoveEvaluation, MoveOption } from '../../research/ascent/runtime';
 import type { View } from './engine/rules';
 
-const GRADE_ORDER = ['Brilliant', 'Textbook', 'Inaccuracy', 'Mistake', 'Blunder'] as const;
+const GRADE_ORDER = ['Brilliant', 'Textbook', 'Inaccuracy', 'Mistake', 'Blunder', 'Alternative'] as const;
 
 export type MoveGrade = (typeof GRADE_ORDER)[number];
 
@@ -11,7 +12,7 @@ export interface MoveGradeResult {
   readonly detail: string;
 }
 
-export function needsBrillianceCheck(evaluation: IsagiEvaluation): boolean {
+export function needsBrillianceCheck(evaluation: MoveEvaluation): boolean {
   const top = evaluation.options.find((option) => option.action === evaluation.best);
   const alternative = runnerUp(evaluation);
   if (!top?.simulation || !alternative?.simulation) return false;
@@ -19,15 +20,15 @@ export function needsBrillianceCheck(evaluation: IsagiEvaluation): boolean {
   return gap > 0 && gap <= 3 && top.simulation.payoff > alternative.simulation.payoff;
 }
 
-export function gradeIsagi(
+export function gradeMoves(
   view: Pick<View, 'round' | 'phase'>,
-  evaluation: IsagiEvaluation,
-  confirmation?: IsagiEvaluation,
+  evaluation: MoveEvaluation,
+  confirmation?: MoveEvaluation,
 ): MoveGradeResult[] {
   const round = view.round ?? 1;
   const top = evaluation.options.find((option) => option.action === evaluation.best);
   if (!top) throw Error('Missing preferred move');
-  // Order options by Isagi’s preference so the stable grade sort keeps
+  // Order options by model preference so the stable grade sort keeps
   // the stronger move first when two options have the same label.
   const options = [...evaluation.options].sort((left, right) =>
     Number(right === top) - Number(left === top) || right.score - left.score,
@@ -42,9 +43,9 @@ export function gradeIsagi(
         return result(option, 'Brilliant', 'The exact calculation confirmed a narrow edge.');
       }
       if (isBrilliant(evaluation, confirmation)) {
-        return result(option, 'Brilliant', 'Isagi confirmed the edge over a close alternative.');
+        return result(option, 'Brilliant', `${advisorName} confirmed the edge over a close alternative.`);
       }
-      return result(option, 'Textbook', 'Isagi’s top choice.');
+      return result(option, 'Textbook', `${advisorName}’s top choice.`);
     }
 
     const best = top.simulation;
@@ -59,7 +60,7 @@ export function gradeIsagi(
       const loss = late ? winGap : marginGap;
       const grade = severity(loss, late ? [1, 4, 10] : [2, 7, 17], noisy);
       return result(option, grade, grade === 'Textbook'
-        ? 'Close to Isagi’s top choice.'
+        ? `Close to ${advisorName}’s top choice.`
         : comparison(view.phase, late, winGap, marginGap, best.exactBid, other.exactBid));
     }
 
@@ -69,18 +70,18 @@ export function gradeIsagi(
     }
     // On decisions with policy scores only, larger labels need simulated evidence.
     return gap <= 1
-      ? result(option, 'Textbook', 'Close to Isagi’s top choice.')
-      : result(option, 'Inaccuracy', 'Isagi’s learned policy preferred a different move.');
+      ? result(option, 'Textbook', `Close to ${advisorName}’s top choice.`)
+      : result(option, 'Inaccuracy', `${advisorName}’s learned policy preferred a different move.`);
   });
   return grades.sort((left, right) => GRADE_ORDER.indexOf(left.grade) - GRADE_ORDER.indexOf(right.grade));
 }
 
-function runnerUp(evaluation: IsagiEvaluation): IsagiOption | undefined {
+function runnerUp(evaluation: MoveEvaluation): MoveOption | undefined {
   return evaluation.options.filter(({ action }) => action !== evaluation.best)
-    .reduce<IsagiOption | undefined>((best, option) => !best || option.score > best.score ? option : best, undefined);
+    .reduce<MoveOption | undefined>((best, option) => !best || option.score > best.score ? option : best, undefined);
 }
 
-function isBrilliant(first: IsagiEvaluation, confirmation?: IsagiEvaluation): boolean {
+function isBrilliant(first: MoveEvaluation, confirmation?: MoveEvaluation): boolean {
   if (!confirmation || confirmation.best !== first.best || !needsBrillianceCheck(first) ||
       !needsBrillianceCheck(confirmation)) return false;
   const winner = confirmation.options.find(({ action }) => action === confirmation.best)!;
@@ -109,13 +110,13 @@ function comparison(
     return `The exact-bid estimate fell from ${Math.round(bestExact * 100)}% to ${Math.round(otherExact * 100)}%.`;
   }
   if (marginGap >= 1) return `About ${Math.round(marginGap)} fewer projected points relative to your opponents.`;
-  return 'Isagi found a stronger option in this position.';
+  return `${advisorName} found a stronger option in this position.`;
 }
 
 function estimateLoss(gap: number): string {
-  return gap <= 2 ? 'Close to Isagi’s top bid.' : `About ${Math.round(gap)} fewer expected round points.`;
+  return gap <= 2 ? `Close to ${advisorName}’s top bid.` : `About ${Math.round(gap)} fewer expected round points.`;
 }
 
-function result(option: IsagiOption, grade: MoveGrade, detail: string): MoveGradeResult {
+function result(option: MoveOption, grade: MoveGrade, detail: string): MoveGradeResult {
   return { action: option.action, grade, detail };
 }

@@ -1,5 +1,6 @@
 import { useEffect, useId, useMemo, useRef, useState } from 'react';
 
+import { advisorName } from '../ai/advisor';
 import { encodeModelCard } from '../ai/modelAction';
 import type { MoveGradeResult } from '../ai/moveGrades';
 import { handSize } from '../game/format';
@@ -123,9 +124,9 @@ export function RoundReview({ snapshot, players, evaluate, onClose }: RoundRevie
               )}
               {!decision && <p>No recorded decisions for this round yet.</p>}
               {decision && (!position || activeGrades === null) && (
-                <p role="status">Isagi’s grades are unavailable for this decision.</p>
+                <p role="status">{advisorName}’s grades are unavailable for this decision.</p>
               )}
-              {position && activeGrades === undefined && <p role="status">Isagi is reviewing this decision…</p>}
+              {position && activeGrades === undefined && <p role="status">{advisorName} is reviewing this decision…</p>}
               {position && decision && <ReviewOptions position={position} decision={decision} grades={activeGrades ?? undefined} />}
             </section>
 

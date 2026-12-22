@@ -1,7 +1,7 @@
 import type { Model } from '../ai/engine';
 import { useRef, useState } from 'react';
 import { AccessibleDialog } from './AccessibleDialog';
-import { hardModels } from '../ai/catalog';
+import { topHardModel } from '../ai/catalog';
 import type { OpponentModels, OpponentSelection } from '../game/opponents';
 import { SoloOpponents } from './SoloOpponents';
 import type { Destination } from './SiteMenu';
@@ -73,7 +73,7 @@ export function AISetup({
   const [roundFormat, setRoundFormat] = useState(readRoundFormat);
   const [setups, setSetups] = useState<Record<ModelMode, Setup>>({
     medium: { shared: 'classic-medium', custom: false },
-    hard: { shared: hardModels[0], custom: false },
+    hard: { shared: topHardModel, custom: false },
   });
   const mode = openDialog === 'medium' ? 'medium' : 'hard';
   const setup = setups[mode];

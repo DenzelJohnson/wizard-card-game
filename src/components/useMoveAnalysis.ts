@@ -1,5 +1,6 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
 
+import { topHardModel } from '../ai/catalog';
 import { createMoveAnalysisClient } from '../ai/moveAnalysisClient';
 import type { MoveGradeResult } from '../ai/moveGrades';
 import { encodeModelCard, privateView } from '../ai/modelAction';
@@ -30,7 +31,7 @@ export function useMoveAnalysis(state: GameState, enabled: boolean, canEvaluate:
     if (results) return results;
     const started = (async () => {
       if (!client.current || client.current.closed) client.current = createMoveAnalysisClient();
-      return client.current.evaluate(privateView(snapshot, 'cell-3'));
+      return client.current.evaluate(privateView(snapshot, topHardModel));
     })().catch((error: unknown) => {
       cache.delete(snapshot);
       throw error;

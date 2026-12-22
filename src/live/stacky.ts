@@ -46,7 +46,7 @@ export async function loadReader(base: string) {
         const prob = 1 / logits.reduce((sum, n) => sum + Math.exp(n - bestSuit), 0);
         const confidence = Math.min(bestRank, prob);
         if (!(confidence >= 0.7)) return;
-        // Stacky starts ranks at ace. Isagi starts at two.
+        // Stacky starts ranks at ace. The game engine starts at two.
         const code = logits.indexOf(bestSuit) * 13 + ((ranks.indexOf(bestRank) + 12) % 13);
         const result = {
           code,

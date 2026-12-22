@@ -29,7 +29,7 @@ interface Exports {
   analysis_count?(): number;
   analysis_samples?(): number;
 }
-export interface IsagiOption {
+export interface MoveOption {
   readonly action: number;
   readonly score: number;
   readonly simulation?: {
@@ -40,16 +40,16 @@ export interface IsagiOption {
     readonly pairedError?: number;
   };
 }
-export interface IsagiEvaluation {
+export interface MoveEvaluation {
   readonly best: number;
-  readonly options: readonly IsagiOption[];
+  readonly options: readonly MoveOption[];
   readonly method: 'forced' | 'exact' | 'policy' | 'search';
 }
 type Simulator = {
   frame: Int32Array;
   choose: () => number;
   estimate?: () => number;
-  readOptions?: () => IsagiOption[];
+  readOptions?: () => MoveOption[];
 };
 const simulators = new Map<Version, Simulator>();
 // Keep the exact frozen binaries. Vite bundles these as data URLs. In Node
@@ -61,13 +61,18 @@ const bundled = import.meta.env
       import: 'default',
     })
   : undefined;
+export function loadAnalysisSimulator(uri: string, version: 3 | 8) {
+  return loadSimulator(embeddedBytes(uri), version === 8 ? forecast.bid : undefined);
+}
+
+function embeddedBytes(uri: string) {
+  if (!uri?.startsWith('data:')) throw Error('Expected embedded WebAssembly');
+  return Uint8Array.from(atob(uri.slice(uri.indexOf(',') + 1)), (c) => c.charCodeAt(0));
+}
+
 function bytes(version: Version) {
   const path = engines[version];
-  if (bundled) {
-    const uri = bundled[path];
-    if (!uri?.startsWith('data:')) throw Error('Expected embedded WebAssembly');
-    return Uint8Array.from(atob(uri.slice(uri.indexOf(',') + 1)), (c) => c.charCodeAt(0));
-  }
+  if (bundled) return embeddedBytes(bundled[path]);
   const host = globalThis as typeof globalThis & {
     process: { getBuiltinModule(name: 'fs'): { readFileSync(path: URL): Uint8Array } };
   };
@@ -134,7 +139,7 @@ export function ascent(
   samples = 64,
   version: Version = 2,
   simulator?: Simulator,
-  report?: (options: IsagiOption[]) => void,
+  report?: (options: MoveOption[]) => void,
 ) {
   const moves = choices(view);
   if (moves.length === 1) return moves[0];
@@ -206,7 +211,7 @@ export function ascent(
     const prior = greedy(ppo, view);
     let best = prior,
       high = -Infinity;
-    const options: IsagiOption[] = [];
+    const options: MoveOption[] = [];
     for (const suit of moves) {
       frame[9] = suit;
       const bid = choose();
@@ -230,7 +235,9 @@ export function ascent(
   return action;
 }
 
-export function evaluateIsagi(view: View, seed: number, samples: number, simulator: Simulator): IsagiEvaluation {
+export function evaluateSearch(
+  view: View, seed: number, samples: number, simulator: Simulator, version: 3 | 8,
+): MoveEvaluation {
   const moves = choices(view);
   if (moves.length === 1) {
     return { best: moves[0], options: [{ action: moves[0], score: 0 }], method: 'forced' };
@@ -256,10 +263,10 @@ export function evaluateIsagi(view: View, seed: number, samples: number, simulat
       options: moves.map((action, i) => ({ action, score: scores[i] })),
     };
   }
-  let options: IsagiOption[] = [];
-  const best = ascent(view, seed, samples, 3, simulator, (rows) => { options = rows; });
+  let options: MoveOption[] = [];
+  const best = ascent(view, seed, samples, version, simulator, (rows) => { options = rows; });
   if (options.length !== moves.length || !options.every(({ action }) => moves.includes(action))) {
-    throw Error('Missing Isagi evaluations');
+    throw Error('Missing search evaluations');
   }
   return { best, options, method: options.every(({ simulation }) => simulation) ? 'search' : 'policy' };
 }

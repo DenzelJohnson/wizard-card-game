@@ -93,7 +93,7 @@ function makeRound(
   return { number, dealerId, startingHand, tricks, trump, upCard, bids, decisions };
 }
 
-// Rebuild only the information available to Isagi just before this decision.
+// Rebuild only the information available to the advisor just before this decision.
 export function replayDecision(
   state: GameState,
   round: ReviewRound,

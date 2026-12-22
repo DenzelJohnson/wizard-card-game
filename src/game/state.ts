@@ -1,4 +1,4 @@
-import { hardModels, isMediumModel } from '../ai/catalog';
+import { topHardModel, isMediumModel } from '../ai/catalog';
 import { isOpponentModels, needsTrickHistory, type OpponentSelection } from './opponents';
 import { handSize, roundLimit } from './format';
 import { createDeck, createRng, nextRandom, shuffle } from './deck';
@@ -42,7 +42,7 @@ export function createMatch(
     roundFormat: difficulty === 'hard' ? 'seven' : roundFormat,
     ...(typeof model === 'object'
       ? { opponentModels: model }
-      : difficulty === 'hard' ? { hardModel: model ?? hardModels[0] } : {}),
+      : difficulty === 'hard' ? { hardModel: model ?? topHardModel } : {}),
     ...(difficulty === 'medium' && isMediumModel(model) ? { mediumModel: model } : {}),
     players: PLAYERS,
     phase: 'round-setup',

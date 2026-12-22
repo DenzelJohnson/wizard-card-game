@@ -12,7 +12,7 @@
 | Mathematical/PPO and Mathematical/DQN | Complete | [12,800 benchmark games and 5,600 direct games](reports/hybrids.md) |
 | League training | Complete | [16,384 training matches and 24,000 verified evaluation games](reports/league.md) |
 | League hybrids | Complete | [16,000 benchmark games and 7,200 direct games](reports/league-hybrids.md) |
-| Solo Hard hints | Complete | [Meruem suggestions](src/ai/hard.ts) for trump, bids and plays |
+| Solo Hard advice | Complete | [Hints](src/ai/hard.ts) and [move analysis](src/ai/moveAnalysis.ts) follow the [Hard leader](src/ai/catalog.ts) |
 | 4.0 · Elite League | Complete | [1,680 verified games among the eight leaders](reports/elite-season.json) and [paired evaluation protocol](reports/elite-protocol.md) |
 | 4.1 · Match-win hybrids | Complete | [Frozen search controls and retraining](training/MATCH-WIN.md) |
 | 4.2 · Hidden cards | Complete | [Seat and stock predictions on held-out players](reports/belief.md) |
@@ -43,6 +43,20 @@ The non-learning policies set a target for training. Preserve the seeds and resu
 each comparison in this repository. Evaluate future contenders on fresh deals as well
 as the fixed reference schedule. Keep training data separate from evaluation deals.
 We have not evaluated against human opponents yet.
+
+## How the advisor follows the Hard ranking
+
+Keep `hardProfiles` in rank order in [the catalog](src/ai/catalog.ts).
+Its first entry drives the hint, Move Suggestor, Move Analyzer, Round Review
+and Live AI Assistant. The selected opponents and flame counts do not affect
+the advisor. Replays use only the information available at decision time.
+
+Katakuri and Isagi report every legal move’s score. Rebuild their analysis
+modules with `sh research/summit/build.sh --analysis` and
+`sh research/ascent/build.sh --analysis`, respectively. The tests compare
+their choices with the frozen opponents. A new leader that only returns a
+move still supplies its own recommendation. Other moves are labeled
+**Alternative** until that model reports scores for them.
 
 ## Project Cell · Expanded competition
 
@@ -109,8 +123,7 @@ exceeded both targets. Development stopped there.
 
 All 320 sampled games across those trials matched independent Python
 replays. Both challengers start each match with unfamiliar opponents.
-Both are playable in Hard mode alongside Katakuri. Meruem still provides solo
-Hard hints and Isagi provides move analysis and suggestions.
+Both are playable in Hard mode alongside Katakuri.
 
 ## Project Cell · Both targets met
 
@@ -134,7 +147,7 @@ Each half also exceeded both targets. The qualification test used all eleven
 scripted styles and all 56 triples from the Phase 16 Champions field. Tied
 winners split first-place credit. The Python simulator reproduced all 160
 sampled games. These are simulated results against the specified pools.
-Meruem provides solo Hard hints. The research policy keeps its original ID, `cell-1`.
+Meruem keeps its original research ID, `cell-1`.
 
 ## Phase 17 · Kakashi and Kakashi II
 

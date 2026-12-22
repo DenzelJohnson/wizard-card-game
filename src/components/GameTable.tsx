@@ -1,5 +1,5 @@
-import { catalog } from '../ai/catalog';
-import { canShowHint, hardHint, HINT_MODEL } from '../ai/hard';
+import { advisorName } from '../ai/advisor';
+import { canShowHint, hardHint } from '../ai/hard';
 import { handSize } from '../game/format';
 import { useEffect, useRef, useState } from 'react';
 
@@ -42,8 +42,6 @@ export interface GameTableProps {
   readonly simultaneousOnlineBidding?: boolean;
 }
 
-const hintModelName = catalog[HINT_MODEL].name.replace(' · ', ' ');
-
 export function GameTable({
   state,
   legalActions,
@@ -76,7 +74,7 @@ export function GameTable({
       <span>{reviewFeedback.label}</span>
       {reviewFeedback.status === 'graded'
         ? <><MoveGradeBadge result={reviewFeedback.grade} /><small>{reviewFeedback.grade.detail}</small></>
-        : <small>{reviewFeedback.status === 'unavailable' ? 'Analysis unavailable.' : 'Isagi is reviewing…'}</small>}
+        : <small>{reviewFeedback.status === 'unavailable' ? 'Analysis unavailable.' : `${advisorName} is reviewing…`}</small>}
     </p>
   );
   function makeMove(action: Extract<GameAction, { playerId: PlayerId }>) {
@@ -332,7 +330,7 @@ export function GameTable({
               {moveFeedback}
               {analysis.preview === 'pending' || analysis.preview === 'unavailable' ? (
                 <small className="move-tools__pending" role="status">
-                  {analysis.preview === 'pending' ? 'Isagi is comparing moves…' : 'Suggestions unavailable.'}
+                  {analysis.preview === 'pending' ? `${advisorName} is comparing moves…` : 'Suggestions unavailable.'}
                 </small>
               ) : null}
               <div className="move-tools__buttons" role="group" aria-label="Hard mode move tools">
@@ -340,7 +338,7 @@ export function GameTable({
                   type="button"
                   className="move-mode"
                   aria-pressed={analysis.analyzer}
-                  title="Isagi grades your moves after you make them"
+                  title={`${advisorName} grades your moves after you make them`}
                   onClick={analysis.toggleAnalyzer}
                 >
                   Move Analyzer
@@ -349,7 +347,7 @@ export function GameTable({
                   type="button"
                   className="move-mode"
                   aria-pressed={analysis.suggestor}
-                  title="Show Isagi’s grades before you choose a move"
+                  title={`Show ${advisorName}’s grades before you choose a move`}
                   onClick={analysis.toggleSuggestor}
                 >
                   Move Suggestor
@@ -359,8 +357,8 @@ export function GameTable({
                   <button
                     type="button"
                     className="move-help"
-                    title={`Get a hint from ${hintModelName}`}
-                    aria-label={`Show hint from ${hintModelName}`}
+                    title={`Get a hint from ${advisorName}`}
+                    aria-label={`Show hint from ${advisorName}`}
                     aria-pressed={!!suggestion}
                     onClick={() => setHint(suggestion ? null : { state, action: hardHint(state) })}
                   >

@@ -14,14 +14,14 @@ rooms always use 7 → 1 → 7 for new games.
 
 On a phone or iPad, open **Menu → Live AI Assistant** to follow a physical
 four-player game. Enter your name first, then the other players clockwise,
-and choose the first dealer. Isagi uses the 7 → 1 → 7 schedule.
+and choose the first dealer. The assistant uses the top-ranked Hard model and the 7 → 1 → 7 schedule.
 
 1. Scan your whole hand, then the face-up card. Fan the cards or lay them flat
    in good light. Show at least one clear corner of each card with the rank
    and suit, blue W or joined JE. Fill the frame to keep small symbols legible.
    Tap each correct suggestion marked **?**, including Wizards and Jesters.
    Add missed cards manually before confirming.
-2. With a Wizard up, record the dealer’s trump choice. Isagi recommends
+2. With a Wizard up, record the dealer’s trump choice. The assistant recommends
    a suit if you deal and suggests a bid once trump is known. Record actual bids.
 3. Scan the table during each trick. Tap only new cards in play order, then
    confirm. Confirm plays before your turn to get advice. Tap your actual card
@@ -90,8 +90,11 @@ Existing saves keep their original opponents.
 
 On your turn in solo Hard mode, tap the **?** in the bottom-right corner to
 highlight a suggested trump suit, bid or card. Tap again to hide it. You
-choose the move. Hints use **Meruem** regardless of the
-selected opponent and can see only your hand and public information.
+choose the move. Hints, Move Suggestor, Move Analyzer and Round Review all
+use the first model in the [ranked Hard menu](src/ai/catalog.ts), regardless
+of your opponents. Promoting a model to first place updates every tool and
+the Live AI Assistant together. Only your hand and information public at the
+time of the decision are available to the advisor.
 Hints are unavailable in Easy, Medium and online rooms.
 
 The models run in the browser without an account or training setup.

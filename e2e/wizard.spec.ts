@@ -334,8 +334,8 @@ test('Hard help highlights trump, bid and a legal card without making a move', a
   await page.getByRole('button', { name: 'Hard', exact: true }).click();
   await page.getByRole('combobox', { name: 'Opponent model' }).selectOption(leaders[0].name);
   await page.getByRole('button', { name: 'Start Hard match' }).click();
-  const help = page.getByRole('button', { name: 'Show hint from Meruem' });
-  await expect(help).toHaveAttribute('title', 'Get a hint from Meruem');
+  const help = page.getByRole('button', { name: `Show hint from ${leaders[0].label}` });
+  await expect(help).toHaveAttribute('title', `Get a hint from ${leaders[0].label}`);
   for (const [phase, area] of [
     ['choose-trump', '.trump-panel'],
     ['bidding', '.bid-panel'],
@@ -356,7 +356,7 @@ test('Hard help highlights trump, bid and a legal card without making a move', a
     await expect(marked).toBeEnabled();
     await expect(gameState(page)).toHaveAttribute('data-phase', phase);
     await expect(page.locator('.move-hint')).toHaveText(
-      phase === 'choose-trump' ? 'Choose Hearts' : /^(Bid|Play) /,
+      phase === 'choose-trump' ? /^Choose (Hearts|Clubs|Spades|Diamonds)$/ : /^(Bid|Play) /,
     );
     await expectNoDocumentOverflow(page);
     await expect.poll(() => tableLayoutIssues(page)).toEqual([]);
@@ -378,6 +378,8 @@ test('solo Hard move tools suggest grades before decisions and analyze the moves
   const analyzer = page.getByRole('button', { name: 'Move Analyzer' });
   const suggestor = page.getByRole('button', { name: 'Move Suggestor' });
   const feedback = page.locator('.move-feedback');
+  await expect(analyzer).toHaveAttribute('title', `${leaders[0].label} grades your moves after you make them`);
+  await expect(suggestor).toHaveAttribute('title', `Show ${leaders[0].label}’s grades before you choose a move`);
   await expect(analyzer).toHaveAttribute('aria-pressed', 'false');
   await expect(suggestor).toHaveAttribute('aria-pressed', 'false');
   await expect(page.locator('[data-move-grade]')).toHaveCount(0);
@@ -388,12 +390,18 @@ test('solo Hard move tools suggest grades before decisions and analyze the moves
   const trump = page.locator('.trump-panel button').first();
   await expect(trump.locator('[data-move-grade]')).toHaveCount(0);
   await trump.click();
-  await expect(feedback.locator('[data-move-grade]')).toHaveText(/Brilliant|Textbook|Inaccuracy|Mistake|Blunder/);
+  await expect(feedback.locator('[data-move-grade]')).toHaveText(/Brilliant|Textbook|Inaccuracy|Mistake|Blunder|Alternative/);
 
   await reachHumanPhase(page, 'bidding');
   await suggestor.click();
   await expect(page.locator('.bid-panel button [data-move-grade]')).toHaveCount(8);
   const bid = page.getByRole('button', { name: 'Bid 2', exact: true });
+  const help = page.getByRole('button', { name: `Show hint from ${leaders[0].label}` });
+  await help.click();
+  const recommended = page.locator('.bid-panel button[data-suggested] [data-move-grade]');
+  await expect(recommended).toHaveText(/Brilliant|Textbook/);
+  await expect(recommended).toHaveAttribute('title', new RegExp(leaders[0].label));
+  await help.click();
   const bidGrade = await bid.locator('[data-move-grade]').innerText();
   await expect(gameState(page)).toHaveAttribute('data-phase', 'bidding');
   await bid.click();
@@ -422,7 +430,7 @@ test('solo Hard move tools suggest grades before decisions and analyze the moves
   await expect(feedback).toHaveCount(0);
 });
 
-test('round review replays each player’s cards and matches prior Isagi grades in either mode', async ({ page }) => {
+test('round review replays each player’s cards and matches prior advisor grades in either mode', async ({ page }) => {
   await openFresh(page, '/?seed=56');
   await page.getByRole('button', { name: 'Hard', exact: true }).click();
   await page.getByRole('combobox', { name: 'Opponent model' }).selectOption('council-t');

@@ -2,12 +2,14 @@ import { fireEvent, render, screen, within } from '@testing-library/react';
 import { StrictMode } from 'react';
 import { describe, expect, it, vi } from 'vitest';
 
+import { catalog, hardModels } from '../ai/catalog';
+import { hardHint } from '../ai/hard';
 import { createMatch, legalActions, reduceGame } from '../game/state';
 import type { Card, GameAction, GameState } from '../game/types';
 import { isSemanticallyValidGameState } from '../game/validation';
 import type { AudioContextLike, SoundController } from '../audio/sounds';
 import { GameTable } from './GameTable';
-import { cardName } from './PlayingCard';
+import { cardName, suitName } from './PlayingCard';
 
 const twoHearts: Card = { id: 'human-heart-2', kind: 'suited', suit: 'hearts', rank: 2 };
 const aceSpades: Card = { id: 'human-spade-ace', kind: 'suited', suit: 'spades', rank: 14 };
@@ -990,12 +992,15 @@ it('only offers help during a solo Hard human decision and clears it on the next
   expect(tools()).toBeInTheDocument();
   fireEvent.click(help()!);
   expect(onAction).not.toHaveBeenCalled();
-  // On this deal Meruem recommends hearts, even when the chosen opponent differs.
-  expect(screen.getByRole('status')).toHaveTextContent('Choose Hearts');
+  expect(help()).toHaveAccessibleName(`Show hint from ${catalog[hardModels[0]].name}`);
+  const hint = hardHint(state);
+  if (hint?.type !== 'CHOOSE_TRUMP') throw Error('Expected a trump hint');
+  const expected = `Choose ${suitName(hint.suit)}`;
+  expect(screen.getByRole('status')).toHaveTextContent(expected);
   fireEvent.click(screen.getByRole('button', { name: '♣ Clubs' }));
   expect(onAction).toHaveBeenCalledWith({ type: 'CHOOSE_TRUMP', playerId: 'human', suit: 'clubs' });
   const next = reduceGame(state, onAction.mock.calls[0][0]);
   rerender(<GameTable {...props} state={next} legalActions={legalActions(next)} allowHints />);
   expect(help()).toBeNull();
-  expect(screen.queryByText('Choose Hearts')).toBeNull();
+  expect(screen.queryByText(expected)).toBeNull();
 });

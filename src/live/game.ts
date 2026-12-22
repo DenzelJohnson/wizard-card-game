@@ -169,7 +169,7 @@ function checkRecord(m: Match) {
     typeof m.playing !== 'boolean'
   )
     return false;
-  // Isagi replays prior rounds in fixed-size buffers. Only pass complete,
+  // The advisor replays prior rounds in fixed-size buffers. Only pass complete,
   // ordered four-seat records whose trick winners agree with the trace.
   let previous = 0;
   for (const r of m.results) {

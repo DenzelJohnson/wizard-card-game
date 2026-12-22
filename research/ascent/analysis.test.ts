@@ -3,11 +3,9 @@ import { describe, expect, it } from 'vitest';
 import { createMatch, legalActions, reduceGame } from '../../src/game/state';
 import { privateView } from '../../src/ai/modelAction';
 import binary from './engine-analysis.wasm?url&inline';
-import { ascent, evaluateIsagi, loadSimulator } from './runtime';
+import { ascent, evaluateSearch, loadAnalysisSimulator } from './runtime';
 
-const analysis = () => loadSimulator(Uint8Array.from(
-  atob(binary.slice(binary.indexOf(',') + 1)), (char) => char.charCodeAt(0),
-));
+const analysis = () => loadAnalysisSimulator(binary, 3);
 
 describe('Isagi analysis engine', () => {
   it('reports each bid and lead score without changing the shipped Isagi choice', () => {
@@ -15,7 +13,7 @@ describe('Isagi analysis engine', () => {
     const simulator = analysis();
     let state = reduceGame(createMatch(1888, 'hard', 'cell-3'), { type: 'DEAL_ROUND' });
     const bid = privateView(state, 'cell-3');
-    const bids = evaluateIsagi(bid, seed, 64, simulator);
+    const bids = evaluateSearch(bid, seed, 64, simulator, 3);
     expect(bids.best).toBe(ascent(bid, seed, 64, 3));
     expect(bids.options).toHaveLength(8);
     expect(bids.options.find((option) => option.action === 2)?.score).toBeCloseTo(88.8425403977, 8);
@@ -25,7 +23,7 @@ describe('Isagi analysis engine', () => {
       state = reduceGame(state, action);
     }
     const play = privateView(state, 'cell-3');
-    const cards = evaluateIsagi(play, seed, 64, simulator);
+    const cards = evaluateSearch(play, seed, 64, simulator, 3);
     expect(cards.best).toBe(ascent(play, seed, 64, 3));
     expect(cards.options).toHaveLength(7);
     const best = cards.options.find((option) => option.action === cards.best)!;
@@ -38,7 +36,7 @@ describe('Isagi analysis engine', () => {
     const state = reduceGame(createMatch(56, 'hard', 'cell-3'), { type: 'DEAL_ROUND' });
     const view = privateView(state, 'cell-3');
     expect(view.phase).toBe('trump');
-    const report = evaluateIsagi(view, 31, 64, analysis());
+    const report = evaluateSearch(view, 31, 64, analysis(), 3);
     expect(report.best).toBe(ascent(view, 31, 64, 3));
     expect(report.options.map(({ action }) => action)).toEqual([0, 1, 2, 3]);
     expect(report.options.every(({ score }) => Number.isFinite(score))).toBe(true);

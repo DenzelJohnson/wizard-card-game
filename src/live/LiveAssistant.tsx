@@ -1,5 +1,6 @@
 import { scoreRound } from '../game/scoring';
 import { useEffect, useMemo, useState } from 'react';
+import { advisorName } from '../ai/advisor';
 import { W } from '../ai/engine/rules';
 import { SEVEN_HANDS } from '../game/format';
 import { SUITS } from '../game/types';
@@ -143,7 +144,7 @@ function Edit({ m, save, close }: Controls & { close: () => void }) {
   );
 }
 
-function Isagi({ m }: { m: Match }) {
+function Advisor({ m }: { m: Match }) {
   const t = table(m);
   const [guess, setGuess] = useState<Match>();
   const advice = useMemo(() => {
@@ -167,7 +168,7 @@ function Isagi({ m }: { m: Match }) {
   if (waiting) return null;
   return (
     <section className="live-advice" aria-live="polite">
-      <span>✦ Isagi</span>
+      <span>✦ {advisorName}</span>
       {advice === 'error' ? (
         <p>Couldn’t evaluate this position. Check the cards and bids.</p>
       ) : advice ? (
@@ -304,7 +305,7 @@ function Tracker({ m, save, reset }: Controls & { reset: () => void }) {
         </div>
         <button onClick={() => setEdit(true)}>Edit round & scores</button>
       </header>
-      <Isagi m={m} />
+      <Advisor m={m} />
       {m.playing && (
         <section className="live-panel">
           {t.complete ? (
@@ -482,7 +483,7 @@ export default function LiveAssistant() {
       ) : (
         <Setup start={setMatch} />
       )}
-      <small>Isagi runs on your device. Only the game record is saved in this browser.</small>
+      <small>{advisorName} runs on your device. Only the game record is saved in this browser.</small>
     </main>
   );
 }

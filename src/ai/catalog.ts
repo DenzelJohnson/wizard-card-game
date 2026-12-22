@@ -111,6 +111,10 @@ const hardProfiles = {
 type SelectableHardModel = keyof typeof hardProfiles;
 export const hardModels = Object.keys(hardProfiles) as SelectableHardModel[];
 
+// First in the ranked menu wins ties in flame count. This is also the
+// advisor for every match, independent of the selected opponents.
+export const topHardModel = hardModels[0];
+
 export function isHardModel(id: string): id is SelectableHardModel {
   return Object.hasOwn(hardProfiles, id);
 }

@@ -326,12 +326,28 @@ extern "C" int choose() {
     worlds[done++] = w;
   }
 #ifdef TREE
+#ifdef MOVE_ANALYSIS
+  SearchReport report;
+  // This planner visits all deals for one action before the next action.
+  // Match each alternative to the same deals when estimating uncertainty.
+  static double values[8][B];
+#endif
   for (auto &node : forest)
     node.stamp = 0;
   for (int k = 0; k < actions.n; k++) {
     searchNumber = k + 1;
-    for (int i = 0; i < done; i++)
+    for (int i = 0; i < done; i++) {
+#ifdef MOVE_ANALYSIS
+      Objective::Metrics metrics;
+      values[k][i] = treeValue(p, worlds[i], own, actions.m[k], bid, obj, &metrics);
+      sums[k] += values[k][i];
+      report.observe(k, metrics);
+      for (int j = 0; j < k; j++)
+        report.compare(k, j, values[k][i] - values[j][i]);
+#else
       sums[k] += treeValue(p, worlds[i], own, actions.m[k], bid, obj);
+#endif
+    }
   }
 #else
   // Use identical worlds for every root action. Limit the effect of noisy
@@ -362,11 +378,17 @@ extern "C" int choose() {
         value += influence * (estimates.value[i] + 5 * estimates.p[i]);
       }
 #endif
+#ifdef MOVE_ANALYSIS
+      analysisRows[i][1] = value;
+#endif
       if (value > high || (value == high && i == fav)) {
         high = value;
         best = i;
       }
     }
+#ifdef MOVE_ANALYSIS
+  report.finish(actions, sums, done, best);
+#endif
   valueOfBid = high;
   return actions.m[best];
 }

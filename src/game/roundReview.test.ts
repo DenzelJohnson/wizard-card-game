@@ -1,5 +1,6 @@
 import { expect, it } from 'vitest';
 
+import { topHardModel } from '../ai/catalog';
 import { privateView } from '../ai/modelAction';
 import { loadGame, saveGame } from '../storage/save';
 import { replayDecision, reviewRounds } from './roundReview';
@@ -11,7 +12,7 @@ function advance(state: GameState, retainRoundReview = true): GameState {
   return reduceGame(state, action.type === 'ACKNOWLEDGE_TRICK' ? { ...action, retainRoundReview } : action);
 }
 
-it('rebuilds the original Isagi observation for every saved decision with any Hard opponents', () => {
+it('rebuilds the original advisor observation for every saved decision with any Hard opponents', () => {
   let state = createMatch(56, 'hard', { ember: 'council-t', rowan: 'council-t', mira: 'council-t' });
   const original: GameState[] = [];
   while (state.round <= 3) {
@@ -38,9 +39,9 @@ it('rebuilds the original Isagi observation for every saved decision with any Ha
   const replayed = rounds.flatMap((round) => round.decisions.map((decision) => {
     const position = replayDecision(loaded.state, round, decision);
     expect(position).toBeDefined();
-    return privateView(position!, 'cell-3');
+    return privateView(position!, topHardModel);
   }));
-  expect(replayed).toEqual(original.map((position) => privateView(position, 'cell-3')));
+  expect(replayed).toEqual(original.map((position) => privateView(position, topHardModel)));
 });
 
 it('keeps an unfinished trick and secret bids private up to the selected position', () => {
@@ -53,7 +54,7 @@ it('keeps an unfinished trick and secret bids private up to the selected positio
   let round = reviewRounds(state).at(-1)!;
   const bid = round.decisions.find(({ kind }) => kind === 'bid')!;
   expect(round.bids).toEqual([{ playerId: 'human', bid: 0 }]);
-  expect(privateView(replayDecision(state, round, bid)!, 'cell-3')).toEqual(privateView(beforeBid, 'cell-3'));
+  expect(privateView(replayDecision(state, round, bid)!, topHardModel)).toEqual(privateView(beforeBid, topHardModel));
 
   while (!(state.phase === 'playing' && state.activePlayerId === 'human')) state = advance(state);
   const beforePlay = state;
@@ -61,5 +62,5 @@ it('keeps an unfinished trick and secret bids private up to the selected positio
   round = reviewRounds(state).at(-1)!;
   const play = round.decisions.find(({ kind }) => kind === 'play')!;
   expect(round.tricks[0].plays).toEqual(state.currentTrick);
-  expect(privateView(replayDecision(state, round, play)!, 'cell-3')).toEqual(privateView(beforePlay, 'cell-3'));
+  expect(privateView(replayDecision(state, round, play)!, topHardModel)).toEqual(privateView(beforePlay, topHardModel));
 });

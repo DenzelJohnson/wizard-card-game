@@ -22,7 +22,7 @@ export function createMoveAnalysisClient() {
     if (closed) return;
     closed = true;
     worker.terminate();
-    for (const request of pending.values()) request.reject(Error('Isagi analysis ended.'));
+    for (const request of pending.values()) request.reject(Error('Move analysis ended.'));
     pending.clear();
   }
 
@@ -41,7 +41,7 @@ export function createMoveAnalysisClient() {
     evaluate(view: View) {
       return new Promise<readonly MoveGradeResult[]>((resolve, reject) => {
         if (closed) {
-          reject(Error('Isagi analysis ended.'));
+          reject(Error('Move analysis ended.'));
           return;
         }
         const id = ++sequence;

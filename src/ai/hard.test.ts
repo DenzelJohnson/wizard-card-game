@@ -2,7 +2,12 @@ import { expect, it } from 'vitest';
 import { assertEssentialGameState } from '../game/invariants';
 import { createMatch, legalActions, reduceGame } from '../game/state';
 import { loadGame, saveGame } from '../storage/save';
-import { cell } from '../../research/cell';
+import { evaluateSearch, loadAnalysisSimulator } from '../../research/ascent/runtime';
+import katakuri from '../../research/summit/inference-analysis.wasm?url&inline';
+import { adviceRandom } from './advisor';
+import { catalog, hardModels } from './catalog';
+import { choices } from './engine/features';
+import { analyzeMoves } from './moveAnalysis';
 import { decide, models } from './engine';
 import { SUITS } from '../game/types';
 import { rng } from './engine/rules';
@@ -15,14 +20,30 @@ it.each([
   { phase: 'bid', hand: [7, 12, 15, 18, 29, 40, 53], up: 13, expected: 3 },
   { phase: 'play', hand: [14, 31, 37, 44, 47, 50, 52], up: 19, expected: 37 },
 ] as const)('matches the Katakuri tournament policy for $phase', ({ phase, hand, up, expected }) => {
-  const choice = decide('cell-8', {
+  const view = {
     phase, seat: 0, hand: [...hand], round: 1, up,
     leader: phase === 'trump' ? 1 : 0,
     trump: phase === 'trump' ? -1 : 1,
     bids: phase === 'play' ? [1, 1, 2, 1] : [],
     scores: [0, 0, 0, 0], won: [0, 0, 0, 0], table: [], history: [],
-  }, () => 12345 / 2 ** 32);
-  expect(choice).toBe(expected);
+  };
+  expect(decide('cell-8', view, () => 12345 / 2 ** 32)).toBe(expected);
+  const report = evaluateSearch(view, 12345, 64, loadAnalysisSimulator(katakuri, 8), 8);
+  expect(report.best).toBe(expected);
+  expect(report.method).toBe('search');
+  expect(report.options).toHaveLength(choices(view).length);
+  for (const { score, simulation } of report.options) {
+    expect(Number.isFinite(score)).toBe(true);
+    expect(simulation!.win).toBeGreaterThan(0);
+    expect(simulation!.win).toBeLessThan(1);
+    expect(simulation!.exactBid).toBeGreaterThanOrEqual(0);
+    expect(simulation!.exactBid).toBeLessThanOrEqual(1);
+    if (phase !== 'trump') expect(simulation!.pairedError).toBeGreaterThanOrEqual(0);
+  }
+  if (phase !== 'trump') {
+    expect(report.options.find(({ action }) => action === expected)?.simulation?.pairedError).toBe(0);
+    expect(report.options.some(({ simulation }) => simulation!.pairedError! > 0)).toBe(true);
+  }
 });
 
 it.each(models)('runs and restores a full 13-hand match with %s', (model) => {
@@ -120,7 +141,7 @@ it('rejects an unknown model ID in a save', () => {
   expect(loadGame(localStorage).ok).toBe(false);
 });
 
-it('advises the human through all three phases using only Meruem’s private view', () => {
+it('matches the first Hard model across hints and grades for trump, bids and plays', async () => {
   let state = createMatch(56, 'hard', 'random');
   const stages = new Set<string>();
   while (state.phase !== 'round-result') {
@@ -142,9 +163,15 @@ it('advises the human through all three phases using only Meruem’s private vie
       };
       expect(hardHint(masked)).toEqual(hint);
       // Check the exact model choice independently of the UI and selected opponent.
-      const view = privateView(state, 'cell-1');
-      const seed = 0x48e135a9 + 16 * state.round + state.completedTricks.length;
-      const expected = cell(view, Math.floor(rng(seed)() * 2 ** 32));
+      const leader = hardModels[0];
+      const view = privateView(state, leader);
+      const expected = decide(leader, view, adviceRandom(state.round, view.history.length, view.table.length));
+      const grades = await analyzeMoves(view);
+      expect(grades[0].action).toBe(expected);
+      expect(grades.map((row) => row.action).sort()).toEqual(choices(view).sort());
+      if (view.hand.length > 1 && grades.length > 1) {
+        expect(grades[0].detail).toContain(catalog[leader].name);
+      }
       if (hint?.type === 'CHOOSE_TRUMP') expect(hint.suit).toBe(SUITS[expected]);
       if (hint?.type === 'PLACE_BID') expect(hint.bid).toBe(expected);
       if (hint?.type === 'PLAY_CARD') {
@@ -160,4 +187,4 @@ it('advises the human through all three phases using only Meruem’s private vie
   }
   expect(stages).toEqual(new Set(['choose-trump', 'bidding', 'playing']));
   expect(hardHint(state)).toBeNull();
-});
+}, 15_000);

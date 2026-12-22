@@ -80,29 +80,31 @@ struct PublicDecision {
 // update the response for later simulations. The root never sees an
 // after-the-fact best of several lines on a private deal.
 double planNext(Public p, World w, const Hand &own, const Objective &goal,
-                int depth) {
+                int depth, Objective::Metrics *metrics) {
   const int me = goal.me;
   while (p.played < p.size && p.seat() != me) {
     int s = p.seat(), c = act(p, w, s);
     w.hands[s].remove(c);
     p.step(c);
   }
+  // Report only the selected continuation. The comparison rollouts below
+  // update tree estimates but must never replace the observed outcome.
   if (p.played == p.size)
-    return goal.payoff(p);
+    return goal.payoff(p, metrics);
   auto &h = w.hands[me];
   Actions a;
   a.legal(h, p);
   if (a.n == 1) {
     if (h.n < 3)
-      return roll(p, w, goal, a.m[0], false);
+      return roll(p, w, goal, a.m[0], false, metrics);
     h.remove(a.m[0]);
     p.step(a.m[0]);
-    return planNext(p, w, own, goal, depth);
+    return planNext(p, w, own, goal, depth, metrics);
   }
   self.score(a, h, p, me, false);
   const int guide = a.best();
   if (depth >= 3)
-    return roll(p, w, goal, a.m[guide], false);
+    return roll(p, w, goal, a.m[guide], false, metrics);
   PublicDecision info;
   info.read(own, h, p, a, me, guide);
   Node &coarse = lookup(info.general), &fine = lookup(info.detailed);
@@ -125,7 +127,7 @@ double planNext(Public p, World w, const Hand &own, const Objective &goal,
   Public next = p;
   next.step(a.m[selected]);
   path.hands[me].remove(a.m[selected]);
-  double earned = planNext(next, path, own, goal, depth + 1);
+  double earned = planNext(next, path, own, goal, depth + 1, metrics);
   if (h.n <= 3 || a.v[guide] - a.v[second] < 1.7 || selected != guide ||
       p.round == 13) {
     double base =
@@ -142,7 +144,7 @@ double planNext(Public p, World w, const Hand &own, const Objective &goal,
 }
 
 double treeValue(Public p, World w, const Hand &own, int action, bool bid,
-                 const Objective &obj) {
+                 const Objective &obj, Objective::Metrics *metrics = nullptr) {
   if (bid) {
     for (int s = 0; s < 4; s++)
       p.bids[s] = w.bids[s];
@@ -151,5 +153,5 @@ double treeValue(Public p, World w, const Hand &own, int action, bool bid,
     w.hands[obj.me].remove(action);
     p.step(action);
   }
-  return planNext(p, w, own, obj, 0);
+  return planNext(p, w, own, obj, 0, metrics);
 }

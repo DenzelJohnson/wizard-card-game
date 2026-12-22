@@ -4,6 +4,9 @@ import react from '@vitejs/plugin-react';
 export default defineConfig(({ mode }) => ({
   base: mode === 'production' ? '/wizard-card-game/' : '/',
   plugins: [react()],
+  // Load the full decision engine in the analysis worker only if the leader
+  // has no dedicated build exposing its search scores.
+  worker: { format: 'es' },
   // Keep React, the trained weights and the decision engine cacheable across UI releases.
   build: {
     rolldownOptions: {
