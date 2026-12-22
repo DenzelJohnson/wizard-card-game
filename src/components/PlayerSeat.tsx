@@ -43,13 +43,13 @@ export function PlayerSeat({
       className={`player-seat player-seat--${position}${stateClasses ? ` ${stateClasses}` : ''}`}
       data-seat={position}
       aria-label={`${player.name} seat`}
+      aria-current={active ? true : undefined}
     >
       <h2 className="player-seat__name">{player.name}</h2>
       {position === 'bottom' && <p className="seat-summary">Score: {score}</p>}
-      {dealer || active || leader || winner ? (
+      {dealer || leader || winner ? (
         <p className="seat-markers">
           {dealer ? <span className="seat-marker seat-marker--dealer">Dealer</span> : null}
-          {active ? <span className="seat-marker seat-marker--active">Active</span> : null}
           {leader ? <span className="seat-marker seat-marker--leader">Leader</span> : null}
           {winner ? <span className="seat-marker seat-marker--winner">Winner</span> : null}
         </p>

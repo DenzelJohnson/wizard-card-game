@@ -335,7 +335,7 @@ describe('GameTable', () => {
     expect(container.querySelector('.table-status')).toBeNull();
     expect(screen.queryByText('Round 3 of 15')).not.toBeInTheDocument();
     expect(screen.queryByRole('status')).not.toBeInTheDocument();
-    expect(within(screen.getByRole('region', { name: 'Ember seat' })).getByText('Active')).toBeInTheDocument();
+    expect(screen.queryByText('Active', { exact: true })).not.toBeInTheDocument();
     expect(within(screen.getByRole('region', { name: 'Rowan seat' })).getByText('Dealer')).toBeInTheDocument();
     expect(within(screen.getByRole('region', { name: 'You seat' })).getByText('Score: 30')).toBeInTheDocument();
     expect(screen.queryByText(/Trump:/)).not.toBeInTheDocument();
@@ -387,6 +387,7 @@ describe('GameTable', () => {
     const turn = displayState({ phase: 'playing', activePlayerId: localPlayerId });
     rerender(table(turn));
     expect(slots.getByRole('listitem', { current: true })).toHaveAttribute('data-trick-player', localPlayerId);
+    expect(screen.queryByText('Active', { exact: true })).not.toBeInTheDocument();
 
     rerender(table({ ...turn, activePlayerId: 'rowan' }));
     expect(slots.queryByRole('listitem', { current: true })).toBeNull();

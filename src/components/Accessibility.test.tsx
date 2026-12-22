@@ -70,9 +70,7 @@ describe('screen accessibility contracts', () => {
     const reveal = screen.getByLabelText('Face-up card: Ten of Hearts. Hearts are trump.');
     expect(within(reveal).getByRole('img', { name: 'Ten of Hearts' })).toBeInTheDocument();
     expect(screen.queryByText(/Trump:/)).not.toBeInTheDocument();
-    expect(
-      within(screen.getByRole('region', { name: 'Ember seat' })).getByText('Active'),
-    ).toHaveClass('seat-marker--active');
+    expect(screen.getByRole('region', { name: 'Ember seat', current: true })).toBeInTheDocument();
     expect(
       within(screen.getByRole('region', { name: 'Rowan seat' })).getByText('Dealer'),
     ).toHaveClass('seat-marker--dealer');
