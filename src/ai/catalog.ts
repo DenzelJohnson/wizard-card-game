@@ -30,6 +30,12 @@ interface ModelProfile {
 
 // In dropdown order. Keep the display ratings independent of historical benchmarks.
 const hardProfiles = {
+  'cell-8': {
+    name: 'Katakuri',
+    flames: 5,
+    strength: 'Reading bids and planning ahead',
+    description: 'Uses revealed bids and played cards to narrow down what each player might hold, then plans up to three decisions ahead.',
+  },
   'cell-3': {
     name: 'Isagi',
     flames: 5,

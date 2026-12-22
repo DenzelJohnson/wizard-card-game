@@ -44,7 +44,7 @@ export function activeModel(state: GameState): Model | undefined {
 
 export function needsTrickHistory(selection: unknown): boolean {
   const usesHistory = (model: unknown) =>
-    model === 'amazo-2' || model === 'cell-2' || model === 'cell-3';
+    model === 'amazo-2' || model === 'cell-2' || model === 'cell-3' || model === 'cell-8';
   return selection && typeof selection === 'object'
     ? Object.values(selection).some(usesHistory)
     : usesHistory(selection);

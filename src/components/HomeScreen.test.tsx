@@ -6,6 +6,7 @@ import { standings } from '../../reports/phase9-ranking.json';
 import { AISetup } from './HomeScreen';
 
 const leaders = [
+  { name: 'cell-8', label: 'Katakuri', detail: 'Reading bids and planning ahead' },
   { name: 'cell-3', label: 'Isagi', detail: 'Reading opponents during a hand' },
   { name: 'cell-2', label: 'Komugi', detail: 'Learning from completed hands' },
   { name: 'cell-1', label: 'Meruem', detail: 'Adapting to unfamiliar opponents' },
@@ -114,12 +115,12 @@ describe('AISetup', () => {
     expect(props.onStart).toHaveBeenCalledWith('medium', 'statistical', 'seven');
   });
 
-  it('lists exactly the eleven Hard models in order with their flame ratings', () => {
+  it('lists exactly the twelve Hard models in order with their flame ratings', () => {
     const props = renderSetup();
     fireEvent.click(screen.getByRole('button', { name: 'Hard' }));
     const select = screen.getByRole('combobox', { name: 'Opponent model' });
     expect(select).toHaveValue(leaders[0].name);
-    const levels = [5, 5, 5, 4, 4, 4, 3, 3, 2, 2, 1];
+    const levels = [5, 5, 5, 5, 4, 4, 4, 3, 3, 2, 2, 1];
     const options = screen.getAllByRole('option') as HTMLOptionElement[];
     expect(options.map((option) => option.value)).toEqual(leaders.map((row) => row.name));
     expect(options.map((option) => option.textContent)).toEqual(

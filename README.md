@@ -60,7 +60,7 @@ Model and runtime notices are in [public/cards-v13](public/cards-v13).
 | --- | --- | --- |
 | **Easy** | Start immediately with the original Easy opponents. | Classic Easy |
 | **Medium** | Choose from eight models, from Classic Medium through Simulates Possible Outcomes · 256 samples. | Classic Medium |
-| **Hard** | Choose from eleven named opponents. | Isagi |
+| **Hard** | Choose from twelve named opponents. | Katakuri |
 
 Choose **Play vs AI** to continue a saved game or choose a difficulty.
 In Medium and Hard, choose **Same model** to face three copies of one opponent,
@@ -69,12 +69,13 @@ You can repeat a model or choose three different ones. Use the info button next
 to a seat to see its model profile. The score sheet shows your selections,
 and continuing or restarting a match keeps them.
 
-Solo and friend rooms share the same eleven Hard choices. Select a name to see how
+Solo and friend rooms share the same twelve Hard choices. Select a name to see how
 that opponent plays, along with strengths and league finishes where available.
 Existing saves keep their original opponents.
 
 | Hard opponent | Rating |
 | --- | --- |
+| [Katakuri](reports/summit-8.md) | 🔥🔥🔥🔥🔥 |
 | Isagi | 🔥🔥🔥🔥🔥 |
 | Komugi | 🔥🔥🔥🔥🔥 |
 | Meruem | 🔥🔥🔥🔥🔥 |
@@ -225,8 +226,9 @@ own seat at the bottom and only their own hand.
 Before deploying this client, apply the [room computers migration](supabase/migrations/20261220062536_room_computers.sql),
 the [Phase 9 allowlist](supabase/migrations/20261220070556_phase9_hard_models.sql),
 the [Hard roster migration](supabase/migrations/20261220145342_hard_roster.sql),
-the [Meruem migration](supabase/migrations/20261220153740_meruem_hard_model.sql)
-and the [Isagi and Komugi migration](supabase/migrations/20261220162050_isagi_komugi_hard_models.sql)
+the [Meruem migration](supabase/migrations/20261220153740_meruem_hard_model.sql),
+the [Isagi and Komugi migration](supabase/migrations/20261220162050_isagi_komugi_hard_models.sql)
+and the [Katakuri migration](supabase/migrations/20261222201259_katakuri_hard_model.sql)
 to support the new choices. Older rooms keep their original settings.
 
 Online rooms use anonymous Supabase identities, PostgreSQL row-level security, and private

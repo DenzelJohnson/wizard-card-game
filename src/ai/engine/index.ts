@@ -14,6 +14,7 @@ export { preferences, type Guide } from './base.ts';
 
 export const models = [
   ...archived,
+  'cell-8',
   'cell-3',
   'cell-2',
   'cell-1',
@@ -36,6 +37,8 @@ export function decide(
   samples = model === 'statistical' ? 16 : 64,
 ): number {
   switch (model) {
+    case 'cell-8':
+      return ascent(view, Math.floor(random() * 2 ** 32), samples, 8);
     case 'cell-2':
     case 'cell-3':
       return ascent(view, Math.floor(random() * 2 ** 32), samples, model === 'cell-3' ? 3 : 2);

@@ -6,9 +6,15 @@ import { greedy, logits } from '../../src/ai/engine/ppo.ts';
 import { choices, encode, INPUT } from '../../src/ai/engine/features.ts';
 import { exactOne } from '../../src/ai/engine/exact.ts';
 import ppo from '../../src/ai/engine/ppo-actor.json' with { type: 'json' };
+import forecast from '../weights/summit-forecast.json' with { type: 'json' };
 import future from '../weights/ascent.json' with { type: 'json' };
 
-type Version = 2 | 3;
+const engines = {
+  2: './engine.wasm',
+  3: './engine-3.wasm',
+  8: '../summit/inference.wasm',
+} as const;
+type Version = keyof typeof engines;
 interface Exports {
   memory: WebAssembly.Memory;
   frame(): number;
@@ -49,14 +55,14 @@ const simulators = new Map<Version, Simulator>();
 // Keep the exact frozen binaries. Vite bundles these as data URLs. In Node
 // the benchmark runner reads the same files directly, without a browser shim.
 const bundled = import.meta.env
-  ? import.meta.glob<string>(['./engine.wasm', './engine-3.wasm'], {
+  ? import.meta.glob<string>(['./engine.wasm', './engine-3.wasm', '../summit/inference.wasm'], {
       eager: true,
       query: '?url&inline',
       import: 'default',
     })
   : undefined;
 function bytes(version: Version) {
-  const path = version === 2 ? './engine.wasm' : './engine-3.wasm';
+  const path = engines[version];
   if (bundled) {
     const uri = bundled[path];
     if (!uri?.startsWith('data:')) throw Error('Expected embedded WebAssembly');
@@ -72,7 +78,7 @@ function bytes(version: Version) {
 function engine(version: Version): Simulator {
   const existing = simulators.get(version);
   if (existing) return existing;
-  const sim = loadSimulator(bytes(version));
+  const sim = loadSimulator(bytes(version), version === 8 ? forecast.bid : undefined);
   simulators.set(version, sim);
   return sim;
 }

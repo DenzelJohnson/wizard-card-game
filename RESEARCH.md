@@ -61,7 +61,11 @@ of its opponents and with no access to hidden information.
 
 No contender reached either target. Candidate 4 recorded the highest Gauntlet
 share at 56.43%. Candidate 7 recorded the highest Champions share at 35.43%.
-Candidate 8 finished within half a percentage point of each of those results.
+[Katakuri (candidate 8)](reports/summit-8.md) finished within half a percentage
+point of each of those results, with 56.39% in Gauntlet and 35.02% in Champions.
+Katakuri is the default Hard opponent. The browser loads the same
+[search engine](research/summit/inference.wasm) and
+[bid weights](research/weights/summit-forecast.json) used in that trial.
 The intervals overlap and each challenger played different deals. We cannot
 reliably rank these three based on the small differences in their totals.
 
@@ -105,8 +109,8 @@ exceeded both targets. Development stopped there.
 
 All 320 sampled games across those trials matched independent Python
 replays. Both challengers start each match with unfamiliar opponents.
-Both are now playable in Hard mode. Isagi (candidate 3) is first and
-Komugi (candidate 2) is second. Meruem still provides solo Hard hints.
+Both are playable in Hard mode alongside Katakuri. Meruem still provides solo
+Hard hints and Isagi provides move analysis and suggestions.
 
 ## Project Cell · Both targets met
 

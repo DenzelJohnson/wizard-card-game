@@ -3,10 +3,27 @@ import { assertEssentialGameState } from '../game/invariants';
 import { createMatch, legalActions, reduceGame } from '../game/state';
 import { loadGame, saveGame } from '../storage/save';
 import { cell } from '../../research/cell';
-import { models } from './engine';
+import { decide, models } from './engine';
 import { SUITS } from '../game/types';
 import { rng } from './engine/rules';
 import { chooseHardAction, hardHint, privateView } from './hard';
+
+// Frozen tournament choices from research/summit/index.mjs. In these three
+// positions Isagi would choose 0, 2 and 50, so an accidental fallback fails.
+it.each([
+  { phase: 'trump', hand: [4, 8, 13, 19, 29, 52, 52], up: 53, expected: 1 },
+  { phase: 'bid', hand: [7, 12, 15, 18, 29, 40, 53], up: 13, expected: 3 },
+  { phase: 'play', hand: [14, 31, 37, 44, 47, 50, 52], up: 19, expected: 37 },
+] as const)('matches the Katakuri tournament policy for $phase', ({ phase, hand, up, expected }) => {
+  const choice = decide('cell-8', {
+    phase, seat: 0, hand: [...hand], round: 1, up,
+    leader: phase === 'trump' ? 1 : 0,
+    trump: phase === 'trump' ? -1 : 1,
+    bids: phase === 'play' ? [1, 1, 2, 1] : [],
+    scores: [0, 0, 0, 0], won: [0, 0, 0, 0], table: [], history: [],
+  }, () => 12345 / 2 ** 32);
+  expect(choice).toBe(expected);
+});
 
 it.each(models)('runs and restores a full 13-hand match with %s', (model) => {
   let state = createMatch(101, 'hard', model);
@@ -53,7 +70,7 @@ it('gives Amazo completed public plays while keeping the next round’s bids sec
       cards: Array(4).fill(expect.any(Number)),
     })),
   });
-  for (const model of ['cell-2', 'cell-3'] as const) {
+  for (const model of ['cell-2', 'cell-3', 'cell-8'] as const) {
     const observer = privateView(state, model);
     expect(observer.bids).toEqual([]);
     expect(observer.results).toEqual([{ ...view.results![0], scores: [0, 0, 0, 0] }]);

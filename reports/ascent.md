@@ -2,7 +2,7 @@
 
 [Test plan](ascent-protocol.md) · [Methods and reproduction](../training/ASCENT.md) · [Run records](ascent-runs.json)
 
-A single frozen player must reach **60% Gauntlet** and **35% Champions** in the same trial. Each entry has its own 7,040 Gauntlet games and 8,960 Champions games. Meruem provides solo Hard hints. Isagi and Komugi now lead the Hard menu. Its original trial used 50% and 26%.
+A single frozen player must reach **60% Gauntlet** and **35% Champions** in the same trial. Each entry has its own 7,040 Gauntlet games and 8,960 Champions games. Meruem's original trial used 50% and 26%. The [next experiment](summit.md) added Meruem, Komugi and Isagi to both fields.
 
 | Model | Gauntlet | 95% interval | Champions | 95% interval | Outcome |
 |---|---:|---:|---:|---:|---|

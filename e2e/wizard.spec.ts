@@ -185,7 +185,7 @@ test('navigates the two play modes and configures independent seats', async ({ p
   await page.getByLabel('Player 1 type').selectOption('computer');
   await page.getByLabel('Player 1 difficulty').selectOption('hard');
   await page.getByLabel('Player 3 difficulty').selectOption('medium');
-  await expect(page.getByLabel('Player 1 opponent model').locator('option')).toHaveCount(11);
+  await expect(page.getByLabel('Player 1 opponent model').locator('option')).toHaveCount(leaders.length);
   await expect(page.getByLabel('Player 3 opponent model').locator('option')).toHaveCount(8);
   await expectNoDocumentOverflow(page);
   const menu = page.getByRole('button', { name: 'Menu' });
@@ -247,7 +247,7 @@ test('defaults to seven and saves the Easy and Medium setting separately from th
 });
 
 for (const [mode, models] of [
-  ['Hard', ['cell-3', 'cell-2', 'cell-1']],
+  ['Hard', ['cell-8', 'cell-3', 'cell-2']],
   ['Medium', ['advanced', 'classic-medium', 'stat-64']],
 ] as const) {
   test(`keeps individual ${mode} opponents through a reload and restart`, async ({ page }, testInfo) => {
@@ -530,12 +530,13 @@ test('selects a Hard model, resumes a seven-card deal and reveals bids together'
   await page.getByRole('button',{name:'Hard',exact:true}).click();
   const picker=page.getByRole('combobox',{name:'Opponent model'});
   await expect(picker).toHaveValue(leaders[0].name);
-  await expect(picker.locator('option')).toHaveCount(11);
-  await expect(picker.locator('option').nth(0)).toHaveText('Isagi 🔥🔥🔥🔥🔥');
-  await expect(picker.locator('option').nth(1)).toHaveText('Komugi 🔥🔥🔥🔥🔥');
-  await expect(picker.locator('option').nth(2)).toHaveText('Meruem 🔥🔥🔥🔥🔥');
-  await expect(picker.locator('option').nth(3)).toHaveText('Darwin II 🔥🔥🔥🔥');
-  await expect(picker.locator('option').nth(4)).toHaveText('Hiruzen 🔥🔥🔥🔥');
+  await expect(picker.locator('option')).toHaveCount(leaders.length);
+  await expect(picker.locator('option').nth(0)).toHaveText('Katakuri 🔥🔥🔥🔥🔥');
+  await expect(picker.locator('option').nth(1)).toHaveText('Isagi 🔥🔥🔥🔥🔥');
+  await expect(picker.locator('option').nth(2)).toHaveText('Komugi 🔥🔥🔥🔥🔥');
+  await expect(picker.locator('option').nth(3)).toHaveText('Meruem 🔥🔥🔥🔥🔥');
+  await expect(picker.locator('option').nth(4)).toHaveText('Darwin II 🔥🔥🔥🔥');
+  await expect(picker.locator('option').nth(5)).toHaveText('Hiruzen 🔥🔥🔥🔥');
   await picker.selectOption('council-t');
   await expectNoDocumentOverflow(page);
   await screenshot(page, 'hard-model-'+testInfo.project.name+'.png');
