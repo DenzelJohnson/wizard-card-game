@@ -3,7 +3,7 @@ import { useEffect, useId, useMemo, useRef, useState } from 'react';
 import { encodeModelCard } from '../ai/modelAction';
 import type { MoveGradeResult } from '../ai/moveGrades';
 import { handSize } from '../game/format';
-import { replayDecision, reviewRounds, type ReviewDecision } from '../game/roundReview';
+import { replayDecision, reviewRounds, type ReviewDecision, type ReviewRound } from '../game/roundReview';
 import { legalCards } from '../game/rules';
 import { SUITS, type GameState, type PlayerMetadata } from '../game/types';
 import { AccessibleDialog } from './AccessibleDialog';
@@ -32,6 +32,7 @@ export function RoundReview({ snapshot, players, evaluate, onClose }: RoundRevie
     [snapshot, round],
   );
   const decision = round?.decisions[decisionIndex];
+  const selectedTrick = decision?.kind === 'play' ? decision.trickIndex : undefined;
   const position = positions?.[decisionIndex];
   const [analysis, setAnalysis] = useState<{
     position: GameState;
@@ -76,16 +77,19 @@ export function RoundReview({ snapshot, players, evaluate, onClose }: RoundRevie
               : round.upCard?.kind !== 'wizard' && <p>No trump</p>}
           </div>
 
-          <section aria-label="Your starting hand">
-            <h3>Your starting hand</h3>
-            {round.startingHand.length === handSize(snapshot, round.number) ? (
-              <ul className="round-review__cards">
-                {sortHandForDisplay(round.startingHand).map((card) => (
-                  <li key={card.id}><PlayingCard card={card} playable={false} trumpSuit={round.trump} /></li>
-                ))}
-              </ul>
-            ) : <p>This round’s starting hand was unavailable in the saved match.</p>}
-          </section>
+          <div className="round-review__overview">
+            <section aria-label="Your starting hand">
+              <h3>Your starting hand</h3>
+              {round.startingHand.length === handSize(snapshot, round.number) ? (
+                <ul className="round-review__cards">
+                  {sortHandForDisplay(round.startingHand).map((card) => (
+                    <li key={card.id}><PlayingCard card={card} playable={false} trumpSuit={round.trump} /></li>
+                  ))}
+                </ul>
+              ) : <p>This round’s starting hand was unavailable in the saved match.</p>}
+            </section>
+            <RoundStandings round={round} snapshot={snapshot} players={players} selectedTrick={selectedTrick} />
+          </div>
 
           <div className="round-review__columns">
             <section aria-labelledby={decisionTitleId} className="round-review__decisions">
@@ -153,6 +157,45 @@ export function RoundReview({ snapshot, players, evaluate, onClose }: RoundRevie
         </>
       ) : <p>Round review opens after the first deal.</p>}
     </AccessibleDialog>
+  );
+}
+
+function RoundStandings({ round, snapshot, players, selectedTrick }: {
+  readonly round: ReviewRound;
+  readonly snapshot: GameState;
+  readonly players: readonly PlayerMetadata[];
+  readonly selectedTrick: number | undefined;
+}) {
+  const result = snapshot.roundScores.find(({ round: number }) => number === round.number);
+  const earlierTricks = selectedTrick === undefined ? [] : round.tricks.slice(0, selectedTrick);
+  return (
+    <table className="round-review__standings">
+      <caption>Round standings</caption>
+      <thead>
+        <tr>
+          <th scope="col">Player</th>
+          <th scope="col">Bid</th>
+          <th scope="col">Tricks won</th>
+          {selectedTrick !== undefined && <th scope="col">Before Trick {selectedTrick + 1}</th>}
+        </tr>
+      </thead>
+      <tbody>
+        {players.map(({ id, name }) => {
+          const bid = round.bids.find(({ playerId }) => playerId === id)?.bid;
+          const tricks = result?.players.find(({ playerId }) => playerId === id)?.tricks ?? snapshot.tricksWon[id];
+          return (
+            <tr key={id}>
+              <th scope="row">{name}</th>
+              <td>{bid ?? <><span aria-hidden="true">—</span><span className="sr-only">Unrevealed</span></>}</td>
+              <td>{tricks}</td>
+              {selectedTrick !== undefined && (
+                <td>{earlierTricks.filter(({ winnerId }) => winnerId === id).length}</td>
+              )}
+            </tr>
+          );
+        })}
+      </tbody>
+    </table>
   );
 }
 

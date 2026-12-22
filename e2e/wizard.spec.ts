@@ -432,6 +432,17 @@ test('round review replays each player’s cards and matches prior Isagi grades 
   const analyzer = page.getByRole('button', { name: 'Move Analyzer' });
   await expect(review).toHaveCount(0);
   await suggestor.click();
+  const dialog = page.getByRole('dialog', { name: 'Round review' });
+  const standings = dialog.getByRole('table', { name: 'Round standings' });
+  const scores = () => standings.locator('tbody tr').evaluateAll((rows) => rows.map((row) =>
+    Array.from(row.querySelectorAll('td')).map((cell) => Number(cell.textContent)),
+  ));
+
+  await reachHumanPhase(page, 'bidding');
+  await review.click();
+  await expect(standings.getByText('Unrevealed', { exact: true })).toHaveCount(4);
+  await dialog.getByRole('button', { name: 'Close round review' }).click();
+  await page.getByRole('button', { name: 'Bid 2', exact: true }).click();
   const firstPlay = await reachHumanPhase(page, 'playing');
   const hand = page.locator('.human-hand [data-card-id]');
   const openingCards = await hand.evaluateAll((cards) => cards.map((card) => card.getAttribute('data-card-id')));
@@ -446,14 +457,18 @@ test('round review replays each player’s cards and matches prior Isagi grades 
   await reachHumanPhase(page, 'playing');
   await expectNoDocumentOverflow(page);
   await review.click();
-  const dialog = page.getByRole('dialog', { name: 'Round review' });
   await expect(dialog).toBeVisible();
+  await expect(standings.getByText('Unrevealed', { exact: true })).toHaveCount(0);
+  expect((await scores())[0][0]).toBe(2);
+  expect((await scores()).reduce((total, [, tricks]) => total + tricks, 0)).toBe(1);
   const startingCards = dialog.getByRole('region', { name: 'Your starting hand' }).getByRole('img');
   expect(await startingCards.evaluateAll((cards) => cards.map((card) => card.getAttribute('data-card-id')))).toEqual(openingCards);
   const trick = dialog.getByRole('list', { name: 'Trick 1 plays in order' });
   await expect(trick.getByRole('img')).toHaveCount(4);
   await expect(trick).toContainText(catalog['council-t'].name);
   await dialog.getByRole('button', { name: 'Trick 1', exact: true }).click();
+  await expect(standings.getByRole('columnheader', { name: 'Before Trick 1' })).toBeVisible();
+  expect((await scores()).map(([, , before]) => before)).toEqual([0, 0, 0, 0]);
   const choices = dialog.locator('.round-review__cards--graded');
   await expect(choices.locator('[data-chosen] [data-card-id]')).toHaveAttribute('data-card-id', played!);
   for (const [id, grade] of previewGrades) {
@@ -481,6 +496,10 @@ test('round review replays each player’s cards and matches prior Isagi grades 
   await dialog.getByRole('combobox', { name: 'Round' }).selectOption('1');
   await expect(dialog.locator('.round-review__trick')).toHaveCount(7);
   await expect(startingCards).toHaveCount(7);
+  await dialog.getByRole('button', { name: 'Trick 2', exact: true }).click();
+  await expect(standings.getByRole('columnheader', { name: 'Before Trick 2' })).toBeVisible();
+  expect((await scores()).reduce((total, [, tricks]) => total + tricks, 0)).toBe(7);
+  expect((await scores()).reduce((total, [, , before]) => total + before, 0)).toBe(1);
   await dialog.getByRole('button', { name: 'Trick 1', exact: true }).click();
   await expect(choices.locator('[data-chosen] [data-move-grade]')).toHaveText(previewGrades[0][1]!);
 });
