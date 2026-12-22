@@ -1,7 +1,9 @@
 import type { IsagiEvaluation, IsagiOption } from '../../research/ascent/runtime';
 import type { View } from './engine/rules';
 
-export type MoveGrade = 'Brilliant' | 'Textbook' | 'Inaccuracy' | 'Mistake' | 'Blunder';
+const GRADE_ORDER = ['Brilliant', 'Textbook', 'Inaccuracy', 'Mistake', 'Blunder'] as const;
+
+export type MoveGrade = (typeof GRADE_ORDER)[number];
 
 export interface MoveGradeResult {
   readonly action: number;
@@ -25,7 +27,12 @@ export function gradeIsagi(
   const round = view.round ?? 1;
   const top = evaluation.options.find((option) => option.action === evaluation.best);
   if (!top) throw Error('Missing preferred move');
-  return evaluation.options.map((option) => {
+  // Order options by Isagi’s preference so the stable grade sort keeps
+  // the stronger move first when two options have the same label.
+  const options = [...evaluation.options].sort((left, right) =>
+    Number(right === top) - Number(left === top) || right.score - left.score,
+  );
+  const grades = options.map((option) => {
     if (evaluation.method === 'forced') {
       return result(option, 'Textbook', 'Only legal move.');
     }
@@ -65,6 +72,7 @@ export function gradeIsagi(
       ? result(option, 'Textbook', 'Close to Isagi’s top choice.')
       : result(option, 'Inaccuracy', 'Isagi’s learned policy preferred a different move.');
   });
+  return grades.sort((left, right) => GRADE_ORDER.indexOf(left.grade) - GRADE_ORDER.indexOf(right.grade));
 }
 
 function runnerUp(evaluation: IsagiEvaluation): IsagiOption | undefined {

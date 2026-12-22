@@ -34,9 +34,19 @@ describe('Isagi move grades', () => {
     const grade = gradeIsagi({ round: 3, phase: 'bid' }, search(
       [0, 90, 20], [1, 87, 17], [2, 80, 10], [3, 67, -3], [4, 67, -3, 25],
     ));
-    expect(grade.map(({ grade }) => grade)).toEqual([
-      'Textbook', 'Inaccuracy', 'Mistake', 'Blunder', 'Inaccuracy',
+    expect(grade.map(({ action, grade }) => [action, grade])).toEqual([
+      [0, 'Textbook'], [1, 'Inaccuracy'], [4, 'Inaccuracy'], [2, 'Mistake'], [3, 'Blunder'],
     ]);
+  });
+
+  it('orders equally graded moves by Isagi’s score and prefers its chosen move on a tie', () => {
+    const evaluation = search([4, 90, 20], [3, 89.5, 19], [1, 90, 20], [2, 89.9, 20]);
+    const grades = gradeIsagi({ round: 3, phase: 'play' }, {
+      ...evaluation,
+      options: [...evaluation.options].reverse(),
+    });
+    expect(grades.map(({ grade }) => grade)).toEqual(Array(4).fill('Textbook'));
+    expect(grades.map(({ action }) => action)).toEqual([4, 1, 2, 3]);
   });
 
   it('treats a forced play as Textbook', () => {

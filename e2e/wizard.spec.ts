@@ -475,6 +475,22 @@ test('round review replays each player’s cards and matches prior Isagi grades 
     await expect(choices.locator('li').filter({ has: page.locator(`[data-card-id="${id}"]`) })
       .locator('[data-move-grade]')).toHaveText(grade!);
   }
+  const gradeOrder = ['Brilliant', 'Textbook', 'Inaccuracy', 'Mistake', 'Blunder'];
+  const cardOrder = await choices.locator('li').evaluateAll((items, grades) => items.map((item) => {
+    const grade = item.querySelector('[data-move-grade]')?.textContent;
+    return grade ? grades.indexOf(grade) : grades.length;
+  }), gradeOrder);
+  expect(cardOrder).toEqual([...cardOrder].sort((left, right) => left - right));
+  await expect(choices.locator('[data-move-grade]').first())
+    .toHaveAttribute('title', /top choice|narrow edge|confirmed|only legal move/i);
+
+  await dialog.getByRole('combobox', { name: 'Move to review' }).selectOption({ label: 'Bid · 2' });
+  const bidOptions = dialog.getByRole('list', { name: 'Bid options' });
+  const bidGrades = bidOptions.locator('[data-move-grade]');
+  await expect(bidGrades).toHaveCount(8);
+  const bidOrder = (await bidGrades.allTextContents()).map((grade) => gradeOrder.indexOf(grade));
+  expect(bidOrder).toEqual([...bidOrder].sort((left, right) => left - right));
+  await expect(bidOptions.locator('[data-chosen]')).toContainText('Bid 2');
   expect(await dialog.evaluate((node) => node.scrollWidth - node.clientWidth)).toBeLessThanOrEqual(1);
   await dialog.getByRole('button', { name: 'Close round review' }).click();
   await expect(review).toBeFocused();

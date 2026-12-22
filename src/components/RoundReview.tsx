@@ -39,7 +39,6 @@ export function RoundReview({ snapshot, players, evaluate, onClose }: RoundRevie
     grades?: readonly MoveGradeResult[];
   } | null>(null);
   const activeAnalysis = position && analysis?.position === position ? analysis : undefined;
-  const gradeFor = (action: number) => activeAnalysis?.grades?.find((grade) => grade.action === action);
 
   useEffect(() => {
     if (!position) return;
@@ -113,7 +112,7 @@ export function RoundReview({ snapshot, players, evaluate, onClose }: RoundRevie
                 <p role="status">Isagi’s grades are unavailable for this decision.</p>
               )}
               {position && !activeAnalysis && <p role="status">Isagi is reviewing this decision…</p>}
-              {position && decision && <ReviewOptions position={position} decision={decision} gradeFor={gradeFor} />}
+              {position && decision && <ReviewOptions position={position} decision={decision} grades={activeAnalysis?.grades} />}
             </section>
 
             <section aria-labelledby={tricksTitleId} className="round-review__tricks">
@@ -205,22 +204,27 @@ function decisionName(decision: ReviewDecision) {
   return `Trick ${decision.trickIndex + 1} · ${cardName(decision.card)}`;
 }
 
-function ReviewOptions({ position, decision, gradeFor }: {
+function ReviewOptions({ position, decision, grades }: {
   readonly position: GameState;
   readonly decision: ReviewDecision;
-  readonly gradeFor: (code: number) => MoveGradeResult | undefined;
+  readonly grades?: readonly MoveGradeResult[];
 }) {
+  const rankings = new Map(grades?.map((grade, rank) => [grade.action, { grade, rank }]));
+
   if (decision.kind === 'play') {
     const hand = position.hands.human;
     const legal = new Set(legalCards(hand, position.currentTrick).map(({ id }) => id));
+    const options = sortHandForDisplay(hand).map((card) => {
+      const canPlay = legal.has(card.id);
+      const ranked = canPlay ? rankings.get(encodeModelCard(card)) : undefined;
+      return { card, canPlay, grade: ranked?.grade, rank: ranked?.rank ?? rankings.size + Number(!canPlay) };
+    }).sort((left, right) => left.rank - right.rank);
     return (
       <>
         <h4>Your hand before Trick {decision.trickIndex + 1}</h4>
         <ul className="round-review__cards round-review__cards--graded">
-          {sortHandForDisplay(hand).map((card) => {
+          {options.map(({ card, canPlay, grade }) => {
             const chosen = card.id === decision.card.id;
-            const canPlay = legal.has(card.id);
-            const grade = canPlay ? gradeFor(encodeModelCard(card)) : undefined;
             return (
               <li key={card.id} data-chosen={chosen || undefined}>
                 <PlayingCard card={card} playable={false} trumpSuit={position.trump} />
@@ -239,19 +243,20 @@ function ReviewOptions({ position, decision, gradeFor }: {
   const labels = bidding
     ? Array.from({ length: position.hands.human.length + 1 }, (_, bid) => `Bid ${bid}`)
     : SUITS.map(suitName);
+  const options = labels.map((label, code) => {
+    const ranked = rankings.get(code);
+    return { label, code, grade: ranked?.grade, rank: ranked?.rank ?? rankings.size };
+  }).sort((left, right) => left.rank - right.rank);
   const chosenCode = decision.kind === 'bid' ? decision.bid : SUITS.indexOf(decision.suit);
   return (
     <ul className="round-review__options" aria-label={bidding ? 'Bid options' : 'Trump options'}>
-      {labels.map((label, code) => {
-        const grade = gradeFor(code);
-        return (
-          <li key={label} data-chosen={code === chosenCode || undefined}>
-            <strong>{label}</strong>
-            {grade && <MoveGradeBadge result={grade} />}
-            {code === chosenCode && <small className="round-review__chosen">Chosen</small>}
-          </li>
-        );
-      })}
+      {options.map(({ label, code, grade }) => (
+        <li key={label} data-chosen={code === chosenCode || undefined}>
+          <strong>{label}</strong>
+          {grade && <MoveGradeBadge result={grade} />}
+          {code === chosenCode && <small className="round-review__chosen">Chosen</small>}
+        </li>
+      ))}
     </ul>
   );
 }
